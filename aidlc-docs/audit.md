@@ -744,3 +744,19 @@ These durations include model-loading effects and test work. They are not full-p
 All implemented Foundation tests passed. This does not establish real PDF ingestion, scientific-label accuracy, actual persistent crash recovery, fresh-laptop setup, later-unit integration or integrated Build and Test. Those features or acceptance activities remain pending. The Starlette TestClient deprecation warning remains visible. No test was removed, weakened or replaced with a fake to make live tests pass.
 
 The temporary XML test report, Ollama binary, download archive and model weights are outside the repository. Removed generated test and coverage caches again. Active agent rules, source, lockfile, tests, synthetic fixtures and required AI-DLC records are retained. No commit or push occurred.
+
+## U0 acceptance and rebase reconciliation
+
+Recorded at 2026-12-12T20:53:22.464692+00:00
+
+Earlier user approval
+
+> This looks good to me, what should the commit message be for this u0? THen can we start and finish u1?
+
+Recorded this as approval of the tested U0 implementation. Marked U0 Functional Design and Code Generation complete. All 78 implemented tests passed, including four live-model checks. U1 is the next unit and has not been implemented.
+
+Verified the resolved TechnicalDocument.md and audit.md contain no conflict markers. The earlier remote audit history is preserved. Local commit daa9993 contains the rebased U0 changes on 41fe227. Corrected the technical setup command and outdated live-model status. No application code changed.
+
+Current user instruction
+
+> Please go ahead and make those changes, please don't add unncessary details as well

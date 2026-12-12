@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U0 Foundation Functional Design, artifacts generated and awaiting approval
+- **Current Stage**: CONSTRUCTION - ready for U1 Functional Design
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -17,10 +17,10 @@
 
 ## Workspace State
 
-- **Existing Code**: No (only Markdown documents, AI-DLC rule files and a markdownlint config)
-- **Programming Languages**: None yet (planned: Python 3.12)
-- **Build System**: None yet (planned: uv with `pyproject.toml` / `uv.lock`)
-- **Project Structure**: Empty
+- **Existing Code**: Yes, approved U0 Foundation and tests
+- **Programming Languages**: Python 3.12
+- **Build System**: uv with `pyproject.toml` and `uv.lock`
+- **Project Structure**: `research_tracker/`, `tests/` and `aidlc-docs/`
 - **Reverse Engineering Needed**: No
 - **Workspace Root**: repository root of the active checkout
 - **Rule Details Directory**: `.aidlc-rule-details/` (repository root)
@@ -70,7 +70,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 ### Per-Unit Progress (one line per unit; each owner edits only their line)
 
-- [ ] U0 Foundation: Functional Design [x] · Code Generation [ ] · Owner: to be assigned
+- [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: to be assigned
 - [ ] U1 PDF and Retrieval: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U2 Paper Cards: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U3 Comparison: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U0 Foundation Code Generation, generated-code review gate
-- **Next Stage**: After generated-code review and approval, continue to U1 Functional Design
-**Status**: U0 code is generated and the deterministic suite passed. Awaiting generated-code review. Local live-model smoke tests passed. Fresh-laptop setup and full-product evaluation remain pending.
+- **Current Stage**: Ready for U1 PDF and Retrieval Functional Design
+- **Next Stage**: Prepare the U1 functional-design plan
+- **Status**: U0 approved by the user. All 78 implemented tests passed, including four live-model tests. U1 implementation has not started.
 
 ## Final-project continuation
 
@@ -94,46 +94,13 @@ The latest final-project directions require one shared workflow and one driver a
 
 Stop after Build and Test. Operations is not required. Preserve the accepted local MVP until the team explicitly approves a scope change. Every code or design change must be checked for impact on requirements and stories. The completed product must be exercised on each teammate's laptop, with one fresh setup check before submission.
 
-Work is being performed in the writable checkout INFO5940FinalProject-publish. The checkout at /Users/nicolelin/INFO5940FinalProject remains unchanged by this session. origin/main was pulled and found current at 41fe227244761b34b6033f10eb4d62da38344000. No new commit or push has occurred during this continuation.
+The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased U0 commit is daa9993, following 41fe227. This session prepares changes in the writable checkout for transfer to the original.
 
-## Midpoint feedback
+## Open follow-ups
 
-The supplied grades total 147.5 out of 150. Staff accepted the scope, input documents and setup. Required follow-through concerns complete responses to agent requests, unconditional current decisions and named unit owners. The feedback is recorded verbatim in the audit. U0 Question 1 is answered from this feedback. Proposed answers for Questions 2 through 7 and a named ownership table are now drafted at the user's request. User review is pending. Hardware readiness and evaluation resources remain unconfirmed. No named assignment is recorded as agreed until review. No product redesign is inferred.
+- Confirm named unit owners and reviewers.
+- Select evaluation papers and independent manual labels.
+- Complete fresh-laptop setup and later full-product evaluation.
+- Account for the embedding runner's observed 2048-token context during U1 design.
 
-## Proposed-answer review
-
-The agent drafted all remaining U0 answers at the user's request. No blank answer tags remain in this plan. Drafting answers is not team approval. The next action is user review, followed by detailed U0 functional design and its separate approval gate. Application code and test execution remain pending.
-
-## U0 functional design prepared
-
-Created business-logic-model.md, business-rules.md, domain-entities.md and frontend-components.md under construction/u0_foundation/functional-design/. Approval is pending. U0 implementation and its tests have not started. Human ownership and laptop readiness remain unconfirmed. No later unit is started.
-
-## U0 review changes synchronized
-
-On December 12, copied the requested Google Doc clarifications into the local U0 design and added the provisional model-setting measurement notes. Functional Design remains at its revised artifact-review gate. No application code, test result, code-generation approval, commit or push is claimed. The next action is explicit approval of the revised functional design, followed by the separate code-generation plan.
-
-## Current U0 code-plan review
-
-The user approved the revised functional design with Alright continue on December 12. U0 Functional Design is complete. Its code-generation plan is now prepared at construction/plans/u0_foundation-code-generation-plan.md and awaits separate approval. No application code, dependency installation or test execution occurred during planning. Earlier pending-design statements are historical. All other unit designs and integrated Build and Test remain pending.
-
-## U0 implementation started
-
-The user approved the code-generation plan. U0 implementation is in progress. No generated-code approval or test success is recorded yet.
-
-## Current U0 verification and review
-
-The user approved the code-generation plan. All planned U0 generation steps were performed and their results recorded. Deterministic and Hypothesis tests passed with 61 passed and four live-model tests deselected. Locked dependency installation and loopback startup passed. Ollama was unavailable and live capability tests were not run. The dependency TestClient emitted one deprecation warning.
-
-Generated code awaits explicit review. U0 remains unchecked as a completed unit, and its Code Generation checkbox remains unchecked until that approval. U1 through U5, integrated Build and Test and Operations have not started. No commit or push occurred.
-
-## Latest generated-code revision
-
-The user requested readability changes rather than approving U0. Those changes are implemented. The current deterministic result is 74 passed and four live-model tests deselected. Measured line coverage is 91 percent across Foundation source and the test store. Updated loopback startup passed. U0 generated-code review remains pending, with live-model compatibility unverified. No U1 work, commit or push occurred.
-
-## Latest full-suite result
-
-All 78 implemented tests were selected. Seventy-four passed and four live-model tests failed because no local Ollama server was reachable. The downloaded CLI cannot initialize its required home-directory key within this sandbox. Awaiting the user starting the terminal server before model setup and live revalidation. No generated-code acceptance or U1 start is recorded. Verified duplicate rule-download copies and test caches were removed while preserving active installed rules and required records.
-
-## Current full-suite verification
-
-The user started terminal Ollama and all planned local models were downloaded outside the repository. The complete U0 suite now passed 78 tests, including all four live-model capability tests, in 24.01 seconds. This supersedes the earlier unavailable-server failures. Installed Ollama is 0.40.22 and the configured chat model uses context 8192. The embedding runner reported context 2048, which U1 must account for. U0 generated-code approval remains pending. No later unit or integrated Build and Test is complete.
+Earlier stage history and test attempts remain in audit.md. U1 through U5 and integrated Build and Test remain pending. Operations is not required.
