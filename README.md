@@ -31,6 +31,61 @@ By the December 16 deadline, our MVP will support creating a tracker from a rese
 
 ## 4. Collaboration Plan
 
-Our team will meet once every 2–4 days on Zoom to review progress, resolve design questions, and approve AI-DLC outputs. Between meetings, we will communicate through Slack and track tasks and decisions in GitHub issues and the project repository. We will divide implementation across five primary areas: PDF processing and retrieval, paper-card generation, comparison and classification, tracker summaries and coverage, and interface development and persistence. Each area will have one primary owner and a teammate who reviews its changes. We will agree on shared data formats and tool interfaces before implementation, use sample inputs to support parallel development, and share responsibility for integration, evaluation, and documentation. We will review workloads regularly and redistribute tasks as needed.
+Our team will meet once every 2–4 days on Zoom to review progress, resolve design questions, and approve AI-DLC outputs. Between meetings, we will communicate through Slack and track tasks and decisions in GitHub issues and the project repository. We will divide implementation across five primary areas: PDF processing and retrieval, paper-card generation, comparison and classification, tracker summaries and coverage, and interface development and persistence. Each area will have one primary owner and a teammate who reviews its changes. We will agree on shared data formats and tool interfaces before implementation, use sample inputs to support isolated testing within the shared sequential AI-DLC workflow, and share responsibility for integration, evaluation, and documentation. We will review workloads regularly and redistribute tasks as needed.
 
 
+
+## Current implementation
+
+U0 Foundation is implemented and awaiting code review. The app starts and shows a Foundation status page. PDF upload, paper cards, comparison, persistence and summaries are planned in U1 through U5 and are not available yet. Passing Foundation tests does not establish live-model quality or final-project completion.
+
+## Install and run Foundation
+
+Install Git, Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run these commands in the cloned repository.
+
+```sh
+uv python install 3.12
+uv sync --locked
+cp .env.example .env
+uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000. The status page works without Ollama. Stop the server with Ctrl+C. The app does not create a tracker or save papers in Foundation.
+
+The agent verified locked dependency installation with Python 3.12.16 and local HTTP startup in its working environment. Installation on each teammate's laptop and the required fresh-laptop setup check remain pending. uv and Python were installed in temporary tool directories for this agent session, so teammates must install their own normal toolchain.
+
+## Set up the local models
+
+Install [Ollama](https://ollama.com/download) and start its local server. In another terminal, download the local weights and create the configured chat model.
+
+```sh
+ollama pull qwen3:8b
+ollama pull nomic-embed-text
+ollama create research-tracker-qwen3 -f Modelfile
+ollama list
+```
+
+No hosted API key is needed. The adapter supplies a placeholder value required by the Python SDK. Keep Ollama on its default loopback interface. Do not use cloud model variants. Set configuration in .env, which git ignores. Only the local OpenAI-compatible endpoint at http://localhost:11434/v1 is used.
+
+The initial context is 8192 tokens with a maximum output of 2048 and a 512-token safety margin. The adapter conservatively bounds serialized input by UTF-8 byte length and rejects oversized requests. This is not an exact tokenizer. Model context must match the Modelfile. If you change it in .env, update Modelfile and recreate the custom model. Thinking defaults off. The request timeout is initially 180 seconds. These values still require memory, latency and output-quality measurements on the demo laptop. The six-attempt comparison loop and up to three final attempts will be implemented in U3.
+
+## Run tests
+
+The default command runs deterministic tests with mocked transport and synthetic fixtures. It excludes tests requiring Ollama.
+
+```sh
+uv run pytest
+uv run pytest --hypothesis-seed=5940
+```
+
+The CI workflow runs the same deterministic suite with logged Hypothesis seed 5940. Hypothesis shrinking remains enabled. If a property test fails, retain its minimal example and rerun with the recorded seed.
+
+After local weights are installed and Ollama is running, explicitly select capability smoke tests. This overrides the default marker exclusion. A missing or incompatible model fails these requested tests rather than silently passing.
+
+```sh
+uv run pytest -m model tests/u0_foundation/test_model_smoke.py
+```
+
+The four smoke tests cover chat, embeddings, schema output and tool exchange. All four passed against local Ollama 0.40.22 using the configured models. The complete implemented Foundation suite passed 78 tests. These probes do not measure classification accuracy or replace the later independent quote checklist.
+
+The verified local model weights currently live in temporary storage for this session. Each teammate should follow the normal installation commands above for durable laptop setup. The loaded embedding runner reported a 2048-token context, separate from the chat model's 8192-token context. U1 must verify embedding chunk limits before long-paper processing is accepted.

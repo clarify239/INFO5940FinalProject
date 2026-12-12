@@ -90,3 +90,7 @@ The counts are uneven, but the effort is less so:
   - U3: Comparison Agent, Agent Tools
   - U4: Tracker Updater, Coverage, Exporter, Processor, Job Runner, timing, Evaluation
   - U5: Web, the rest of Storage, and Settings after handover
+
+## December 12 approved Foundation refinement
+
+The revised U0 functional design is approved. Shared protocols live in storage/contracts.py. Raw model output is distinct from application-validated records and cannot declare verification or committed identity. Chunks are page bounded and identified by paper ID plus a paper-local chunk ID. Missing metadata uses typed nulls internally and unavailable display text. Processor and Job Runner are interfaces only in U0, with execution implemented in U4. Earlier parallel schedules and synthetic pipeline sketches are historical and superseded by sequential U0 through U5 construction. Public user stories and final component responsibilities remain unchanged.

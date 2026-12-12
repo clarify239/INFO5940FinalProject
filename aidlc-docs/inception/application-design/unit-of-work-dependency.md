@@ -103,3 +103,7 @@ U4 Summaries/Integration -> U0; U1; U2; U3; TrackerStore interface (U5)
 U5 Interface/Persistence -> U0; U1 (PassageIndex, check_upload); U4 (coverage, export, JobRunner)
 Mutual pairs (U1-U5, U4-U5) cross only frozen interfaces or pure functions; no build-time waiting.
 ```
+
+## December 12 approved Foundation refinement
+
+The revised U0 functional design is approved. Shared protocols live in storage/contracts.py. Raw model output is distinct from application-validated records and cannot declare verification or committed identity. Chunks are page bounded and identified by paper ID plus a paper-local chunk ID. Missing metadata uses typed nulls internally and unavailable display text. Processor and Job Runner are interfaces only in U0, with execution implemented in U4. Earlier parallel schedules and synthetic pipeline sketches are historical and superseded by sequential U0 through U5 construction. Public user stories and final component responsibilities remain unchanged.

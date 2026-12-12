@@ -389,3 +389,358 @@ Reviewed the current uncommitted changes based on commit b06ddc2d70e075e8a9aafd8
 The user authorized committing and pushing the corrections. Publication uses a fresh writable copy because the source checkout at /Users/nicolelin/INFO5940FinalProject is read-only in this session. Its local working tree is unchanged.
 
 ---
+
+## Construction continuation and repository synchronization
+
+Recorded at 2026-12-12T18:26:43Z
+
+User input
+
+> oh you should git pull first.
+
+AI response and actions
+
+Ran git pull --ff-only origin main in the writable checkout. Git reported already up to date at 41fe227244761b34b6033f10eb4d62da38344000. Checked remote heads and found only main. No application code or Construction artifacts were present.
+
+User input
+
+> no, the git pull is our current, and we should finish the final project
+
+AI response and actions
+
+Confirmed the repository is the intended current baseline. Resumed the saved v1.0.1 workflow at U0 Foundation Functional Design. Read the approved unit definition, story map, contracts, requirements, technical environment, installed core and relevant stage rules. Created aidlc-docs/construction/plans/u0_foundation-functional-design-plan.md with six unanswered questions and a checkbox plan. Updated lifecycle state without marking design or code complete. Added a continuation note that the final assignment requires sequential unit completion under one driver, superseding old parallel-work assumptions.
+
+Python 3.14.3 is available in this execution environment. uv and ollama were not found on PATH. Hardware memory could not be determined through the restricted runtime. These are observations of this environment, not proof that teammates lack those tools. No installation, model download, application implementation, tests, commit or push occurred.
+
+The user supplied the final-project assignment and rubric in this conversation. Its directions guide this continuation, including actual Build and Test results, upstream document updates, a runnable README, presentation and live demo, and individual peer evaluations. The source assignment is not reproduced in this entry. No human review, meeting participation, evaluation label or test result has been invented.
+
+AI prompt
+
+Please answer the six questions in the U0 functional-design plan with a choice and a short reason. Existing decisions do not need to be answered again. After reviewing the answers, the agent will produce the U0 design for explicit approval before code planning.
+
+---
+
+## Midpoint feedback received during Construction planning
+
+Recorded at 2026-12-12T18:29:34Z
+
+User input
+
+```text
+Oh here was the feedback from the midpoint: Midterm
+Criteria	Ratings	Points
+A: LLM-integrated product proposal and its scope
+view longer description
+
+Excellent
+The README provides a clear and compelling rationale for why LLMs are well-suited to the identified problem. It outlines a well-defined plan for integrating LLM capabilities into the product. The scope is ambitious enough to be a meaningful course project, rather than one minor feature, while remaining achievable by the final project deadline.
+30 to >26 pts
+
+Good
+The README gives a reasonable rationale for using LLMs to address the identified problem. It describes how LLM capabilities will be integrated, although some details need further clarification. The proposed scope is generally appropriate and feasible for a course project.
+26 to >22 pts
+
+Fair
+The rationale for using LLMs is limited or unclear, making it difficult to understand why LLMs are appropriate for the problem. The integration plan lacks detail. The scope may be too narrow to be a meaningful course project, or too broad to be achievable by the final project deadline.
+22 to >18 pts
+
+Poor
+There is little or no justification for using LLMs, or the proposed use of LLMs is not meaningfully connected to the problem. The integration plan is missing, vague, or impractical. The scope is substantially too limited or unrealistic for the course timeline.
+18 to >0 pts
+30/30 pts
+Comment
+Well-scoped problem, and clear explanation of the LLM integration and rationale
+B: AI-DLC input documents
+view longer description
+
+Excellent
+Both documents are complete and cover all required sections. The content is specific, detailed, and actionable, with clear requirements, relevant technical information, and useful example code that AI-DLC can follow.
+30 to >26 pts
+
+Good
+Both documents are complete and cover all required sections, but some sections are generic, vague, or not detailed enough to guide AI-DLC well.
+26 to >22 pts
+
+Fair
+One or both documents are incomplete, with some required sections missing or insufficiently addressed. The content offers only partial guidance for AI-DLC.
+22 to >18 pts
+
+Poor
+One or both documents are missing.
+18 to >0 pts
+30/30 pts
+Comment
+Both documents are present and well-written.
+C. AI-DLC process and record
+view longer description
+
+Excellent
+Setup is complete. Every AI request was answered, the team engaged actively beyond approvals, and all Inception artifacts were produced through AI-DLC.
+30 to >26 pts
+
+Good
+Setup is complete. Every AI request was answered and the artifacts were produced through AI-DLC, but there is little engagement beyond approving what the AI proposed.
+26 to >22 pts
+
+Fair
+Setup has problems, some AI requests were not answered, or some artifacts were not produced through AI-DLC. A team with an incorrect setup can earn at most Fair.
+22 to >18 pts
+
+Poor
+AI-DLC was not set up or not used, or the record is missing or nearly empty.
+18 to >0 pts
+29/30 pts
+Comment
+Setup is complete. Although not every AI request was answered, you engaged actively beyond approvals, and all Inception artifacts were produced through AI-DLC.
+D. Inception artifacts
+view longer description
+
+Excellent
+Every Inception artifact is present and of high quality. requirements.md is complete and consistent with the vision; every question is answered deliberately; stories have clear acceptance criteria; personas are specific; and the execution plan, application design, and units of work (with the dependency and story-map files) fit together.
+30 to >26 pts
+
+Good
+All artifacts are present and sound, with minor gaps in completeness or consistency.
+26 to >22 pts
+
+Fair
+All artifacts are present, but they are thin or inconsistent: some questions are answered without thought, or stories lack acceptance criteria.
+22 to >18 pts
+
+Poor
+Major artifacts are missing, or Inception was not completed.
+18 to >0 pts
+28.5/30 pts
+Comment
+All artifacts are present and well developed, with reasoned answers and detailed acceptance criteria. A few plan answers avoid a decision (“B if the team has already decided, otherwise A”), and unit owners are still unassigned.
+E. Clarity
+view longer description
+
+Full
+The README lists every team member’s full name and NetID and includes the collaboration plan, and the repository is organized and easy to follow.
+30 pts
+
+Partial
+The README lists every team member’s full name and NetID and the repository is organized, but the collaboration plan is missing.
+10 pts
+
+Missing
+Names or NetIDs are missing, or there is no usable README.
+0 pts
+30/30 pts
+Comment
+All components are present
+```
+
+AI response and actions
+
+Calculated 147.5 out of 150 from the supplied category scores. Recorded the feedback as Question 1 answer B in the U0 functional-design plan. This answer is derived from the supplied staff comments and does not claim an additional team vote. The comments praise the product scope and input documents and identify incomplete responses, conditional planning answers and missing owners. Added Question 7 with a current assignment table rather than guessing names. Six answers remain pending in the current seven-question plan. No earlier answers, approval history, code or model choice were changed.
+
+No staff-required product-scope or technology change was identified in the supplied feedback. Historical conditional answers remain visible. Active assignments must be supplied or explicitly approved before being presented as team decisions. No design or code stage is approved by this feedback message.
+
+---
+
+## U0 proposed answers prepared for user review
+
+Recorded at 2026-12-12T18:32:05Z
+
+User input
+
+> Please go ahead and answer those questions and I can look over. Just to clarify, this is for the final project?
+
+AI response and actions
+
+Confirmed this is the final-project Construction workflow. Drafted Q2 A, Q3 A, Q4 A, Q5 X, Q6 X and Q7 B in the U0 functional-design plan, with brief reasons. Q5 and Q6 explicitly separate unconfirmed laptop setup and evaluation resources from recommended next actions. Added proposed named owners and reviewers for all units and two independent evaluation labelers, without claiming agreement or completed work. Kept the fixed Inception decisions and historical records. Updated state to proposed-answer review, not design approval.
+
+All seven answer tags in the plan contain text. The supplied staff feedback remains Q1 B. User review is required before treating the drafted choices as accepted. Detailed functional-design artifacts, application code, tests, commit and push have not been performed in this interaction.
+
+---
+
+## U0 functional design generation
+
+Recorded at 2026-12-12T18:46:28Z
+
+User input
+
+> Alright lets finish U0 first then
+
+AI response and actions
+
+Used the earlier agent-drafted technical choices to produce four concrete U0 functional-design artifacts for review. Defined typed metadata, page-bounded evidence, raw versus validated records, label shape rules, NEW-reference handling, settings, model-client and storage protocols, deterministic fakes, an honest scaffold page, example tests and partial-PBT obligations. Checked official Pydantic and Ollama documentation. No external model call or installed-version compatibility test was performed.
+
+Assessed upstream impacts in business-logic-model.md. Deferred applying those refinements until design approval. Kept actual laptop setup, evaluation resources and named team assignments unconfirmed. General instruction to finish U0 was not treated as approval of previously unseen design or code. Updated checkboxes only for completed drafting and analysis.
+
+AI approval prompt
+
+Please review the four U0 functional-design artifacts. Request Changes or Continue to Next Stage to approve the design and prepare its code-generation plan. The functional-design rule requires explicit approval before proceeding. No application code, code-generation plan, tests, commit or push were created in this interaction.
+
+---
+
+## Requested local U0 transfer
+
+Recorded at 2026-12-12T18:48:16Z
+
+User input
+
+> Don't commit, but could you add it to the directory
+
+AI actions
+
+Confirmed that the project directory is read-only in this session. Prepared a transfer patch against the actual current project files containing only the U0 construction documents and corresponding workflow-record updates. No commit, push or design approval was performed. Applying the transfer remains a user action until a writable session is available.
+
+---
+
+## U0 Google Doc review synchronization
+
+Recorded at 2026-12-12T19:26:14.781543+00:00
+
+User input
+
+> Alright, lets update the repository, and then we can finish it up
+
+Context and actions
+
+The user previously requested five explicit clarifications to the U0 Google Doc and comments about the initial context, output and timeout settings. Read the current U0 tabs, checked FR-6, FR-9 and FR-11, and synchronized thirteen substantive paragraph and table-cell changes into the existing local design files. Preserved other local content and review-status statements. Added model-setting measurement notes corresponding to the two Google Doc comments. Updated the functional-design plan, lifecycle state and execution-plan status.
+
+The comparison budget remains compatible with FR-6.3 and FR-6.4. Counting remains compatible with FR-9 and assumption A-6. Recovery remains compatible with FR-11. No user-facing requirement or story was expanded. Shared model and component refinements identified in the design must be propagated before affected code generation after design approval. The original U0 processing sketch is narrowed to interfaces rather than a synthetic end-to-end pipeline.
+
+PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 remain documented design obligations. Their implementation and execution evidence are pending. Other PBT rules remain advisory under the recorded partial configuration. Security and resiliency extensions remain disabled and were not enforced as newly enabled extensions. Existing project requirements remain binding.
+
+Validation
+
+Checked changed Markdown structure, preserved table column counts and checked whitespace with git diff. No application tests or live-model checks were run for this documentation-only synchronization. No commit or push was requested or performed.
+
+Approval prompt
+
+Request Changes or Continue to Next Stage. Continue to Next Stage explicitly approves the revised U0 functional design and authorizes preparing its separate code-generation plan. It does not approve unseen code or implementation. The installed functional-design rule requires this explicit gate, so synchronization alone is not marked as stage approval.
+
+## U0 functional-design approval and code planning
+
+Recorded at 2026-12-12T19:42:25.931758+00:00
+
+User input
+
+> Alright continue
+
+Interpretation and actions
+
+This responds to the explicit revised functional-design approval gate. Recorded U0 Functional Design approved, without treating it as approval of an unseen code-generation plan. Loaded the approved design, story map, component contracts and unit dependencies. Carried page-bounded chunks, typed missing metadata, raw-output separation and interface-only U0 scope back into affected requirements, stories and application-design artifacts. Historical answers and earlier schedules remain visible.
+
+Created construction/plans/u0_foundation-code-generation-plan.md with ten numbered implementation stages and exact root configuration, application, test and summary paths. The plan includes contract tests, domain-specific Hypothesis strategies, mocked transport checks, opt-in live-model capability tests and deterministic CI. No code, dependency installation or test run was performed. uv and Ollama remain unavailable on the observed PATH. This does not establish teammate laptop readiness.
+
+PBT planning coverage is recorded for PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09. Implementation evidence is pending. Disabled security and resiliency extensions remain disabled. No named human ownership agreement is inferred. No commit or push was performed.
+
+Approval prompt
+
+Request Changes or Continue to Next Stage to approve the exact U0 code-generation plan and begin its implementation. The code-generation rules require a separate plan approval before any application code is generated.
+
+## U0 code-generation plan approval
+
+Recorded at 2026-12-12T19:44:08.894287+00:00
+
+User input
+
+> Go ahead and continue
+
+The user approved the numbered U0 code-generation plan. Implementation starts under that plan. Generated code and actual verification results remain subject to the separate review gate. No commit or push is authorized by this response.
+
+## U0 implementation and verification
+
+Recorded at 2026-12-12T19:53:45.596961+00:00
+
+Actions under the approved plan
+
+Generated all files in the U0 code-generation plan. Installed uv and Python 3.12 in permitted temporary directories and created the project virtual environment and resolver-generated lock. Implemented shared models, settings, local and scripted clients, protocols, contract fake and Foundation page. Added explicit and property-based tests, opt-in live-model probes, CI and setup instructions.
+
+Implementation refinements were recorded in the design artifacts and component-methods document. These include conservative request budgeting, tool-ID preservation, reasoning effort settings, fake-store method boundaries and disabling automatic documentation routes to match GET / only scope. The first design refinements were documented during generation rather than presented as historical Inception decisions. No additional user scope or completed human ownership assignment was invented.
+
+Actual verification
+
+Locked installation passed. The seeded full suite passed 61 tests and deselected four opt-in model tests after the final route fix. The default suite passed 61 tests before that final correction. One Starlette TestClient backend deprecation warning was reported. Local loopback startup returned HTTP 200 and shut down cleanly. Syntax, protocol method inventory, ignore rules and git whitespace checks passed.
+
+Ollama was not found on PATH and the localhost model endpoint connection failed. Live-model tests were not run, and no model-quality, hardware-readiness or installed-model compatibility claim is made. Remote CI and fresh-laptop setup remain untested. Detailed evidence is in construction/u0_foundation/code/verification-summary.md. No commit or push was performed.
+
+PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 have implemented tests or configuration and passed applicable local verification. Remote CI execution remains pending. Other PBT rules remain advisory, and security and resiliency extensions remain disabled.
+
+Generated-code approval prompt
+
+Request Changes or Continue to Next Stage after reviewing the application files and U0 implementation and verification summaries. Continue to Next Stage approves the Foundation implementation and moves to U1 Functional Design. It does not certify the unrun live-model checks or complete the final project.
+
+## U0 readability review request
+
+Recorded at 2026-12-12T19:58:15.099767+00:00
+
+User input
+
+> Have we tested everything? Can we make sure all comments are lowercase, function names are short and concise, and all code is written simple and readably (no nesting/clever ways in order to make the code shorter). Furthermore, make sure to remove unncessary comments (only keep/add comments for edge cases or notes for other implementors such as u2-u5).
+
+Updated the design and code plan before the targeted code revision. Treat this as Request Changes at generated-code review, not approval. Keep live-model and full-product gaps explicit.
+
+## U0 readability correction and verification
+
+Recorded at 2026-12-12T20:02:20.789109+00:00
+
+Implemented the requested review changes in existing planned application and test files. Split commit validation and resolution into short helpers and removed recursive generic rewriting. Expanded endpoint and vector validation into simple branches and loops. Kept shared public contract names stable, shortened verbose test names and removed unnecessary explanatory comments. All retained Python comments and docstrings are lowercase. Black formatting used a temporary installation and did not change project dependencies.
+
+The revised tests passed 74 cases with Hypothesis seed 5940 and deselected four live-model tests. The temporary pytest-cov command passed the same suite and reported 91 percent line coverage. Added boundary cases cover upload limits, redundant placement, invalid citations, bad source chunks, cross-vector dimensions, blocked redirects and duplicate embedding indexes. The business rules record the dimension validation refinement.
+
+Updated app startup returned HTTP 200 on loopback. Token and AST checks confirmed lowercase notes and no nested comprehensions. Formatter and whitespace checks passed. Live-model tests, later-unit functionality, real persistence and full-product evaluation remain untested here. One dependency TestClient deprecation warning remains. No unit acceptance, commit or push is claimed.
+
+## Requested complete Foundation verification
+
+Recorded at 2026-12-12T20:05:11.856264+00:00
+
+User input
+
+> Alright, can we test everything, includign the ollama tests. only include things in the repository that are needed for the project submission
+
+User clarification
+
+> you can run ollama in the terminal if it doesnt work ehre
+
+Attempting a terminal-only Ollama installation and model storage outside the repository. Review repository contents while preserving required AI-DLC rules, records, tests and source. This request does not approve generated code or start U1.
+
+## Terminal Ollama attempt and submission cleanup
+
+Recorded at 2026-12-12T20:07:07.711139+00:00
+
+## Full-suite attempt including live Ollama
+
+The user requested every implemented test, including the live-model tests. Downloaded the official Ollama 0.40.22 terminal distribution outside the repository. Its CLI executed, but ollama serve failed because it must create /Users/nicolelin/.ollama/id_ed25519 and that directory is outside this session's permitted writable roots. No home-directory override, sandbox bypass or hosted-model substitution was used. Model weights were not downloaded and no server started.
+
+Ran uv run pytest -m '' --hypothesis-seed=5940 -q --tb=no. Actual result was 74 passed and four failed. All four failures are the live capability tests with no reachable local server. These supersede the earlier not-run status for the current attempt. Live chat, embeddings, schemas and tool exchange remain unverified until the user starts Ollama in their own terminal and the local weights are installed.
+
+Repository cleanup removed aws-aidlc-rule-details after byte-for-byte comparison with the active .aidlc-rule-details tree and removed aws-aidlc-rules/core-workflow.md after comparison with AGENTS.md. No installed agent rule was removed. Required AI-DLC records and test fixtures were retained. Deleted generated coverage and test cache files. Runtime binaries, installation archives and prospective model storage are outside the repository. The ignored virtual environment is local tooling and is not part of git submission. No commit or push occurred.
+
+## User started terminal Ollama
+
+Recorded at 2026-12-12T20:13:06.183124+00:00
+
+User input
+
+> You can also use the terminal I have open right now if you need. But i ran the above
+
+Verified localhost Ollama API version 0.40.22 and an initially empty model list. Started downloading the planned qwen3:8b and nomic-embed-text local weights through that server. The user-started server stores models under /tmp/research-tracker-models outside the repository. No result is claimed until download, model creation and tests finish.
+
+## Complete U0 live verification succeeded
+
+Recorded at 2026-12-12T20:15:43.690251+00:00
+
+## Successful complete Foundation test run
+
+After the user started the downloaded terminal Ollama server, verified API version 0.40.22. Downloaded qwen3:8b and nomic-embed-text and created research-tracker-qwen3 from the repository Modelfile. The custom chat model reports 8.2B parameters, Q4_K_M quantization and num_ctx 8192. The embedding model reports 137M parameters and F16 quantization. All model weights remain outside the repository under /tmp/research-tracker-models.
+
+Ran uv run pytest -m '' --hypothesis-seed=5940 --junitxml=/tmp/research-tracker-u0-results.xml --durations=6 -q. Actual result was 78 passed and one dependency deprecation warning in 24.01 seconds. This selects every implemented test, including all four live-model tests. The earlier four connection failures were real and are now superseded by this successful run.
+
+| Live capability | Measured test-call duration | Result |
+|---|---|---|
+| Chat | 6.59 seconds | Passed |
+| Embeddings | 9.43 seconds | Passed |
+| Structured output | 0.80 seconds | Passed |
+| Tool call and result exchange | 5.90 seconds | Passed |
+
+These durations include model-loading effects and test work. They are not full-paper latency measurements or a benchmark across laptops. Ollama reported an 8192-token loaded chat context and approximately 6.19 GB loaded chat allocation. The loaded embedding runner reported a 2048-token context and approximately 336 MB allocation. U1 must size embedding chunks for the actual embedding context separately from the chat context and verify long-input behavior. This run used short capability probes and does not establish long-input truncation behavior.
+
+All implemented Foundation tests passed. This does not establish real PDF ingestion, scientific-label accuracy, actual persistent crash recovery, fresh-laptop setup, later-unit integration or integrated Build and Test. Those features or acceptance activities remain pending. The Starlette TestClient deprecation warning remains visible. No test was removed, weakened or replaced with a fake to make live tests pass.
+
+The temporary XML test report, Ollama binary, download archive and model weights are outside the repository. Removed generated test and coverage caches again. Active agent rules, source, lockfile, tests, synthetic fixtures and required AI-DLC records are retained. No commit or push occurred.

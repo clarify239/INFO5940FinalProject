@@ -22,7 +22,7 @@
 
 ## U0: Foundation
 
-- **Purpose**: the shared contracts and the thin end-to-end skeleton every other unit builds against. Short-lived: built first, reviewed and frozen by the whole team, then handed over.
+- **Purpose**: the shared contracts, narrow interfaces and status page every other unit builds against. Short-lived: built first, reviewed and frozen by the whole team, then handed over.
 - **Components and files**:
   - `research_tracker/models.py`: all shared data types
   - `research_tracker/settings.py`: first version
@@ -31,10 +31,10 @@
   - `tests/fakes/fake_store.py`: a minimal `FakeTrackerStore` with only the methods other units call, including the committed-only and relevant-only filters
   - `tests/contracts/test_tracker_store_contract.py`: one suite, run against `FakeTrackerStore` now and the real `TrackerStore` later
   - `tests/conftest.py` and `tests/fixtures/`: the fake model fixture, sample page texts, and later the two test-set papers
-  - skeleton `research_tracker/processor.py` and `jobs.py`: every step present, each calling a stub that uses the fake model
+  - `research_tracker/processor.py` and `jobs.py` define interfaces only. U4 implements scheduling and pipeline execution. U0 tests contracts independently rather than generating a synthetic pipeline
   - skeleton `research_tracker/main.py`: an app that starts, binds to `127.0.0.1` and serves one placeholder page
   - project setup: `pyproject.toml` (Python 3.12, dependencies, Hypothesis and pytest as dev dependencies, a pytest `model` marker, the repository root on pytest's import path), `uv.lock`, `Modelfile`, `.env.example`, `.gitignore` (`.env`, `data/`, `eval-data/`), README setup section
-- **Responsibilities**: make it possible for U1–U5 to start in parallel and test without Ollama or each other.
+- **Responsibilities**: support sequential U1 through U5 construction with isolated contract tests that need neither Ollama nor later-unit implementations.
 - **Provides**: every contract in `unit-of-work-dependency.md` marked "defined in U0."
 - **Uses**: nothing.
 - **Handover after the freeze**:

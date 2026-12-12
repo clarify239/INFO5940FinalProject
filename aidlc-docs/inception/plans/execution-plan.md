@@ -249,3 +249,11 @@ This is not code, so no AI-DLC stage covers it. SC-2, SC-3 and SC-5 and stories 
   - Every story's acceptance criteria and the shared constraints C-1 to C-7 are met
   - Evaluation shows SC-2 = 100% (manual checklist), SC-3 ≥ 80%, and SC-5 exact
   - The SC-1 demo runs end to end, including reopening the tracker
+
+## December 12 Construction continuation
+
+The final-project directions supplied by the user supersede the earlier parallel execution assumption. Use one driver and the existing shared workflow. Complete each unit's required design and code stages before advancing. Preserve the unit boundaries and contracts, and use fakes to test dependencies that are not implemented yet.
+
+The continuation order is U0 Foundation, U1 PDF and Retrieval, U2 Paper Cards, U3 Comparison, U4 Summaries and Integration, U5 Interface and Persistence, then integrated Build and Test. Earlier November and early-December dates are historical targets and must not be reported as completed work.
+
+U0 Functional Design is approved. The U0 code-generation plan is prepared and awaits its separate approval. The final product, model evaluation, independent quote checklist, setup checks and recording remain pending. No deadline-based waiver of a review gate or a test is implied.

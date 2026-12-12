@@ -81,7 +81,7 @@ Research Tracker is a locally run web app for one student working on one researc
 ### FR-3 Text extraction and chunking
 
 - **FR-3.1** Text is extracted with `pypdf`, page by page, keeping 1-based PDF page numbers. [T §1, V §2]
-- **FR-3.2** Extracted text is split into chunks. Each chunk records the PDF page or pages it came from. [V §2]
+- **FR-3.2** Extracted text is split into chunks. Each chunk belongs to exactly one PDF page and records its 1-based page number and text offsets. Long pages may produce multiple chunks. Chunk IDs are unique within a paper and retrieval uses paper ID plus chunk ID. [V §2]
 - **FR-3.3** Default chunk and batch sizes are kept small so model calls stay short and memory use stays low. Exact sizes are decided in design and measured on the test set. [Q14]
 - **FR-3.4** Each chunk is embedded with `nomic-embed-text` through Ollama and stored in Chroma with its paper and page references. [Q15, T §2]
 
@@ -89,7 +89,7 @@ Research Tracker is a locally run web app for one student working on one researc
 
 - **FR-4.1** A fixed pipeline (no model-chosen tool calls) turns the chunks into a paper card. The model never receives the whole paper collection in one prompt. [Q3, V §2]
 - **FR-4.2** A card contains:
-  - title, authors and year, each marked "unavailable" when missing or uncertain
+  - title, authors and year, each displayed as "unavailable" when missing or uncertain. Internally missing metadata uses typed null values rather than mixing display strings with numeric years
   - findings relevant to the research question, each with references to supporting source passages
   - methods
   - limitations

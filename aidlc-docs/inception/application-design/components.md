@@ -28,6 +28,7 @@ research_tracker/
     coverage.py          # 10 Coverage (pure functions)
     export.py            # 11 Markdown Exporter
     storage/             # 12 Storage
+        contracts.py     #    shared store and passage-index protocols defined in U0
         db.py            #    SQLite
         schema.sql
         passages.py      #    Chroma
@@ -51,17 +52,17 @@ Modelfile                # repository root (FR-15.2)
 
 ## Shared Data Types (`models.py`)
 
-These types cross component boundaries. They are Pydantic models (Q6), so the same definitions validate model output, move data between components, and serialize to SQLite.
+These types cross component boundaries. They are Pydantic models (Q6), so separate raw-output schemas validate model proposals, while application-validated records move data between components and serialize to SQLite. Raw model output cannot set verification or commitment state.
 
 | Type | Purpose | Key fields (types refined in Functional Design) |
 |---|---|---|
 | `ExtractedPdf` | Result of a successful upload check | `sha256`, `original_filename`, `data: bytes`, `pages: list[str]` (index 0 = PDF page 1) |
-| `Chunk` | A piece of text with page references | `chunk_id`, `pdf_pages: list[int]`, `text` |
+| `Chunk` | A piece of text with page references | `chunk_id` unique within its paper, `pdf_page: int`, page text offsets, `text` |
 | `PassageRef` | A pointer to a source passage | `paper_id` (or `NEW` for the paper being processed), `chunk_id`, `pdf_page` |
 | `Passage` | A passage returned to the model or shown to the user | `PassageRef` fields + `display_name`, `text` |
 | `Quote` | A card quote and its check result | `text`, `pdf_page`, `status` (`verified`, `not_found`, `too_short`), `replaced: bool` |
 | `Finding` | A finding relevant to the question | `text`, `passages: list[PassageRef]` |
-| `Card` | A paper card | `title`, `authors`, `year` (each value or "unavailable"), `findings`, `methods`, `limitations`, `quotes: list[Quote]` |
+| `Card` | A paper card | `title`, `authors`, `year` (typed values or missing, displayed as unavailable), `findings`, `methods`, `limitations`, `quotes: list[Quote]` |
 | `LabelKind` | Enum | `new_angle`, `adds_to`, `redundant`, `not_relevant` |
 | `Relationship` | Enum (for `adds_to`) | `agrees`, `contradicts`, `extends`, `unclear` |
 | `Classification` | The validated label | `kind`, `section_id` or `new_section_name`, `redundant_with_paper_id`, `relationship`, `related_section_ids`, `reason`, `citations: list[PassageRef]` |

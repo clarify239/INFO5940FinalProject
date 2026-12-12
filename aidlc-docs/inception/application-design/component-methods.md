@@ -282,3 +282,11 @@ def stored_quote_check(store: TrackerStore, tracker_id: int, tracker_md: Path) -
 def timing_summary(timing_log: Path) -> TimingSummary                                            # FR-16, US-28
 def render_report(report: EvalReport) -> str                                                     # includes settings used (US-29)
 ```
+
+## December 12 approved Foundation refinement
+
+The revised U0 functional design is approved. Shared protocols live in storage/contracts.py. Raw model output is distinct from application-validated records and cannot declare verification or committed identity. Chunks are page bounded and identified by paper ID plus a paper-local chunk ID. Missing metadata uses typed nulls internally and unavailable display text. Processor and Job Runner are interfaces only in U0, with execution implemented in U4. Earlier parallel schedules and synthetic pipeline sketches are historical and superseded by sequential U0 through U5 construction. Public user stories and final component responsibilities remain unchanged.
+
+## U0 implemented interface details
+
+PassageIndex and TrackerStore protocols are in storage/contracts.py. PassageIndex defines add_paper, delete_paper, search and similar_paper_ids. TrackerStore adds get_passage(paper_id, chunk_id) for exact source lookup. Processor and JobRunner are protocols only until U4. See the U0 domain-entities artifact for fake-store supported methods and explicit unavailable boundaries.

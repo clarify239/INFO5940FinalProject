@@ -1,0 +1,10 @@
+.env
+.venv/
+data/
+eval-data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.coverage
+.DS_Store

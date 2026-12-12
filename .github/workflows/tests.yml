@@ -1,0 +1,15 @@
+name: Foundation tests
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv sync --locked
+      - name: Reproducible deterministic and property tests
+        run: |
+          echo "Hypothesis seed 5940"
+          uv run pytest --hypothesis-seed=5940

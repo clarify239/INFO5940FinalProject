@@ -18,7 +18,7 @@ There is no cloud provider: the app is deployed locally on each user's laptop, a
 - **Qwen3 8B and `nomic-embed-text` via Ollama:** both run on the user's laptop, reached at `http://localhost:11434/v1` (OpenAI-compatible API). Qwen3 writes the cards and classifications, and `nomic-embed-text` turns passages into embeddings for search
 - **Saved data:** the SQLite database (paper cards, sections, quotes), the Chroma vector database (passage embeddings), uploaded PDFs and exported `tracker.md` live on local disk in the project's `data/` folder.
 
-To install, a user clones the repository, runs `ollama pull qwen3:8b`, `ollama pull nomic-embed-text` and `uv sync`, then starts the app with `uv run uvicorn research_tracker.main:app`. There is no hosting, no accounts and no build pipeline.
+To install, a user clones the repository, runs `ollama pull qwen3:8b`, `ollama pull nomic-embed-text` and `uv sync`, then starts the app with `uv run uvicorn research_tracker.main:app`. There is no hosting or account system. A repository test workflow runs deterministic Foundation and property-based tests. It does not deploy the app.
 
 ## 3. Test framework
 
@@ -139,3 +139,19 @@ def test_quote_on_wrong_page_is_not_verified():
 def test_out_of_range_page_is_not_verified(pdf_page):
     assert not verify_quote("We surveyed", PAGES, pdf_page=pdf_page)
 ```
+
+## U0 implementation environment
+
+The supported Python version is 3.12, pinned in .python-version. The uv resolver generated uv.lock and uv sync --locked installed the resolved environment. Foundation runtime dependencies are FastAPI, Uvicorn, Jinja2, Pydantic, pydantic-settings and the OpenAI Python client. pytest, Hypothesis and httpx are development dependencies. pypdf and Chroma are not installed until their owning units implement those features.
+
+Run uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000 for the current status page. Run uv run pytest for deterministic tests or uv run pytest --hypothesis-seed=5940 for the CI seed. To explicitly run local-model capability tests, use uv run pytest -m model tests/u0_foundation/test_model_smoke.py. These opt-in tests require local Ollama and weights.
+
+Setup includes ollama pull qwen3:8b, ollama pull nomic-embed-text and ollama create research-tracker-qwen3 -f Modelfile. The application uses the custom model name so the configured 8192-token context is applied. .env.example documents settings. The initial output cap is 2048 and the timeout is 180 seconds per request. The 512-token safety reserve leaves a conservative input ceiling of 5632 UTF-8 serialized bytes. This byte ceiling is deliberately stricter than a tokenizer-aware budget. U1 and U3 must batch sources and bound tool history without silent truncation. Thinking uses reasoning_effort none or medium and needs installed-version smoke validation.
+
+The real adapter makes one attempt per call, disables SDK retries and proxy environment use, rejects length-limited output and sanitizes errors. U3 owns its comparison budget and U4 must not retry the complete comparison step. The in-memory test store demonstrates committed visibility, not disk crash recovery. Hardware readiness, live-model compatibility, full-product evaluation and fresh-laptop setup remain pending.
+
+Primary API reference is https://docs.ollama.com/api/openai-compatibility.
+
+## Verified Foundation model compatibility
+
+On December 12, the user-started terminal server ran Ollama 0.40.22. The complete U0 suite passed 78 tests including actual chat, embeddings, schema output and tool exchange with Qwen3 8B Q4_K_M and nomic-embed-text F16. The custom chat model used context 8192. The loaded embedding runner reported context 2048, so U1 must size embedding chunks separately and verify long-input behavior. Short capability probes do not establish paper-processing performance or classification quality. Fresh-laptop setup and full-product evaluation remain pending. See the U0 verification summary for measured timings and the earlier failed connection attempt.
