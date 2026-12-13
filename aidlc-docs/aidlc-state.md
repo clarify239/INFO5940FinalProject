@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - ready for U1 Functional Design
+- **Current Stage**: CONSTRUCTION - U1 generated-code review
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -71,7 +71,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ### Per-Unit Progress (one line per unit; each owner edits only their line)
 
 - [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: to be assigned
-- [ ] U1 PDF and Retrieval: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
+- [ ] U1 PDF and Retrieval: Functional Design [x] · Code Generation [ ] · Owner: Person 1
 - [ ] U2 Paper Cards: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U3 Comparison: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Ready for U1 PDF and Retrieval Functional Design
-- **Next Stage**: Prepare the U1 functional-design plan
-- **Status**: U0 approved by the user. All 78 implemented tests passed, including four live-model tests. U1 implementation has not started.
+- **Current Stage**: U1 PDF and Retrieval generated-code review
+- **Next Stage**: Review and approve U1 generated code before U2 Functional Design
+- **Status**: U0 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated-code acceptance remains pending.
 
 ## Final-project continuation
 
@@ -103,4 +103,4 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 - Complete fresh-laptop setup and later full-product evaluation.
 - Account for the embedding runner's observed 2048-token context during U1 design.
 
-Earlier stage history and test attempts remain in audit.md. U1 through U5 and integrated Build and Test remain pending. Operations is not required.
+Earlier stage history and test attempts remain in audit.md. U1 acceptance, U2 through U5 and integrated Build and Test remain pending. Operations is not required.

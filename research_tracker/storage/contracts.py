@@ -22,6 +22,8 @@ class PassageIndex(Protocol):
         chunks: list[Chunk],
         embeddings: list[list[float]],
         card_embedding: list[float],
+        *,
+        display_name: str | None = None,
     ) -> None: ...
     def delete_paper(self, paper_id: int) -> None: ...
     def search(
@@ -30,6 +32,8 @@ class PassageIndex(Protocol):
     def similar_paper_ids(
         self, embedding: list[float], allowed: set[int], k: int
     ) -> list[int]: ...
+
+    def get_passage(self, paper_id: int, chunk_id: str) -> Passage | None: ...
 
 
 class TrackerStore(Protocol):

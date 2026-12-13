@@ -26,5 +26,7 @@ def test_page_escapes_configuration():
     )
     with TestClient(app) as client:
         html = client.get("/").text
-        assert "<script>" not in html and "&lt;script&gt;" in html
+        from html import escape
+
+        assert "<script>" not in html and escape("<script>") in html
         assert app.state.model_client is None

@@ -1,5 +1,3 @@
-"""explicit opt-in capability checks. these do not measure paper-label quality."""
-
 import pytest
 from pydantic import BaseModel
 from research_tracker.model_client.base import Message, ToolSpec

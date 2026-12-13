@@ -315,3 +315,7 @@ Every story has at least one owning component.
 | US-27 | Evaluation, Quote Checker, Markdown Exporter |
 | US-28 | Processor (timing), Evaluation |
 | US-29 | Settings, Evaluation |
+
+## Approved U1 tuning
+
+PDF intake requires at least 100 non-whitespace extracted characters across the document. Chunking uses at most 1200 UTF-8 bytes with up to 40 source characters of overlap. Embedding batches contain at most eight spans. Retrieval returns at most ten results and uses cosine similarity. These settings preserve the existing MVP scope.

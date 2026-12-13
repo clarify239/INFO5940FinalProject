@@ -34,13 +34,13 @@ Students often record academic papers as separate summaries, making it difficult
 
 - Imbalance notes and suggested reading topics (Phase 2)
 - Manual editing of sections and classifications (Phase 2)
-- Scanned or image-only PDFs (Phase 2; reliable quote checks need extractable text)
+- Scanned or image-only PDFs (Phase 2. Reliable quote checks need extractable text)
 - Searching academic databases or recommending specific papers (Phase 3)
 - Reference-manager integrations, e.g., Zotero (Phase 3)
 - Non-English papers and non-PDF formats (Phase 3)
 - Accounts, cloud sync, and shared trackers (Phase 3)
 - Internet search for additional papers (Phase 3)
-- Generating a full literature review (not planned; the tool supports the user's judgment rather than replacing it)
+- Generating a full literature review (not planned. The tool supports the user's judgment rather than replacing it)
 
 ## 4. Target Users
 

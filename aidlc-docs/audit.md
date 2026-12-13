@@ -760,3 +760,81 @@ Verified the resolved TechnicalDocument.md and audit.md contain no conflict mark
 Current user instruction
 
 > Please go ahead and make those changes, please don't add unncessary details as well
+
+## U1 functional design prepared
+
+Recorded at 2026-12-12T20:57:39.521570+00:00
+
+User input
+
+> Person 1 can also do U1, lets work and finish that
+
+Recorded Person 1 as U1 driver without assigning an unconfirmed name or reviewer. Produced a concrete U1 design for PDF checks, byte-bounded page chunks, embedding batches, bounded long-text aggregation and allowlisted local Chroma retrieval. Proposed technical values are presented for review rather than recorded as past team decisions. The design carries U0's measured embedding-context observation. No U1 application code was generated.
+
+The proposed design identifies PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 obligations. Disabled security and resiliency extensions remain disabled. Review the three design artifacts and choose Request Changes or Continue to Next Stage. The installed functional-design rule requires explicit approval before code planning.
+
+U1 library probe outcome
+
+Chroma 1.5.9 passed explicit-vector insertion and query, paper filtering, automatic-embedding refusal on add and query, and telemetry-off configuration in a temporary collection. An earlier probe lacked embed_query and failed. The corrected probe included both hooks and passed. Project dependencies, the application and the original repository were not modified by this probe.
+
+## U1 design approval and code plan
+
+Recorded at 2026-12-12T21:03:12.532511+00:00
+
+User input
+
+> Alright please go ahead and continue
+
+Recorded approval of the proposed U1 design. Prepared the eight-step code-generation plan with exact file paths, shared-contract refinements, synthetic PDF tests, property tests, real local Chroma tests and live nomic checks. No U1 application code or project dependency changes were made. Person 1 remains the driver.
+
+Review construction/plans/u1_pdf_retrieval-code-generation-plan.md. Request Changes or Continue to Next Stage to approve the code plan. The code-generation rules require this separate approval before implementation. No commit or push occurred.
+
+## U1 code-plan approval
+
+Recorded at 2026-12-13T03:15:53.839285+00:00
+
+User input
+
+> ALso wan to make sure that there are no semicolons or emdashes? Then go ahead and continue
+
+Recorded approval of the U1 code-generation plan and the punctuation preference. Implement the approved sequence with simple code, lowercase necessary comments and no semicolon statement separators or em dash prose. Preserve installed upstream rules and verbatim historical audit quotations.
+
+## U1 implementation and verification
+
+Recorded at 2026-12-13T03:25:22.076072+00:00
+
+Implemented the approved PDF checks, source-preserving chunks, bounded local embeddings, in-memory retrieval and persistent filtered Chroma index. Added tuning settings and the approved protocol refinements. Updated upstream chunk wording and current setup documentation. Removed semicolons from current product prose and an HTML entity literal from a test without changing its assertion meaning. Preserved upstream rules and historical quotations.
+
+The final deterministic run passed 126 tests and deselected seven model tests without warnings. The earlier Chroma warnings were corrected using its supported embedding-function protocol. A separate-process test confirmed index persistence.
+
+A sandbox-started Ollama server could list weights but failed to initialize Metal for model inference. The first full suite had six failed live checks. After adding the planned live PDF-to-search integration test, a CPU-only diagnostic run had seven failed live checks and 126 passing deterministic tests. Temporary aliases were removed and the agent-started server stopped. No product model configuration or test was weakened to obtain a pass. See the U1 verification summary for exact limits.
+
+Person 1 remains the driver. U1 is not marked complete. The next action is live verification with a user-terminal server, followed by generated-code review. No U2 work, commit or push occurred.
+
+Prepared an incremental U1 transfer patch against the current original repository. Verified that it applies cleanly and ran its resulting tree in a temporary copy. The transferred tree passed the same 126 deterministic tests with seven live tests deselected. Included missing empty package markers so Python imports match the tested working checkout. The original repository has not been modified by this session.
+
+## U1 complete-suite verification succeeded
+
+Recorded at 2026-12-13T18:41:09.806014+00:00
+
+User input
+
+> alright I have it running now
+
+Verified the user-started local Ollama server. Restored models and the locked Python environment in a workspace runtime directory outside the repository because the prior temporary files were cleared. The original repository's source matches the working checkout.
+
+Ran all implemented U0 and U1 tests from the original repository with Hypothesis seed 5940. Result was 133 passed in 28.98 seconds, with no warnings or deselected tests. All seven live-model checks passed. No application code or assertions changed. Updated the current verification status while preserving earlier failed attempts.
+
+U1 is ready for generated-code review. Request Changes or Continue to Next Stage to approve U1 and begin U2 Functional Design. No commit or push was performed.
+
+## U1 readability review correction
+
+Recorded at 2026-12-13T18:46:12.277621+00:00
+
+User input
+
+> ca you make sure the comments are all lowercase? and to exclude comments where it is unncessary? furthermore, code should be written simply and easy to comprehend(no clever/shortverse etc).
+
+Checked all source and test comments and docstrings. Retained four lowercase comments for source-byte handling, conservative budgeting and U5 recovery boundaries. Removed two redundant test module docstrings, clarified private helper names and flattened validation. No public interface or product behavior changed. Full regression results are recorded after execution.
+
+The revised full suite passed all 133 tests in 17.70 seconds, including all seven live-model checks. Static checks confirmed lowercase retained comments and docstrings, no semicolons or em dashes in Python source, valid syntax and clean whitespace. No commit or push occurred.

@@ -31,6 +31,12 @@ class Settings(BaseSettings):
         default=25 * 1024 * 1024, ge=25 * 1024 * 1024, le=25 * 1024 * 1024
     )
 
+    min_text_chars: int = Field(default=100, gt=0)
+    chunk_bytes: int = Field(default=1200, ge=4, le=1200)
+    chunk_overlap: int = Field(default=40, ge=0)
+    embedding_batch: int = Field(default=8, ge=1, le=8)
+    max_results: int = Field(default=10, ge=1, le=10)
+
     @field_validator("model_name", "embedding_model")
     @classmethod
     def local_model(cls, value: str) -> str:
@@ -69,6 +75,10 @@ class Settings(BaseSettings):
         if self.output_tokens + self.safety_margin >= self.context_length:
             raise ValueError(
                 "context_length must leave input room after output_tokens and safety_margin"
+            )
+        if self.chunk_overlap >= self.chunk_bytes // 4:
+            raise ValueError(
+                "chunk_overlap must be smaller than the minimum full chunk length"
             )
         return self
 

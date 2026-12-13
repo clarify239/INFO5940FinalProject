@@ -1,9 +1,3 @@
-"""contract-test store. no disk i/o, crash recovery, export or coverage computation.
-
-unsupported operational/file methods raise notimplementedfeature explicitly.
-similarity uses cosine over supplied vectors, never model inference.
-"""
-
 from copy import deepcopy
 import math
 from research_tracker.errors import NotImplementedFeature

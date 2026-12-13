@@ -37,7 +37,7 @@ Our team will meet once every 2–4 days on Zoom to review progress, resolve des
 
 ## Current implementation
 
-U0 Foundation is implemented and awaiting code review. The app starts and shows a Foundation status page. PDF upload, paper cards, comparison, persistence and summaries are planned in U1 through U5 and are not available yet. Passing Foundation tests does not establish live-model quality or final-project completion.
+U0 Foundation is complete. U1 PDF validation and retrieval library functions are implemented and under review. The app currently shows the Foundation page. The upload interface, paper cards, classification and saved trackers will be added in later units.
 
 ## Install and run Foundation
 
@@ -51,8 +51,6 @@ uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000. The status page works without Ollama. Stop the server with Ctrl+C. The app does not create a tracker or save papers in Foundation.
-
-The agent verified locked dependency installation with Python 3.12.16 and local HTTP startup in its working environment. Installation on each teammate's laptop and the required fresh-laptop setup check remain pending. uv and Python were installed in temporary tool directories for this agent session, so teammates must install their own normal toolchain.
 
 ## Set up the local models
 
@@ -89,3 +87,21 @@ uv run pytest -m model tests/u0_foundation/test_model_smoke.py
 The four smoke tests cover chat, embeddings, schema output and tool exchange. All four passed against local Ollama 0.40.22 using the configured models. The complete implemented Foundation suite passed 78 tests. These probes do not measure classification accuracy or replace the later independent quote checklist.
 
 The verified local model weights currently live in temporary storage for this session. Each teammate should follow the normal installation commands above for durable laptop setup. The loaded embedding runner reported a 2048-token context, separate from the chat model's 8192-token context. U1 must verify embedding chunk limits before long-paper processing is accepted.
+
+## PDF and retrieval library
+
+U1 uses pypdf for page-by-page extraction and local Chroma for passages and supplied embedding vectors. The new library checks file size, page count, encryption, extractable text and exact-file duplicates. It preserves page references, limits chunks to 1200 UTF-8 bytes with up to 40 characters of overlap and embeds at most eight spans per request. These defaults account for the embedding runner's observed 2048-token context.
+
+Run the deterministic PDF and index checks with the command below. Tests generate synthetic PDFs and temporary databases, without downloading papers.
+
+```sh
+uv run pytest tests/u1_pdf_retrieval --hypothesis-seed=5940
+```
+
+To include all implemented U0 and U1 checks, including local-model tests, run the following with Ollama and both configured models available.
+
+```sh
+uv run pytest -m "" --hypothesis-seed=5940
+```
+
+All 133 implemented U0 and U1 tests passed with local Ollama, including the seven live-model checks. U1's implementation remains under code review. Later-unit and full-product evaluation are still pending.

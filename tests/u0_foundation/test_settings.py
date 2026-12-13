@@ -58,3 +58,19 @@ def test_bad_secret_not_in_error():
             env_file=None,
         )
     assert "TOPSECRET" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"chunk_bytes": 3},
+        {"chunk_bytes": 1201},
+        {"chunk_overlap": 300},
+        {"embedding_batch": 9},
+        {"max_results": 11},
+        {"min_text_chars": 0},
+    ],
+)
+def test_invalid_retrieval_settings(values):
+    with pytest.raises(SettingsError):
+        load_settings(values, env_file=None)

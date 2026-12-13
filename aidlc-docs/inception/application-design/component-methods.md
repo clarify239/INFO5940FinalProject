@@ -290,3 +290,7 @@ The revised U0 functional design is approved. Shared protocols live in storage/c
 ## U0 implemented interface details
 
 PassageIndex and TrackerStore protocols are in storage/contracts.py. PassageIndex defines add_paper, delete_paper, search and similar_paper_ids. TrackerStore adds get_passage(paper_id, chunk_id) for exact source lookup. Processor and JobRunner are protocols only until U4. See the U0 domain-entities artifact for fake-store supported methods and explicit unavailable boundaries.
+
+## Approved U1 contract refinement
+
+PassageIndex.add_paper accepts an optional display_name keyword. PassageIndex.get_passage takes a paper ID and paper-local chunk ID for exact retrieval. U5 must authorize committed identity before exposing exact lookups. U1 uses the shared ModelClient and returns source-preserving page-bounded chunks.

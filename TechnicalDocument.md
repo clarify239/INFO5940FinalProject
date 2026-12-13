@@ -50,7 +50,7 @@ The main risks are an exposed local server and hostile PDF uploads. The followin
 
 - **Network Exposure:** Uvicorn binds to `127.0.0.1` (reachable only from whichever laptop the app is running on), Ollama keeps its default localhost setting (never `0.0.0.0` which listens to all network interfaces), and Chroma's anonymous usage reporting, which sends stats to Chroma's company over the internet, is off (`anonymized_telemetry=False`). This way the app and model only accept connections from the user's own laptop, so others on the same Wi-Fi can't open the app or use the model.
 - **Uploads:** `%PDF-` is the marker at the very start of every real PDF file's contents. Checking this ensures the application only accepts real PDFs. We will reject encrypted PDFs and any PDF over 20 pages. PDFs are saved under its SHA-256 hash instead of the user's filename to prevent path manipulation
-- **Prompt Injection:** A paper could contain hidden text and malicious instructions. So paper text is always given to Qwen3 as material to read and never as instructions. Qwen3 can only look up papers already uploaded in the app; it cannot touch files, execute commands, or use the internet
+- **Prompt Injection:** A paper could contain hidden text and malicious instructions. So paper text is always given to Qwen3 as material to read and never as instructions. Qwen3 can only look up papers already uploaded in the app. It cannot touch files, execute commands, or use the internet
 - **Rendering:** a paper (or Qwen3's output) could contain web code such as `<script>`. If the page displayed it as-is, the browser would run that code inside our app. Jinja2's autoescaping stays on so such text is shown as plain text, never run.
 - **Database:** to prevent SQL injection (text being saved gets run as a database command), all text is passed to SQLite through `?` placeholders, so it is always stored as plain data.
 - **Secrets in git:** Any API keys, secrets etc. are placed in `.env`. `.env` and `data/` are listed under `.gitignore` so secrets and papers are never committed
@@ -142,7 +142,7 @@ def test_out_of_range_page_is_not_verified(pdf_page):
 
 ## U0 implementation environment
 
-The supported Python version is 3.12, pinned in .python-version. The uv resolver generated uv.lock and uv sync --locked installed the resolved environment. Foundation runtime dependencies are FastAPI, Uvicorn, Jinja2, Pydantic, pydantic-settings and the OpenAI Python client. pytest, Hypothesis and httpx are development dependencies. pypdf and Chroma are not installed until their owning units implement those features.
+The supported Python version is 3.12, pinned in .python-version. The uv resolver generated uv.lock and uv sync --locked installed the resolved environment. Foundation runtime dependencies are FastAPI, Uvicorn, Jinja2, Pydantic, pydantic-settings and the OpenAI Python client. pytest, Hypothesis and httpx are development dependencies. U1 adds pypdf 7.3.1 and Chroma 1.5.9 to the locked environment.
 
 Run uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000 for the current status page. Run uv run pytest for deterministic tests or uv run pytest --hypothesis-seed=5940 for the CI seed. To explicitly run local-model capability tests, use uv run pytest -m model tests/u0_foundation/test_model_smoke.py. These opt-in tests require local Ollama and weights.
 
@@ -155,3 +155,11 @@ Primary API reference is https://docs.ollama.com/api/openai-compatibility.
 ## Verified Foundation model compatibility
 
 On December 12, the user-started terminal server ran Ollama 0.40.22. The complete U0 suite passed 78 tests including actual chat, embeddings, schema output and tool exchange with Qwen3 8B Q4_K_M and nomic-embed-text F16. The custom chat model used context 8192. The loaded embedding runner reported context 2048, so U1 must size embedding chunks separately and verify long-input behavior. Short capability probes do not establish paper-processing performance or classification quality. Fresh-laptop setup and full-product evaluation remain pending. See the U0 verification summary for measured timings and the earlier failed connection attempt.
+
+## U1 PDF and retrieval
+
+PDF checks and extraction run without model calls or saved writes. The default minimum text threshold is 100 non-whitespace characters across the PDF. Each source-preserving chunk belongs to one page, has exact character offsets and contains at most 1200 UTF-8 bytes. Adjacent chunks overlap by up to 40 source characters. Embeddings run in batches of eight. Longer cards and queries use normalized mean vectors over bounded spans instead of dropping trailing text.
+
+The local Chroma index uses cosine distance, precomputed vectors and metadata-filtered paper allowlists. Its registered embedding function refuses automatic document and query embedding. Telemetry is disabled. Exact lookups use paper ID plus chunk ID. Staged index writes are not a committed tracker. U5 owns SQLite visibility and interrupted-write recovery.
+
+U1 library tests cover PDF rejection, source mapping, embeddings and retrieval. Its upload interface remains part of U5. The full U0/U1 suite passed 133 tests with local Ollama 0.40.22, including all seven live-model checks. See the U1 verification summary for results and remaining product-level limits.

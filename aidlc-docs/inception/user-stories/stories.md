@@ -96,7 +96,7 @@ As a student researcher, I want to upload one PDF and see which step it is on, s
 - **Given** processing finishes, **when** the page updates, **then** it shows the new card and label without a manual reload
 - [ ] Only one PDF can be chosen per upload
 - [ ] Text is extracted page by page with `pypdf`, keeping 1-based PDF page numbers
-- [ ] Each chunk records its PDF page or pages, and each embedding in Chroma is linked to its paper and pages
+- [ ] Each chunk records exactly one PDF page and its source offsets, and each embedding in Chroma is linked to its paper and pages
 - [ ] The stored PDF file is named by its SHA-256 hash. The original filename is saved for display only
 - [ ] The time of each step (extraction in the request, then the four background steps) is written to a local log
 
