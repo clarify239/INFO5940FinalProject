@@ -2,7 +2,7 @@
 
 ## Status
 
-Functional design approved by the user on December 12, 2026. Person 1 drives U1 under the user's instruction. No other human identity or reviewer is inferred.
+Functional design approved by the user on December 12, 2026. Nicole Lin owns and drives U1. No reviewer is inferred.
 
 ## Existing records
 

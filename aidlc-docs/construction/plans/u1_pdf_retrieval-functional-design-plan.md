@@ -2,7 +2,7 @@
 
 ## Status
 
-Person 1 is the U1 driver, as explicitly assigned by the user. U0 is approved and its 78 implemented tests passed, including four live-model tests. The user approved this U1 design with Alright please go ahead and continue. No U1 application code or code-generation approval is claimed.
+Nicole Lin is the U1 owner and driver, as assigned by the user. U0 is approved and its 78 implemented tests passed, including four live-model tests. The user approved this U1 design with Alright please go ahead and continue. No U1 application code or code-generation approval is claimed.
 
 ## Checklist
 

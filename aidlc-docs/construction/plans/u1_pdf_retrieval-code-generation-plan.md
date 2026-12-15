@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-The user approved the U1 functional design with Alright please go ahead and continue. The user approved this code plan with the request to continue and avoid semicolons and em dashes. Person 1 drives U1. Implement PDF validation, source-preserving chunks, bounded local embeddings, new-paper search and the Chroma index. Keep routes, jobs, cards, classification and SQLite commit in their existing later units.
+The user approved the U1 functional design with Alright please go ahead and continue. The user approved this code plan with the request to continue and avoid semicolons and em dashes. Nicole Lin owns and drives U1. Implement PDF validation, source-preserving chunks, bounded local embeddings, new-paper search and the Chroma index. Keep routes, jobs, cards, classification and SQLite commit in their existing later units.
 
 The three U1 design artifacts are the source of truth. U1 depends on approved U0 records, settings, ModelClient and TrackerStore contracts. Primary stories are US-05 and US-06. U1 supports extraction and indexing in US-04 and retrieval in US-12 and US-18. Full browser acceptance awaits U5.
 
@@ -135,7 +135,7 @@ Request Changes to revise this plan, or Continue to Next Stage to approve this e
 
 ## Current result
 
-The planned implementation and verification are complete. The final terminal-server run passed all 133 implemented tests, including seven live-model checks. Earlier restricted-server failures remain in the verification record. U1 awaits generated-code approval. No failed check was waived.
+The planned implementation and verification are complete. The final terminal-server run passed all 133 implemented tests, including seven live-model checks. Earlier restricted-server failures remain in the verification record. U1 generated code was approved by the user with Continue to next stage on 2026-12-15. No failed check was waived.
 
 ## User-requested readability correction
 

@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U1 generated-code review
+- **Current Stage**: CONSTRUCTION - U2 Paper Cards Functional Design
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -70,8 +70,8 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 ### Per-Unit Progress (one line per unit; each owner edits only their line)
 
-- [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: to be assigned
-- [ ] U1 PDF and Retrieval: Functional Design [x] · Code Generation [ ] · Owner: Person 1
+- [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
+- [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
 - [ ] U2 Paper Cards: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U3 Comparison: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U1 PDF and Retrieval generated-code review
-- **Next Stage**: Review and approve U1 generated code before U2 Functional Design
-- **Status**: U0 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated-code acceptance remains pending.
+- **Current Stage**: U2 Paper Cards Functional Design (planning questions)
+- **Next Stage**: Answer the U2 functional-design questions, then review and approve the U2 design
+- **Status**: U0 and U1 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 design questions are open.
 
 ## Final-project continuation
 
@@ -98,9 +98,9 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 
 ## Open follow-ups
 
-- Confirm named unit owners and reviewers.
+- Confirm named owners for U2 through U5 and reviewers for all units. U0 and U1 are owned by Nicole Lin.
 - Select evaluation papers and independent manual labels.
 - Complete fresh-laptop setup and later full-product evaluation.
 - Account for the embedding runner's observed 2048-token context during U1 design.
 
-Earlier stage history and test attempts remain in audit.md. U1 acceptance, U2 through U5 and integrated Build and Test remain pending. Operations is not required.
+Earlier stage history and test attempts remain in audit.md. U2 through U5 and integrated Build and Test remain pending. Operations is not required.

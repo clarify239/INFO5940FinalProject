@@ -4,8 +4,8 @@
 
 | Unit | Name | Folder name (docs and tests) | Owner | Reviewer |
 |---|---|---|---|---|
-| U0 | Foundation | `u0_foundation` | To be assigned (volunteers, Track C; or whole team, Track B) | Whole team (freeze review) |
-| U1 | PDF and Retrieval | `u1_pdf_retrieval` | To be assigned | To be assigned |
+| U0 | Foundation | `u0_foundation` | Nicole Lin | Whole team (freeze review) |
+| U1 | PDF and Retrieval | `u1_pdf_retrieval` | Nicole Lin | To be assigned |
 | U2 | Paper Cards | `u2_paper_cards` | To be assigned | To be assigned |
 | U3 | Comparison | `u3_comparison` | To be assigned | To be assigned |
 | U4 | Summaries, Coverage, Export, Evaluation and Integration | `u4_summaries_integration` | To be assigned | To be assigned |

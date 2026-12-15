@@ -838,3 +838,47 @@ User input
 Checked all source and test comments and docstrings. Retained four lowercase comments for source-byte handling, conservative budgeting and U5 recovery boundaries. Removed two redundant test module docstrings, clarified private helper names and flattened validation. No public interface or product behavior changed. Full regression results are recorded after execution.
 
 The revised full suite passed all 133 tests in 17.70 seconds, including all seven live-model checks. Static checks confirmed lowercase retained comments and docstrings, no semicolons or em dashes in Python source, valid syntax and clean whitespace. No commit or push occurred.
+
+## U1 generated-code review resumed
+
+Recorded at 2026-12-15T04:01:26Z
+
+User input
+
+> Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point.
+
+The first unchecked item in aidlc-state.md is U1 Code Generation. All eight steps in the U1 code-generation plan are checked. The U1 implementation is committed as 9eb34a0 and the working tree is clean. The resumed point is code-generation Step 14, which presents the completion message, then waits for explicit approval in Step 15.
+
+Tests were not rerun in this session because this environment lacks uv and a project virtual environment. The latest recorded result is still the full suite of 133 passing tests, including seven live-model checks.
+
+Approval prompt presented. Request Changes or Continue to Next Stage to approve U1 generated code and begin U2 Functional Design. No commit or push occurred.
+
+## Unit owner assignment
+
+Recorded at 2026-12-15T04:14:15Z
+
+User input
+
+> Record Nicole as the owner of U0 and U1 everywhere unit owners are listed, and log this in audit.md.
+
+Recorded Nicole Lin as owner of U0 and U1, using the full name already listed for the U0 driver in the U0 functional-design plan. Updated the per-unit progress lines and open follow-ups in aidlc-state.md, the owner table in unit-of-work.md, and the current-tense Person 1 driver statements in the U1 functional-design plan, code-generation plan, domain entities and implementation summary. Reviewers were not changed. Historical records were kept unchanged, including the checked U1 plan step that recorded Person 1, the U0 proposal table and earlier audit entries. U1 generated-code approval remains pending. No commit or push occurred.
+
+## U1 generated-code approval
+
+Recorded at 2026-12-15T04:18:32Z
+
+User input
+
+> Continue to next stage
+
+Recorded approval of the U1 generated code. Marked U1 Code Generation complete in aidlc-state.md and set the current stage to U2 Paper Cards Functional Design. Updated the U1 code-generation plan and implementation summary to record the approval. Read the U2 unit definition, stories, requirements and the U0 and U1 interfaces in preparation for the U2 plan.
+
+## U2 planning paused and commit requested
+
+Recorded at 2026-12-15T04:23:02Z
+
+User input
+
+> Don't start the U2 plan yet. Commit and push all current changes to the repository, then stop here.
+
+The proposed U2 functional-design plan file was not written. No U2 design artifact or code exists. Committed and pushed the owner assignment, U1 approval, state and audit updates. Work stops here until the user resumes U2 Functional Design.

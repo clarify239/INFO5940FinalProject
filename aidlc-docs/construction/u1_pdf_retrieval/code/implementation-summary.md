@@ -14,13 +14,13 @@ The code and tests use straightforward helpers and lowercase necessary comments.
 
 ## Boundaries
 
-Person 1 drives U1. US-05 and US-06 rejection behavior is implemented and tested at the library boundary. US-04 extraction and indexing and US-12/US-18 retrieval are supported. Browser forms and error display remain U5 work. No paper card, classification, background job or SQLite tracker commit is implemented by U1.
+Nicole Lin owns and drives U1. US-05 and US-06 rejection behavior is implemented and tested at the library boundary. US-04 extraction and indexing and US-12/US-18 retrieval are supported. Browser forms and error display remain U5 work. No paper card, classification, background job or SQLite tracker commit is implemented by U1.
 
 U5 must supply committed-relevant paper allowlists, authorize exact lookups, provide the display title or filename and clean up staged entries after a failed commit. U2 receives exact source chunks and must retain their page references. U3 receives bounded query embeddings and read-only search data. Chroma cannot embed documents or queries itself.
 
 ## Review status
 
-Implementation and verification are ready for review. All 133 implemented U0 and U1 tests passed, including seven live-model checks. U1 awaits generated-code approval. No commit or push occurred.
+All 133 implemented U0 and U1 tests passed, including seven live-model checks. U1 generated code was approved by the user on 2026-12-15.
 
 ## Readability review
 
