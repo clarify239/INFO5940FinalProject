@@ -2,19 +2,19 @@
 
 ## Status
 
-U0 and U1 are approved. U2 has no design artifacts or code yet. This plan holds the open U2 design questions. The design artifacts are written only after every answer below is filled in and any ambiguity is resolved.
+U0 and U1 are approved. Amber Wang owns U2. The U2 reviewer is to be assigned. All answers below and in `u2_paper_cards-functional-design-clarification-questions.md` are filled in. The design artifacts are written and await approval. No U2 code exists.
 
 ## Checklist
 
 - [x] Read U2 unit definition, assigned stories (US-09, US-10), FR-4, FR-5, NFR-4.4, NFR-4.6, A-3, A-4 and the U0 contracts (`models.py`, `model_client/`, `settings.py`, `errors.py`)
-- [ ] Collect answers to the questions below and resolve any ambiguity
-- [ ] Define the card prompt sequence, batch sizing and the prompt-injection guard (C-3)
-- [ ] Define card output validation, including finding citations and the failure signal
-- [ ] Define exact normalization rules and the `check_quote` algorithm
-- [ ] Define the replacement request and its failure handling
-- [ ] Define how thinking mode and JSON schemas interact, plus the live Ollama checks (A-3, A-4, Q6)
-- [ ] Define property-based test properties and the NFR-4.6 hard-case list
-- [ ] Produce `domain-entities.md`, `business-logic-model.md` and `business-rules.md` in `aidlc-docs/construction/u2_paper_cards/functional-design/`
+- [x] Collect answers to the questions below and resolve any ambiguity
+- [x] Define the card prompt sequence, batch sizing and the prompt-injection guard (C-3)
+- [x] Define card output validation, including finding citations and the failure signal
+- [x] Define exact normalization rules and the `check_quote` algorithm
+- [x] Define the replacement request and its failure handling
+- [x] Define how thinking mode and JSON schemas interact, plus the live Ollama checks (A-3, A-4, Q6)
+- [x] Define property-based test properties and the NFR-4.6 hard-case list
+- [x] Produce `domain-entities.md`, `business-logic-model.md` and `business-rules.md` in `aidlc-docs/construction/u2_paper_cards/functional-design/`
 - [ ] Record explicit U2 design approval
 
 ## Facts found during analysis
@@ -49,7 +49,7 @@ C) Retrieval first: embed the research question, pick the top chunks plus page 1
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Every chunk is read so methods and limitations aren't missed. A separate call for title, authors, and year ensures that this information can be parsed. Given hardware constraints, the model might take a long time to run so keep thinking off.
 
 ## Question 2: Request budget and batch size
 The budget check counts UTF-8 bytes against a limit sized in tokens, so only about 5.6 KB fits per request, schema included (roughly three chunks). How should U2 handle this?
@@ -62,7 +62,7 @@ C) Fixed batch of 3 chunks, keeping the byte check.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: D. Apply bytes/3 to chat requests only, so more chunks fit per notes call and cards are fast enough to test and demo. Give embeddings their own limit of at most 2,048 bytes against the embedding model's 2,048-token context
 
 ## Question 3: Number of findings
 How many findings should a valid card have?
@@ -75,7 +75,8 @@ C) 3 to 5 findings.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: D. Each card should have 0-5 findings. The vision doc requires us to label off-topic papers as 
+"not relevant" rather than letting them fail the card step. A zero-findings card must include a short reason, otherwise it fails as invalid output. All other card rules stay the same.
 
 ## Question 4: Invalid finding citations
 A finding cites a chunk ID that does not exist in this paper. What happens?
@@ -86,7 +87,7 @@ B) Drop the bad reference. Fail only if a finding is left with no valid referenc
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. One invalid chunk ID is a small issue while retrying the card could cost minutes. With option B we still check quality by ensuring every finding is supported by at least one valid reference.
 
 ## Question 5: Normalization rules
 FR-5.1 requires joining words split by line-break hyphens and collapsing whitespace. Should `normalize` do more?
@@ -99,7 +100,7 @@ C) Same as B but case-sensitive.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. PDFs often transform text and change formatting which the model often doesn't do. This would cause correct quotes to be marked as unverified. Normalization should only be used for comparison while the user only sees the original text.
 
 ## Question 6: Hyphen at a line break
 A real compound such as "self-report" may be split across lines as "self-\nreport". Joining it gives "selfreport", which will not match a quote written as "self-report". How should this be handled?
@@ -112,7 +113,7 @@ C) Remove every hyphen from both page and quote before comparing.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: C. After joining hyphen + line break per FR-5.1, remove all remaining hyphens from both page and quote before comparing, so hyphenated words and multi-line words will match. A quote still has to match the page word for word, so ignoring hyphens only affects spelling within words and doesn't change where the quote is found and is simpler than the two page version.
 
 ## Question 7: Quotes that run across a page break
 NFR-4.6 requires a test for a quote that runs across a page break but does not state the expected result. What should it be?
@@ -123,7 +124,7 @@ B) Not verified (`not_found`). A quote must lie entirely on its cited page. (Rec
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. When the model chunks text, each chunk stays on one page. Therefore, it is unlikely the model would pick multi-page quotes in the first place. Additionally, page breaks often contain headers, page numbers etc. that would break the quote matching. Option B keeps the logic simple. 
 
 ## Question 8: Replacement request content
 When a quote fails, what does the single replacement request (FR-5.2) give the model?
@@ -136,7 +137,7 @@ C) The original notes-stage chunks that produced the quote.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. The model already chose that page, so the correct passage is likely there and it only needs to copy it exactly. One page keeps the call small and fast, and the fallback to the findings' chunks handles an invalid page number.
 
 ## Question 9: Replacement call failure
 The replacement request itself fails (model error, timeout or invalid JSON). What happens?
@@ -147,7 +148,7 @@ B) Fail the card step so the Processor retries the whole card.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Quote failures are warnings under FR-11.5, so a failed replacement shouldn't throw away an otherwise good card and cost minutes to redo. The original quote stays on the card and is shown to users as "Not verified." Follow-up for U3 Functional Design: decide whether unverified quotes are excluded from, or clearly marked in, what the comparison model sees.
 
 ## Question 10: Failure signal from write_card
 `component-methods.md` names `StepFailed`, but `errors.py` does not define it. What should `write_card` raise on invalid card output?
@@ -158,7 +159,7 @@ B) Raise the existing `ModelError` for both transport and output failures.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Since files already define this error it should be added to errors.py to keep the code consistent. It keeps ModelError distinct from this specific error
 
 ## Question 11: Thinking mode and JSON schemas (A-3, Q6)
 How should thinking mode work with schema-enforced output?
@@ -171,7 +172,7 @@ C) Use Qwen3's `/think` and `/no_think` prompt switches instead of `reasoning_ef
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. reasoning_effort is enforced by Ollama, keeps thinking text out of the JSON, and can't be flipped by text inside a paper (prevent prompt-injection). U2 card calls use thinking off (reasoning_effort none) by default for speed (Q1). It is also possible to switch to on in other stages.
 
 ## Question 12: Property-based test properties (NFR-4.4)
 Which property set should be blocking for `normalize` and `check_quote`?
@@ -182,7 +183,7 @@ B) A, plus a cross-page property: a quote built from text unique to page i is `n
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. A covers failing quotes while B also checks that a quote is actually on the page its cited as, which is what SC-2 depends on.
 
 ## Question 13: Quote checklist and stored-data check (US-26, US-27)
 The U4 workload note allows these two stories to move to U2. Where should they live?
@@ -193,7 +194,7 @@ B) Move them to U2, whose owner already owns quote checking.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Both stories depend on the evaluation run and the saved database and tracker.md, which U4 and U5 build, so they fit best in U4.
 
 ## Question 14: U2 owner and reviewer
 Who owns and reviews U2? (The unit guidance pairs U2 with U1, which Nicole Lin owns.)
@@ -204,7 +205,7 @@ B) Another team member owns U2 (name below).
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. Amber owns U2
 
 ---
 

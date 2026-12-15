@@ -71,8 +71,8 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ### Per-Unit Progress (one line per unit; each owner edits only their line)
 
 - [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
-- [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
-- [ ] U2 Paper Cards: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
+- [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin · Reviewer: Amber Wang
+- [ ] U2 Paper Cards: Functional Design [ ] · Code Generation [ ] · Owner: Amber Wang · Reviewer: to be assigned
 - [ ] U3 Comparison: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U2 Paper Cards Functional Design (planning questions)
-- **Next Stage**: Answer the U2 functional-design questions, then review and approve the U2 design
-- **Status**: U0 and U1 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 design questions are open.
+- **Current Stage**: U2 Paper Cards Functional Design (artifacts written, awaiting approval)
+- **Next Stage**: Review and approve the U2 design, then U2 Code Generation
+- **Status**: U0 and U1 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 design questions and clarifications are answered, and the U2 design artifacts await approval.
 
 ## Final-project continuation
 
@@ -98,7 +98,7 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 
 ## Open follow-ups
 
-- Confirm named owners for U2 through U5 and reviewers for all units. U0 and U1 are owned by Nicole Lin.
+- Confirm named owners for U3 through U5 and reviewers for U2 through U5. Amber Wang owns U2. U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.
 - Select evaluation papers and independent manual labels.
 - Complete fresh-laptop setup and later full-product evaluation.
 - Account for the embedding runner's observed 2048-token context during U1 design.

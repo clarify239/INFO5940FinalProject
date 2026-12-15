@@ -912,3 +912,121 @@ User input
 > wait add this to the audit.md
 
 Added the entry above. The user earlier asked that no documents be updated, and this request overrides that for audit.md only. The U2 plan file was not changed. No commit or push occurred.
+
+## U2 functional design: Question 2 and the embedding model
+
+Recorded at 2026-12-15T15:22:41Z
+
+User input
+
+> for question 2, would the 3 bytes per token work for the embedding model as well
+
+Answered in chat. Not as a general rule. The embedding runner reported a 2048-token context in U0, while the chat model has 8192. OllamaClient.embed checks each text against the same input_budget as chat. Raising that budget to about 16.9 KB would let a single embedding text reach about 5600 tokens, beyond the embedding context, and Ollama could cut it short silently. In practice U1 limits every embedding input to 1200 bytes (embed_chunks rejects longer chunks and embed_text splits text into 1200-byte spans), so current inputs stay under 2048 tokens. Recommended that if option B is chosen, the bytes divided by 3 estimate applies to chat only, and embed gets its own byte limit of 2048 or less, based on the embedding context. Also noted that dense content such as tables and equations can approach 2 bytes per token, so the 512-token safety margin should stay. The U2 plan file was not changed by the agent. No commit or push occurred.
+
+## U2 functional design: zero-findings cards
+
+Recorded at 2026-12-15T15:35:23Z
+
+User input
+
+> based off planning, would a paper with zero findings still require methods, limitations, quotes etc.
+
+Answered in chat. Quotes are still required: CardOutput.quotes needs at least one, so a card without a quote fails validation. Methods and limitations are listed as card contents in FR-4.2 and US-09, but Metadata allows them to be None, so the code accepts a card without them. Title, authors and year may be missing and show as unavailable. CardOutput.findings has no minimum today. Noted that Question 3 option A would make off-topic papers fail the card step and become processing failures, not Not relevant, which conflicts with US-11 and US-14. On reflection, option B fits the stories better than the recommended A. Identified a gap not yet in the plan: whether methods and limitations are optional (shown as unavailable) or required. The plan file was not changed. No commit or push occurred.
+
+## U2 functional design: failed quotes with replaced false
+
+Recorded at 2026-12-15T16:24:20Z
+
+User input
+
+> when a quote is failed and replaced i sf
+
+The message was cut off. The user interrupted and resent it.
+
+User input
+
+> Based on the plan, when a quote is failed and replaced is false, how is that dealt with in later stages
+
+Answered in chat. Under Question 9 option A, a failed quote keeps replaced false only when the replacement request itself fails. Later stages decide what to show using status only, and no document or code reads replaced after U2. Such a quote counts toward the card-level note No quotes could be verified (FR-5.4). It is marked Not verified in the tracker.md footnotes (FR-13.3). It is left out of the quote checklist, which lists only verified quotes (FR-17.6). The stored-data check re-checks it and expects it to still fail (FR-17.7). U5 shows it with the matching Not verified warning, styled differently (FR-5.3, FR-5.7, FR-12.5). It is saved as is and never retried (FR-4.4). U3's handling of unverified quotes in comparison prompts is not specified. Identified gaps. The meaning of replaced is undefined, including what is kept when a returned replacement also fails. Suggested meaning: true when the stored text is the replacement, false when it is the original. Nothing consumes the flag, although FR-17.7 could use it to confirm that replacement quotes were re-checked. The plan file was not changed. No commit or push occurred.
+
+## U2 functional design: model-marked tests
+
+Recorded at 2026-12-15T16:35:25Z
+
+User input
+
+> what are model-marked tests, will it add more overhead/latency.
+
+Answered in chat. Model-marked tests are pytest tests decorated with @pytest.mark.model that call the real local Ollama model (NFR-4.3). pyproject.toml sets addopts to skip them by default, so uv run pytest runs only fake-model tests. They run with uv run pytest -m model or -m ''. U0 and U1 already have seven. They add no latency to the app. The Question 11 option A checks would add about 2 to 4 short calls, roughly 30 seconds to 2 minutes when opted in, more with thinking on. They are mainly worth running per laptop setup and after a model, Ollama or thinking-setting change. The plan file was not changed. No commit or push occurred.
+
+## U2 functional design: model-marked tests are not part of the app
+
+Recorded at 2026-12-15T16:37:11Z
+
+User input
+
+> to clarify these tests arent running in the actual application?
+
+Confirmed in chat. Model-marked tests live in tests/ and run only through a pytest command. The application never imports or runs test code, and paper processing makes only its normal model calls. The tests are a developer setup check for thinking mode and JSON schemas on the installed Ollama. No document other than this log was changed. No commit or push occurred.
+
+## U2 functional design: Qwen3 prompt switches and reasoning_effort
+
+Recorded at 2026-12-15T16:38:06Z
+
+User input
+
+> what is qwen's /think /no_think and how does it differ from reasoning_effort
+
+Answered in chat. /think and /no_think are Qwen3 prompt switches learned in training. They are placed in a system or user message, the latest one wins, and thinking appears inline in think tags (empty when off). reasoning_effort is an OpenAI-style request parameter that Ollama maps to its think setting, applied through the chat template. Ollama then separates thinking text from content. Qwen3 is only on or off, so medium and high behave the same. Differences: hard versus soft enforcement, separated versus inline thinking text, JSON parsing risk from inline think blocks, and a prompt-injection risk (C-3) because paper text containing a switch could flip the mode. The switches are also Qwen3-specific. This supports Question 11 option A. Noted that the reasoning_effort mapping and the interaction of a strict JSON schema with thinking on are not yet verified on the installed Ollama, and the Question 11 model-marked tests would confirm them. The plan file was not changed. No commit or push occurred.
+
+## U2 functional design: Question 12 whitespace property
+
+Recorded at 2026-12-15T16:48:11Z
+
+User input
+
+> for Q12 option A, does this mean you are retroactively adding whitespace/linebreaks to a verified quote? what do you mean by "keeps it verfiied"?
+
+Clarified in chat. The property is a property-based test, not app behavior, and no saved quote is ever changed. Hypothesis generates a verified quote, makes a throwaway copy that differs only in whitespace, and asserts check_quote also returns verified for the copy. This proves that normalization makes spacing differences irrelevant (FR-5.1). Offered clearer wording: a verified quote stays verified when only its whitespace differs. The plan file was not changed. No commit or push occurred.
+
+## U2 functional design: Question 12 recommendation revised
+
+Recorded at 2026-12-15T16:57:04Z
+
+User input
+
+> for 12 why ddi you recommend A, doesn't B check that quotes are verified for the page they are cited on, which is an important requirement for sc-2
+
+Agreed in chat that option B is the better recommendation. Option A never asserts that a quote fails on a different valid page, so a check_quote that ignored pdf_page and searched every page would pass all of option A's properties. That is the SC-2 failure mode, and B's cross-page property catches it. The original recommendation of A was based only on test complexity: B requires generated quote text that is unique to one page. NFR-4.6's hand-written wrong-page test covers one example only. Offered to change the recommended label in the plan from A to B. The plan file was not changed. No commit or push occurred.
+
+## U2 functional design: answers reviewed
+
+Recorded at 2026-12-15T17:15:50Z
+
+User input
+
+> I finished answering the U2 design questions. Review my answers and ask if anything is unclear/conflicting before going to the next stage
+
+Read all 14 answers. Q1 A, Q2 D (bytes divided by 3 for chat only, embeddings limited to 2048 bytes), Q3 D (0 to 5 findings, a zero-findings card needs a short reason), Q4 B, Q5 B, Q6 C, Q7 B, Q8 A, Q9 A (with a follow-up for U3 on unverified quotes), Q10 A, Q11 A (card calls thinking off by default), Q12 B, Q13 A, Q14 B (Amber owns U2). Found three conflicts and five gaps. Created aidlc-docs/construction/plans/u2_paper_cards-functional-design-clarification-questions.md with 8 questions: card calls and the thinking setting (Q1, Q11, US-29); the shape of the zero-findings reason, a shared models.py change (Q3); whether methods and limitations are required (Q3, FR-4.2); which characters Q6 removes, given Q5 turns curly dashes into hyphens (risk that a minus sign is ignored); the replacement fallback on a card with no findings (Q3, Q8); which quote is saved when a returned replacement also fails (Q9, US-10); keeping collected notes within the synthesis budget (Q1, Q2); and the U2 reviewer (Q14). Design artifacts were not written. No commit or push occurred.
+
+## U2 functional design: clarifications answered and artifacts written
+
+Recorded at 2026-12-15T17:32:31Z
+
+User input
+
+> I finsihed the clarification question proceed to the next step
+
+Read the clarification answers: CQ1 A (card calls follow the .env thinking setting, default off), CQ2 A (no_findings_reason is required with no findings and must be empty otherwise), CQ3 C (methods and limitations are required, with "Not stated in the paper" when the paper does not state them), CQ4 A (remove only hyphens between two letters), CQ5 A (skip the replacement when the page is out of range and there are no findings), CQ6 A (save a returned replacement with replaced true even if it fails), CQ7 A (cap the notes per batch so the number of calls is fixed). No remaining conflicts were found. Wrote domain-entities.md, business-logic-model.md and business-rules.md in aidlc-docs/construction/u2_paper_cards/functional-design/. Marked the plan checklist items complete except approval. Recorded Amber Wang as U2 owner in aidlc-state.md and unit-of-work.md, and updated the current status to awaiting U2 design approval. Shared-contract changes (models.py, errors.py, Settings, Model Client budget) are design decisions only and apply after approval. No code was written. No commit or push occurred.
+
+Approval prompt presented: Request Changes or Continue to Next Stage (U2 Code Generation).
+
+## U2 functional design: who saves cards
+
+Recorded at 2026-12-15T17:35:26Z
+
+User input
+
+> is u2 or another page responsible for "saving cards"? don't you have to save cards to use them?
+
+Answered in chat. U2 returns the Card in memory and writes nothing. U4's Paper Processor keeps it in a PaperDraft and passes it in memory to U3's classify and to U4's Tracker Updater. U5's TrackerStore.commit then saves the card, label, sections, passages and PDF in one commit. Saving only at the end keeps a failed paper from leaving a half-saved card (US-08, FR-11), and FR-4.4 is enforced in one place. Earlier cards are read by U3 tools from U5's committed data. No document other than this log was changed. U2 design approval is still pending. No commit or push occurred.

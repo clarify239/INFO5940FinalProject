@@ -20,7 +20,7 @@ U5 must supply committed-relevant paper allowlists, authorize exact lookups, pro
 
 ## Review status
 
-All 133 implemented U0 and U1 tests passed, including seven live-model checks. U1 generated code was approved by the user on 2026-12-15.
+All 133 implemented U0 and U1 tests passed, including seven live-model checks. U1 generated code was approved by the user on 2026-12-15. Amber Wang is the U1 reviewer.
 
 ## Readability review
 
