@@ -892,3 +892,23 @@ User input
 > Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point.
 
 The first unchecked item in aidlc-state.md is U2 Paper Cards Functional Design. No U2 plan file existed because planning had been paused before it was written. Resumed at functional-design Step 2. Created aidlc-docs/construction/plans/u2_paper_cards-functional-design-plan.md with a checklist, facts found during analysis, proposed defaults and 14 multiple-choice questions. The questions cover the card prompt sequence, the byte-based request budget and batch size, the finding count and citation validation, normalization and line-break hyphens, quotes that cross a page break, the replacement request and its failure handling, the missing StepFailed error, thinking mode with JSON schemas, property-based test properties, US-26 and US-27 placement, and the U2 owner and reviewer. Waiting for answers. No design artifact or code was written. No commit or push occurred.
+
+## U2 functional design: call count and timing estimate for Question 1 option A
+
+Recorded at 2026-12-15T13:25:13Z
+
+User input
+
+> Do not update any documents. Roughly how many model calls would option A make for a 20-page paper? How long would it take?
+
+Answered in chat without changing any document, as instructed. These are estimates, not measurements. A 20-page paper is about 60 to 80 KB of text, or about 60 chunks of up to 1200 bytes. The current limit is 5632 UTF-8 bytes per request. The system prompt, schema and escaping take an estimated 2 to 2.5 KB, leaving room for about two chunks per notes call. Option A would then make about 35 to 40 calls: 1 metadata call, about 30 notes calls, 3 to 5 merge calls, 1 synthesis call and 0 to 2 quote replacements. The merge calls are needed because about 10 to 15 KB of collected notes do not fit in one synthesis call under the current limit. As written, option A misses this. Under Question 2 option B (bytes divided by 3, about 16.9 KB of room), about 11 chunks fit per call, for about 8 to 10 calls in total. The timing estimate assumes Qwen3 8B at 4-bit on an M-series MacBook, reading the prompt at about 100 to 400 tokens per second and writing at about 10 to 25 tokens per second. With thinking off, the estimate is about 10 to 25 minutes under the current limit and about 5 to 10 minutes under option B. Thinking on takes 2 to 4 times longer. Writing output takes most of the time. Embedding and comparison come on top. A live timing test was offered but not run.
+
+## Audit log request
+
+Recorded at 2026-12-15T13:25:13Z
+
+User input
+
+> wait add this to the audit.md
+
+Added the entry above. The user earlier asked that no documents be updated, and this request overrides that for audit.md only. The U2 plan file was not changed. No commit or push occurred.
