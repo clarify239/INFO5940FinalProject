@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U3 Comparison Functional Design (planning questions)
+- **Current Stage**: U3 Comparison Functional Design (waiting for answers in `construction/plans/u3_comparison-functional-design-plan.md`)
 - **Next Stage**: Answer the U3 functional-design questions, then review and approve the U3 design
-- **Status**: U0, U1 and U2 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 functional design approved on 2026-12-15. U2 code-generation plan approved on 2026-12-15. U2 code generated: 225 deterministic tests and 11 live-model tests passed. The live-check decision changed the budget to bytes divided by 2 with check codes and split-and-redo. U2 generated code approved on 2026-12-15. U3 functional design started.
+- **Status**: U0, U1 and U2 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 functional design approved on 2026-12-15. U2 code-generation plan approved on 2026-12-15. U2 code generated: 225 deterministic tests and 11 live-model tests passed. The live-check decision changed the budget to bytes divided by 2 with check codes and split-and-redo. U2 generated code approved on 2026-12-15. U3 functional-design plan created with 18 questions on 2026-12-15.
 
 ## Final-project continuation
 

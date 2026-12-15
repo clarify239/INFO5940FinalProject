@@ -1158,3 +1158,51 @@ User input
 > okay we can move on to the next stage
 
 Recorded approval of the U2 generated code. Marked U2 Code Generation complete in aidlc-state.md and set the current stage to U3 Comparison Functional Design. Updated the U2 code-generation plan and implementation summary. No commit or push occurred.
+
+## U3 Comparison functional design: plan and questions
+
+Recorded at 2026-12-15T20:42:57Z
+
+User input
+
+> Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point.
+
+The first unchecked item in aidlc-state.md is U3 Comparison: Functional Design. No U3 plan file existed, so work resumed at Functional Design Step 1. Read the U3 unit definition, US-11 to US-15, FR-6, FR-7, FR-8.2, FR-11.1, C-3, the U0 contracts, U1's InMemoryPassages and embed_text, and the U2 follow-ups. Noted that comparison requests must fit about 11 KB each (5632 tokens at bytes divided by 2), including tool specs and all earlier turns, that ComparisonFailed is not in errors.py, and that native tool calling has not been checked live. Created aidlc-docs/construction/plans/u3_comparison-functional-design-plan.md with the checklist, facts, proposed defaults and 18 questions. Waiting for answers. No code changed. No commit or push occurred.
+
+---
+
+## U3 functional design: question about Question 2 option A
+
+Recorded at 2026-12-15T20:55:00Z
+
+User input
+
+> for question 2 option a how often would the output be messy
+
+Answered in chat. No measured rate exists, because U2's live checks used schema-enforced output only. For qwen3:8b with JSON requested only in the prompt, the usual problems are code fences or a sentence around the JSON (common, fixable in code), and wrong or missing fields, wrong enum values or invented IDs (less common, needing a re-ask). Rough guess, not measured: a well-formed parse most of the time once fences and surrounding text are stripped, with schema-level mistakes in perhaps 1 in 10 turns. Wrong section IDs and unretrieved citations can happen under every option, because a schema cannot check them. Each messy turn costs one call from the cap. The final tool-free call with a schema is the fallback. Suggested a lenient parser plus the live check in Question 17 (2) to measure the rate before relying on it, and noted that option C avoids format errors at the cost of one more call per paper. No files other than this log were changed.
+
+---
+
+## U3 functional design: question about seeds (Question 3)
+
+Recorded at 2026-12-15T21:18:35Z
+
+User input
+
+> what do you mean by seeds
+
+Answered in chat. Seeds are the saved cards placed in the very first loop message, before the model calls any tool (FR-6.1). Code picks them by comparing the new card's embedding with the saved cards' embeddings and taking the closest relevant papers. They give the model a starting point so it does not spend calls finding the obvious candidates. Question 3 asks how many to include and how much of each card to show. No files other than this log were changed.
+
+---
+
+## U3 functional design: question about Question 4 option A
+
+Recorded at 2026-12-15T21:25:08Z
+
+User input
+
+> for question 4 does option A not use cap calls on seeding?
+
+Answered in chat. Correct: under option A the seeds are part of the first loop message, so no call is spent only on delivering seeds. The first call still counts toward the cap, as every loop call does, but in that same call the model can already label the paper or call tools. Under option B, with up to 3 seeds in batches of 2, the first call only shows seeds and the model's real work starts at the second call. No files other than this log were changed.
+
+---
