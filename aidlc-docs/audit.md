@@ -882,3 +882,13 @@ User input
 > Don't start the U2 plan yet. Commit and push all current changes to the repository, then stop here.
 
 The proposed U2 functional-design plan file was not written. No U2 design artifact or code exists. Committed and pushed the owner assignment, U1 approval, state and audit updates. Work stops here until the user resumes U2 Functional Design.
+
+## U2 functional design resumed
+
+Recorded at 2026-12-15T04:43:05Z
+
+User input
+
+> Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point.
+
+The first unchecked item in aidlc-state.md is U2 Paper Cards Functional Design. No U2 plan file existed because planning had been paused before it was written. Resumed at functional-design Step 2. Created aidlc-docs/construction/plans/u2_paper_cards-functional-design-plan.md with a checklist, facts found during analysis, proposed defaults and 14 multiple-choice questions. The questions cover the card prompt sequence, the byte-based request budget and batch size, the finding count and citation validation, normalization and line-break hyphens, quotes that cross a page break, the replacement request and its failure handling, the missing StepFailed error, thinking mode with JSON schemas, property-based test properties, US-26 and US-27 placement, and the U2 owner and reviewer. Waiting for answers. No design artifact or code was written. No commit or push occurred.
