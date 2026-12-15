@@ -1030,3 +1030,21 @@ User input
 > is u2 or another page responsible for "saving cards"? don't you have to save cards to use them?
 
 Answered in chat. U2 returns the Card in memory and writes nothing. U4's Paper Processor keeps it in a PaperDraft and passes it in memory to U3's classify and to U4's Tracker Updater. U5's TrackerStore.commit then saves the card, label, sections, passages and PDF in one commit. Saving only at the end keeps a failed paper from leaving a half-saved card (US-08, FR-11), and FR-4.4 is enforced in one place. Earlier cards are read by U3 tools from U5's committed data. No document other than this log was changed. U2 design approval is still pending. No commit or push occurred.
+
+## U2 functional design approval
+
+Recorded at 2026-12-15T17:48:11Z
+
+User input
+
+> continue to next stage
+
+Recorded approval of the U2 functional design. Marked U2 Functional Design complete in aidlc-state.md, checked the approval item in the U2 plan and updated the domain-entities status. Starting U2 Code Generation Part 1 (planning).
+
+## U2 code-generation plan
+
+Recorded at 2026-12-15T17:49:04Z
+
+Loaded the code-generation rules, the approved U2 design, the U2 story map and the U0 and U1 files the design changes. Created aidlc-docs/construction/plans/u2_paper_cards-code-generation-plan.md with 9 steps: shared contract changes, the Model Client budget, quote checking, the card writer, deterministic tests, property tests, live model tests, running checks and documents. It lists 2 new and 6 modified application files, 9 new and 5 modified test files, and the documents to update. Recorded that uv is not installed in this session's environment, so tests must run in a terminal with uv and Ollama, or uv must be installed with the user's permission.
+
+Approval prompt presented: Request Changes or Continue to Next Stage to approve the U2 code-generation plan.

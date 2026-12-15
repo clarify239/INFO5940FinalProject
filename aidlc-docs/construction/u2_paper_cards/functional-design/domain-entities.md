@@ -2,7 +2,7 @@
 
 ## Status
 
-Functional design written on 2026-12-15 from the answers in `u2_paper_cards-functional-design-plan.md` and `u2_paper_cards-functional-design-clarification-questions.md`. Amber Wang owns U2. The U2 reviewer is to be assigned. Awaiting design approval.
+Functional design written on 2026-12-15 from the answers in `u2_paper_cards-functional-design-plan.md` and `u2_paper_cards-functional-design-clarification-questions.md`. Amber Wang owns U2. The U2 reviewer is to be assigned. Design approved by the user on 2026-12-15.
 
 ## Shared records changed by U2
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-U0 and U1 are approved. Amber Wang owns U2. The U2 reviewer is to be assigned. All answers below and in `u2_paper_cards-functional-design-clarification-questions.md` are filled in. The design artifacts are written and await approval. No U2 code exists.
+U0 and U1 are approved. Amber Wang owns U2. The U2 reviewer is to be assigned. All answers below and in `u2_paper_cards-functional-design-clarification-questions.md` are filled in. The user approved the design with "continue to next stage" on 2026-12-15. No U2 code exists.
 
 ## Checklist
 
@@ -15,7 +15,7 @@ U0 and U1 are approved. Amber Wang owns U2. The U2 reviewer is to be assigned. A
 - [x] Define how thinking mode and JSON schemas interact, plus the live Ollama checks (A-3, A-4, Q6)
 - [x] Define property-based test properties and the NFR-4.6 hard-case list
 - [x] Produce `domain-entities.md`, `business-logic-model.md` and `business-rules.md` in `aidlc-docs/construction/u2_paper_cards/functional-design/`
-- [ ] Record explicit U2 design approval
+- [x] Record explicit U2 design approval
 
 ## Facts found during analysis
 

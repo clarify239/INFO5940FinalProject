@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U2 Paper Cards Functional Design
+- **Current Stage**: CONSTRUCTION - U2 Paper Cards Code Generation
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -72,7 +72,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 - [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
 - [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin · Reviewer: Amber Wang
-- [ ] U2 Paper Cards: Functional Design [ ] · Code Generation [ ] · Owner: Amber Wang · Reviewer: to be assigned
+- [ ] U2 Paper Cards: Functional Design [x] · Code Generation [ ] · Owner: Amber Wang · Reviewer: to be assigned
 - [ ] U3 Comparison: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U2 Paper Cards Functional Design (artifacts written, awaiting approval)
-- **Next Stage**: Review and approve the U2 design, then U2 Code Generation
-- **Status**: U0 and U1 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 design questions and clarifications are answered, and the U2 design artifacts await approval.
+- **Current Stage**: U2 Paper Cards Code Generation (planning)
+- **Next Stage**: Approve the U2 code-generation plan, then generate U2 code
+- **Status**: U0 and U1 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 functional design approved on 2026-12-15. U2 code-generation plan in progress.
 
 ## Final-project continuation
 
