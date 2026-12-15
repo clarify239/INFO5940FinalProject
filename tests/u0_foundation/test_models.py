@@ -3,6 +3,7 @@ from pydantic import ValidationError
 from research_tracker.models import (
     CardOutput,
     Classification,
+    Finding,
     PassageRef,
     RawQuote,
     Chunk,
@@ -23,16 +24,54 @@ def test_invalid_reference_page(page):
         PassageRef(paper_id="NEW", chunk_id="p1", pdf_page=page)
 
 
+def card_values(**changes):
+    values = {
+        "methods": "Survey of students",
+        "limitations": "Not stated in the paper",
+        "findings": [
+            Finding(
+                text="Evidence",
+                passages=[PassageRef(paper_id="NEW", chunk_id="p1", pdf_page=1)],
+            )
+        ],
+        "quotes": [RawQuote(text="Evidence", pdf_page=1)],
+    }
+    values.update(changes)
+    return values
+
+
 def test_missing_metadata_is_typed():
     card = CardOutput(
-        title="unavailable",
-        year="unavailable",
-        authors=[],
-        findings=[],
-        quotes=[RawQuote(text="Evidence", pdf_page=1)],
+        title="unavailable", year="unavailable", authors=[], **card_values()
     )
     assert card.title is None and card.year is None and card.authors is None
     assert CardOutput.model_validate_json(card.model_dump_json()) == card
+
+
+def test_zero_findings_need_a_reason():
+    card = CardOutput(**card_values(findings=[], no_findings_reason="Off topic."))
+    assert card.findings == []
+    with pytest.raises(ValidationError):
+        CardOutput(**card_values(findings=[]))
+
+
+def test_reason_not_allowed_with_findings():
+    with pytest.raises(ValidationError):
+        CardOutput(**card_values(no_findings_reason="Off topic."))
+
+
+def test_at_most_five_findings():
+    finding = card_values()["findings"][0]
+    CardOutput(**card_values(findings=[finding] * 5))
+    with pytest.raises(ValidationError):
+        CardOutput(**card_values(findings=[finding] * 6))
+
+
+@pytest.mark.parametrize("field", ["methods", "limitations"])
+@pytest.mark.parametrize("value", ["", "   ", "unavailable", "Unavailable", None])
+def test_methods_and_limitations_required(field, value):
+    with pytest.raises(ValidationError):
+        CardOutput(**card_values(**{field: value}))
 
 
 @pytest.mark.parametrize(

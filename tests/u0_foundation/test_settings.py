@@ -29,6 +29,8 @@ def test_invalid_endpoint(url):
         {"max_papers": 11},
         {"max_pdf_pages": 21},
         {"model_name": "qwen3:cloud"},
+        {"embedding_input_bytes": 2049},
+        {"embedding_input_bytes": 1000},
     ],
 )
 def test_invalid_budgets_and_limits(values):

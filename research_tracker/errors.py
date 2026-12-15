@@ -26,5 +26,13 @@ class ProcessingFailed(RuntimeError):
     pass
 
 
+class StepFailed(RuntimeError):
+    pass
+
+
+class OutputLimitReached(ModelError):
+    pass
+
+
 class ExportUnavailable(RuntimeError):
     pass

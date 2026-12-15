@@ -49,14 +49,14 @@ Words are the space-separated tokens of the normalized text. The minimum quote l
 
 | Area | Concrete evidence |
 |---|---|
-| Card pipeline (fake model) | Call order and count for one and several batches. Batches respect the budget. Caps drop from full to reduced, and fail when neither fits. Over-length notes fields are shortened at a word boundary |
+| Card pipeline (fake model) | Call order and count for one and several batches. Batches respect the budget. Caps drop from full to reduced, and fail when neither fits. Over-length notes fields are shortened at a word boundary. A wrong or missing check code, and a length-limited reply, each split the batch and redo both halves, with caps chosen again. A one-chunk batch that is still cut short fails |
 | Card validation (fake model) | 0 findings with and without a reason. A reason alongside findings. 6 findings. Unknown chunk IDs dropped. A finding with only unknown IDs fails. Blank and "unavailable" methods fail. "Not stated in the paper" passes. Missing title, authors and year pass. `PassageRef` pages come from chunks |
 | Thinking setting | Card calls send `reasoning_effort` `none` by default and `medium` when the setting is on |
 | Prompt safety | Block markers inside paper text are removed. Paper text never appears in the system message |
 | NFR-4.6 hard cases | 7 words is `too_short` and 8 is `verified`. Empty quote. Line-break hyphenation. A hyphenated compound split at a line break. Ligatures and curly quotes. Different capitalization. A quote running across a page break. The right quote on the wrong page. Page 0, a negative page and a page past the end. "-5%" against "5%". "result" against "results" |
 | Replacement (fake model) | Verified first time, so no call. A replacement that passes. A replacement that also fails is saved with `replaced=True`. A failed request keeps the original with `replaced=False`. Empty context makes no call |
 | Display texts | `quote_warning` and `card_note` return the exact fixed wording |
-| Model Client | The ÷ 3 estimate accepts and rejects at the boundary. The embedding byte limit is enforced separately. Settings rejects `embedding_input_bytes` below `chunk_bytes` or above 2048 |
+| Model Client | The ÷ 2 estimate accepts and rejects at the boundary. A length-limited reply raises `OutputLimitReached`. The embedding byte limit is enforced separately. Settings rejects `embedding_input_bytes` below `chunk_bytes` or above 2048 |
 | Live model (`model` marker) | The four checks in `business-logic-model.md` |
 
 Use synthetic text and the fake model. Keep tests and source simple and readable, with only necessary lowercase comments.

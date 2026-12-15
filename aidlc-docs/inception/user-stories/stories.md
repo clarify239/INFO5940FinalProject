@@ -173,7 +173,7 @@ As a student researcher, I want a short card for each paper with its key details
 
 **Acceptance criteria**
 - **Given** a paper has been indexed, **when** the card is written, **then** a fixed sequence of model calls is used (no tool calls chosen by the model), and no single prompt contains the whole paper collection
-- **Given** the model's card output, **when** it is saved, **then** the card has: title, authors and year (each displayed as a value or "unavailable", with typed missing values internally), findings relevant to the question each linked to at least one source passage, methods, limitations, and 1–2 quotes each with a PDF page number
+- **Given** the model's card output, **when** it is saved, **then** the card has: title, authors and year (each displayed as a value or "unavailable", with typed missing values internally), 0 to 5 findings relevant to the question each linked to at least one source passage (or, with no findings, a short reason), methods and limitations ("Not stated in the paper" when the paper does not state them), and 1–2 quotes each with a PDF page number
 - **Given** card output that is missing a required field or is badly formatted, **when** it is checked, **then** it is treated as a failed step (see US-08)
 - [ ] The card shows the paper's display name: its title, or the original upload filename if the title is "unavailable"
 - [ ] A card, once saved, is never changed by later uploads

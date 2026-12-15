@@ -90,9 +90,9 @@ Research Tracker is a locally run web app for one student working on one researc
 - **FR-4.1** A fixed pipeline (no model-chosen tool calls) turns the chunks into a paper card. The model never receives the whole paper collection in one prompt. [Q3, V §2]
 - **FR-4.2** A card contains:
   - title, authors and year, each displayed as "unavailable" when missing or uncertain. Internally missing metadata uses typed null values rather than mixing display strings with numeric years
-  - findings relevant to the research question, each with references to supporting source passages
+  - 0 to 5 findings relevant to the research question, each with references to supporting source passages. A card with no findings carries a short reason instead [U2 design Q3]
   - methods
-  - limitations
+  - limitations. Methods and limitations are written as "Not stated in the paper" when the paper does not state them [U2 design CQ3]
   - 1–2 supporting quotes, each with a PDF page number [V §2]
 - **FR-4.3** A paper's display name is its title, or the original upload filename when the title is "unavailable." [CQ3]
 - **FR-4.4** Once saved, a card and its citations are never changed by later uploads. [V §2]

@@ -77,6 +77,8 @@ def draft_factory(pages):
                 title=name,
                 authors=None,
                 year=2021,
+                methods="Synthetic method",
+                limitations="Not stated in the paper",
                 findings=[Finding(text="Synthetic finding", passages=[reference])],
                 quotes=[Quote(text=pages[0], pdf_page=1, status="verified")],
             ),

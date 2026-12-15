@@ -98,6 +98,18 @@ Run the deterministic PDF and index checks with the command below. Tests generat
 uv run pytest tests/u1_pdf_retrieval --hypothesis-seed=5940
 ```
 
+## Paper cards library
+
+U2 writes a cited card for each paper and checks its quotes in code. A card is written with a fixed sequence of model calls: one for the title, authors and year, one notes call per batch of passages, and one call that combines the notes. Each quote must have at least 8 words and appear on its cited PDF page after normalization. A failed quote gets one replacement request, and quotes that still fail are kept with a "Not verified" warning.
+
+Chat requests are budgeted at 2 UTF-8 bytes per token, which covers the densest text measured with Qwen3. Ollama silently cuts the start of an over-long prompt, so each notes call carries a check code that the model must copy back. A batch that comes back cut short is split in half and redone. Embedding inputs have their own limit, `RESEARCH_TRACKER_EMBEDDING_INPUT_BYTES` (2048 by default).
+
+Run the deterministic card and quote checks with the command below. The live checks need a running Ollama and are run with `-m model`.
+
+```sh
+uv run pytest tests/u2_paper_cards --hypothesis-seed=5940
+```
+
 To include all implemented U0 and U1 checks, including local-model tests, run the following with Ollama and both configured models available.
 
 ```sh

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     chunk_bytes: int = Field(default=1200, ge=4, le=1200)
     chunk_overlap: int = Field(default=40, ge=0)
     embedding_batch: int = Field(default=8, ge=1, le=8)
+    embedding_input_bytes: int = Field(default=2048, ge=4, le=2048)
     max_results: int = Field(default=10, ge=1, le=10)
 
     @field_validator("model_name", "embedding_model")
@@ -80,6 +81,8 @@ class Settings(BaseSettings):
             raise ValueError(
                 "chunk_overlap must be smaller than the minimum full chunk length"
             )
+        if self.embedding_input_bytes < self.chunk_bytes:
+            raise ValueError("embedding_input_bytes must be at least chunk_bytes")
         return self
 
     @property

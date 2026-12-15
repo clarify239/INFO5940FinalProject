@@ -79,12 +79,8 @@ class Metadata(Record):
     title: Nonblank | None = None
     authors: list[Nonblank] | None = None
     year: Annotated[StrictInt, Field(ge=1000, le=9999)] | None = None
-    methods: Nonblank | None = None
-    limitations: Nonblank | None = None
 
-    @field_validator(
-        "title", "authors", "year", "methods", "limitations", mode="before"
-    )
+    @field_validator("title", "authors", "year", mode="before")
     @classmethod
     def missing_metadata(cls, value):
         if isinstance(value, str) and (
@@ -96,13 +92,33 @@ class Metadata(Record):
         return value
 
 
-class CardOutput(Metadata):
-    findings: list[Finding]
+class CardBody(Metadata):
+    methods: Nonblank
+    limitations: Nonblank
+    findings: list[Finding] = Field(max_length=5)
+    no_findings_reason: Nonblank | None = None
+
+    @field_validator("methods", "limitations")
+    @classmethod
+    def stated_text(cls, value: str) -> str:
+        if value.lower() == "unavailable":
+            raise ValueError("write 'Not stated in the paper' instead of unavailable")
+        return value
+
+    @model_validator(mode="after")
+    def findings_or_reason(self) -> Self:
+        if not self.findings and self.no_findings_reason is None:
+            raise ValueError("a card with no findings needs a reason")
+        if self.findings and self.no_findings_reason is not None:
+            raise ValueError("a card with findings cannot have a no-findings reason")
+        return self
+
+
+class CardOutput(CardBody):
     quotes: list[RawQuote] = Field(min_length=1, max_length=2)
 
 
-class Card(Metadata):
-    findings: list[Finding]
+class Card(CardBody):
     quotes: list[Quote] = Field(min_length=1, max_length=2)
 
 

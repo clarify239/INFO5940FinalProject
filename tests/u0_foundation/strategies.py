@@ -17,13 +17,19 @@ references = st.builds(
 @st.composite
 def cards(draw):
     ref = draw(references)
+    findings = []
+    reason = draw(names)
+    if draw(st.booleans()):
+        findings = [Finding(text=draw(names), passages=[ref])]
+        reason = None
     return Card(
         title=draw(st.one_of(st.none(), names)),
         authors=draw(st.one_of(st.none(), st.lists(names, min_size=1, max_size=3))),
         year=draw(st.one_of(st.none(), st.integers(1000, 9999))),
-        methods=draw(st.one_of(st.none(), names)),
-        limitations=draw(st.one_of(st.none(), names)),
-        findings=[Finding(text=draw(names), passages=[ref])],
+        methods=draw(names),
+        limitations=draw(names),
+        findings=findings,
+        no_findings_reason=reason,
         quotes=[
             Quote(
                 text=draw(names),

@@ -2,8 +2,14 @@ import json
 import httpx
 import pytest
 from pydantic import BaseModel
-from research_tracker.errors import ModelError
-from research_tracker.model_client.base import Message, ToolCall, ToolSpec
+from research_tracker.errors import ModelError, OutputLimitReached
+from research_tracker.model_client.base import (
+    Message,
+    ToolCall,
+    ToolSpec,
+    chat_payload,
+    estimate_tokens,
+)
 from research_tracker.model_client.ollama import OllamaClient
 from research_tracker.settings import load_settings
 
@@ -138,8 +144,57 @@ def test_oversized_request():
     seen = []
     client = make_client(lambda request: seen.append(request))
     with pytest.raises(ModelError):
-        client.chat("card", [Message(role="user", content="x" * 9000)])
+        client.chat("card", [Message(role="user", content="x" * 20000)])
     assert not seen
+    client.close()
+
+
+def content_at_budget(extra_bytes):
+    settings = load_settings(env_file=None)
+    empty = chat_payload(settings, [Message(role="user", content="")])
+    empty_size = len(json.dumps(empty, ensure_ascii=False).encode("utf-8"))
+    length = settings.input_budget * 2 - empty_size + extra_bytes
+    return "x" * length
+
+
+def test_budget_boundary_uses_two_bytes_per_token():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return chat_response({"role": "assistant", "content": "ok"})
+
+    client = make_client(handler)
+    client.chat("card", [Message(role="user", content=content_at_budget(0))])
+    assert len(seen) == 1
+    with pytest.raises(ModelError):
+        client.chat("card", [Message(role="user", content=content_at_budget(1))])
+    assert len(seen) == 1
+    client.close()
+
+
+def test_estimate_rounds_up():
+    assert estimate_tokens({}) == 1
+    assert estimate_tokens({"a": ""}) == 5
+
+
+def test_embedding_limit_is_separate():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        data = [{"object": "embedding", "index": 0, "embedding": [1.0, 0.0]}]
+        return httpx.Response(
+            200, json={"object": "list", "model": "embedding", "data": data}
+        )
+
+    client = make_client(handler)
+    assert client.embed(["x" * 2048]) == [[1.0, 0.0]]
+    with pytest.raises(ModelError):
+        client.embed(["x" * 2049])
+    with pytest.raises(ModelError):
+        client.embed(["é" * 1025])
+    assert len(seen) == 1
     client.close()
 
 
@@ -149,7 +204,7 @@ def test_truncated_output():
             {"role": "assistant", "content": "partial"}, "length"
         )
     )
-    with pytest.raises(ModelError):
+    with pytest.raises(OutputLimitReached):
         client.chat("card", [])
     client.close()
 

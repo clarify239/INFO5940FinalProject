@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U2 Paper Cards Code Generation
+- **Current Stage**: CONSTRUCTION - U3 Comparison Functional Design
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -72,7 +72,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 - [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
 - [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin · Reviewer: Amber Wang
-- [ ] U2 Paper Cards: Functional Design [x] · Code Generation [ ] · Owner: Amber Wang · Reviewer: to be assigned
+- [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: to be assigned
 - [ ] U3 Comparison: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U2 Paper Cards Code Generation (planning)
-- **Next Stage**: Approve the U2 code-generation plan, then generate U2 code
-- **Status**: U0 and U1 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 functional design approved on 2026-12-15. U2 code-generation plan in progress.
+- **Current Stage**: U3 Comparison Functional Design (planning questions)
+- **Next Stage**: Answer the U3 functional-design questions, then review and approve the U3 design
+- **Status**: U0, U1 and U2 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 functional design approved on 2026-12-15. U2 code-generation plan approved on 2026-12-15. U2 code generated: 225 deterministic tests and 11 live-model tests passed. The live-check decision changed the budget to bytes divided by 2 with check codes and split-and-redo. U2 generated code approved on 2026-12-15. U3 functional design started.
 
 ## Final-project continuation
 

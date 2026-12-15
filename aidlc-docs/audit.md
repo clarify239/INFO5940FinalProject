@@ -1048,3 +1048,113 @@ Recorded at 2026-12-15T17:49:04Z
 Loaded the code-generation rules, the approved U2 design, the U2 story map and the U0 and U1 files the design changes. Created aidlc-docs/construction/plans/u2_paper_cards-code-generation-plan.md with 9 steps: shared contract changes, the Model Client budget, quote checking, the card writer, deterministic tests, property tests, live model tests, running checks and documents. It lists 2 new and 6 modified application files, 9 new and 5 modified test files, and the documents to update. Recorded that uv is not installed in this session's environment, so tests must run in a terminal with uv and Ollama, or uv must be installed with the user's permission.
 
 Approval prompt presented: Request Changes or Continue to Next Stage to approve the U2 code-generation plan.
+
+## U2 code-generation plan approval
+
+Recorded at 2026-12-15T18:15:24Z
+
+User input
+
+> approved, also allowed to install uv if needed
+
+Recorded approval of the U2 code-generation plan. The user allowed installing uv in this environment if needed. Code Generation Part 2 started.
+
+## U2 code generation: Steps 1 to 7 and live-check stop
+
+Recorded at 2026-12-15T18:47:07Z
+
+User input during generation (rejecting a tool call)
+
+> wait cant you install ollama, you are allowed to
+
+User input during generation (rejecting a tool call)
+
+> if it doesn't work can you uninstall so it doesn't permananetly take up space
+
+Installed uv in ~/.local/bin. Completed plan Steps 1 to 6: shared contract changes (models.py, errors.py, settings.py, .env.example and U0 tests), the Model Client budget (chat_payload and estimate_tokens in base.py, a separate embedding limit), quotes.py, cards.py, deterministic U2 tests and 8 property tests. The deterministic suite passes (seed 5940). The 8 properties also passed one ad hoc run of 2000 examples each. Installed Ollama 0.40.22 without root in ~/.local/ollama, with models stored there (about 7.5 GB: qwen3:8b, research-tracker-qwen3 built from the Modelfile, nomic-embed-text). The machine is ARM64 with 7 GB of RAM and no GPU. The model runs, with memory nearly full. All 7 existing U0 and U1 live tests passed (72.7 s). The previous session ended while the server was running. It was restarted.
+
+Step 7 live checks: schema output with thinking off passed (15 s). With thinking on it passed (36 s), with no thinking text in the JSON. The context-size check passed: Ollama loaded an 8192-token context and kept the first line of a long prose request. The bytes divided by 3 estimate failed. Table-like text measured 2.11 bytes per token (1557 real tokens against an estimate of 1094), and prose 5.5. Ollama silently cut an over-long request from 8232 to 4098 tokens, removing its opening. The first versions of the estimate and context tests were flawed: the estimate test read the token count after truncation, and the context test depended on the estimate. Both were corrected so each checks one thing. Per design Q11, implementation stopped. Created aidlc-docs/construction/plans/u2_paper_cards-live-check-questions.md with one decision question. Ollama works, so it was kept installed. No commit or push occurred.
+
+## U2 live-check decision: how dense text fails
+
+Recorded at 2026-12-15T18:53:01Z
+
+User input
+
+> if text was too dense what would happen? how does it fail?
+
+Answered in chat. Failure 1, observed: when the real prompt exceeds the 8192-token context, Ollama silently keeps only the end of the prompt, which removes the system rule, the research question and the instructions. The schema still yields valid JSON, so the card passes validation with poorer content and no error. Quote verification is unaffected because it runs in code against the real page. Prompt safety is weaker because the source rule is cut. Failure 2, not tested: when the prompt fits but prompt plus the 2048 output tokens does not, Ollama either stops (finish_reason length, which becomes ModelError, then StepFailed retries that fail the same way, and the paper cannot be added) or drops old context, with similar quality loss. With bytes divided by 3, an all-table batch is about 8000 real tokens. With bytes divided by 2, it is about 5350, leaving room for the full output, which is why option A is recommended. No document other than this log was changed. Implementation remains stopped pending the decision. No commit or push occurred.
+
+## U2 live-check decision: keeping dense text processable
+
+Recorded at 2026-12-15T18:55:18Z
+
+User input
+
+> if text is still dense is there anything we can do to make sure it still gets processed
+
+Probed the local Ollama 0.40.22 for a tokenize endpoint (api/tokenize, api/tokenizer, v1/tokenize, tokenize). All returned 404, so exact counting before sending is not available. Answered in chat. Even bytes divided by 2 is not a hard guarantee, because Qwen splits numbers into single digits and pure numeric tables can approach 1 byte per token. Proposed: a random check code at the start of each notes prompt, which the model must copy back in a batch_code field, to detect the silent start-of-prompt truncation; treating finish_reason length the same way; and splitting the batch in half and redoing it until it fits. A single 1200-byte chunk always fits even at 1 byte per token, so any paper can be processed with extra calls. Costs: about 15 to 90 s per extra call on this laptop; notes caps would need to be chosen again after a split or include spare room; more code and tests. A larger context was rejected for memory reasons, and measuring before sending for doubled time and truncated counts. Recommended bytes divided by 2 plus the check code and split-and-redo, and offered to add it as option E in the live-check question file. The file was not changed. No commit or push occurred.
+
+## U2 live-check decision and code generation complete
+
+Recorded at 2026-12-15T19:08:12Z
+
+User input
+
+> sounds good, put this plan as the respones to question 1
+
+Recorded answer D in u2_paper_cards-live-check-questions.md: bytes divided by 2, a check code at the start of each notes prompt copied back in batch_code, finish_reason length treated the same way, split-and-redo down to single chunks, and caps chosen again after a split. Updated business-logic-model.md (Request budget, new Dense batches section, call counts, live checks), business-rules.md and domain-entities.md (OutputLimitReached, batch_code). Added Step 7a to the code-generation plan. Implemented the estimate change, OutputLimitReached, check codes, collect_notes with split-and-redo, and the tests. The first resize of a test's small settings was needed because ÷ 2 made 3 batches too large for one synthesis call. One new test had a construction bug that was fixed. Results: uv run pytest --hypothesis-seed=5940 gave 224 passed and 11 deselected. uv run pytest -m model gave 11 passed in 162 s, including the U2 checks (estimate 1641 against 1556 reported tokens for table-like text). Formatted the six new U2 files with ruff. git diff --check is clean, and literal dash characters were replaced with escapes. Updated FR-4.2, US-09, component-methods.md, README.md and TechnicalDocument.md. Wrote the implementation and verification summaries. All plan steps are checked. Ollama stays installed in ~/.local/ollama, about 7.5 GB, with its server running. No commit or push occurred.
+
+Approval prompt presented: Request Changes or Continue to Next Stage (U3 Comparison).
+
+## U2 code review: metadata risk and metadata input limit
+
+Recorded at 2026-12-15T19:17:43Z.
+
+User input
+
+> is it unlikely for the metadata to be overly dense or is it reasonable to accept as is
+
+Answered in chat. A token always covers at least one byte, so a request under about 8 KB cannot exceed 8192 tokens. A typical first page (3 to 6 KB plus about 1.5 KB of prompt and schema) therefore cannot be cut. Truncation is possible only for an unusually long first page that is also almost entirely numbers and symbols (under about 1.4 bytes per token on average, while the densest measured text was 2.11). Accepting was called reasonable. Proposed instead limiting the metadata input to the first 6000 bytes of the page, which makes truncation impossible for about three lines of code and one test, and recommended it.
+
+User input
+
+> okay add the change
+
+write_card now sends only the first 6000 bytes of the first page to the metadata call, cut at a word boundary. A token always covers at least one byte, so the request stays under the 8192-token context and cannot be cut short. The chunk-packing fallback was removed. Added a test with a very long, dense first page. Corrected business-logic-model.md and implementation-summary.md, which had wrongly said the user accepted a metadata risk. The remaining synthesis and replacement risk is recorded as open and undecided. Added Step 7b to the code-generation plan, and updated the verification summary and state. uv run pytest --hypothesis-seed=5940 gave 225 passed and 11 deselected. The live checks were not rerun, because they do not use the metadata request. No commit or push occurred. U2 generated-code approval is still pending.
+
+## U2 code review: possible errors in the synthesis and replacement calls
+
+Recorded at 2026-12-15T19:23:32Z
+
+User input
+
+> could you explian the possible errors with synthesis/replacement calls
+
+Answered in chat. Neither call can make a wrong quote show as verified, because quote checks run in code against the real page.
+
+Synthesis call: the input is the instructions, the research question and the capped notes, at most about 11.3 KB under the ÷ 2 estimate. If the real prompt exceeded 8192 tokens, Ollama would keep only the end. The system rule, instructions and question would be lost, and the schema would still produce a valid card whose findings could come from late batches only and ignore the question, with no error. This needs a request over 8 KB of very dense notes. Notes are mostly prose at about 4 to 5 bytes per token, so it is very unlikely. If the prompt plus the answer (about 400 to 800 tokens) did not fit, OutputLimitReached would fail the card step, retries would fail the same way, and the paper could not be added. That failure is visible and very unlikely.
+
+Replacement call: a page over the budget is rejected before sending and caught, so the original quote keeps its Not verified warning. A long, dense page could be cut short: the instruction or page label would be lost, but the returned text is still checked in code, so the result is either a correctly verified quote or a Not verified one. A cut answer is caught and the original is kept.
+
+Recommended leaving the replacement call as is. For the synthesis call, offered (1) adding the check code so a cut prompt fails visibly, about 5 lines plus a test, recommended if the gap is to be closed, or (2) lowering the notes caps to keep the request under about 6 KB, which makes truncation impossible but may make cards less complete. The decision is the user's. No files other than this log were changed.
+
+## U2 code review: synthesis risk accepted
+
+Recorded at 2026-12-15T19:32:05Z
+
+User input
+
+> I think we should keep synthesis because its very unlikely unless text is dens.e. The card would just be less quality but still has verified quotes, metadata etc.
+
+Recorded the user's decision to keep the synthesis and replacement calls without check codes. Noted in chat that a cut synthesis prompt lowers card quality silently, while quote checks and metadata stay correct, and that the rarer cut-answer case fails the card step visibly. Updated business-logic-model.md and implementation-summary.md from "open and undecided" to accepted by the user, with the reason. No code changed. No commit or push occurred. U2 generated-code approval is still pending.
+
+## U2 generated-code approval
+
+Recorded at 2026-12-15T19:33:28Z
+
+User input
+
+> okay we can move on to the next stage
+
+Recorded approval of the U2 generated code. Marked U2 Code Generation complete in aidlc-state.md and set the current stage to U3 Comparison Functional Design. Updated the U2 code-generation plan and implementation summary. No commit or push occurred.

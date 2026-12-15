@@ -15,6 +15,7 @@ These are changes to the shared `models.py` and `errors.py`. Per the U0 handover
 | `CardOutput`, `Card` | `methods` and `limitations` become required nonblank text. When the paper does not state them, the value is exactly "Not stated in the paper" | CQ3 |
 | `Metadata` | Keeps only `title`, `authors` and `year`, which stay optional and display as "unavailable" | FR-4.2 |
 | `errors.py` | New `StepFailed(RuntimeError)` for invalid card output | Q10 |
+| `errors.py` | New `OutputLimitReached(ModelError)`, raised by the Ollama client when a reply stops at its length limit | Live-check decision |
 
 Unchanged: `quotes` holds 1 or 2 items. `Finding.passages` holds at least one `PassageRef`. `Quote` keeps `status` and `replaced`.
 
@@ -39,7 +40,7 @@ These live in `cards.py`. They are never saved or shared.
 |---|---|---|
 | `MetadataOutput` | `title`, `authors`, `year` (each optional) | Metadata call |
 | `NoteFinding` | `text`, `chunk_ids` (at least one) | Notes call |
-| `BatchNotes` | `findings` (capped, see business rules), `method_note`, `limitation_note`, `quote_candidates` (at most 1, each `text` and `pdf_page`) | Notes call |
+| `BatchNotes` | `batch_code`, `findings` (capped, see business rules), `method_note`, `limitation_note`, `quote_candidates` (at most 1, each `text` and `pdf_page`) | Notes call |
 | `SynthesisFinding` | `text`, `chunk_ids` (at least one) | Synthesis call |
 | `SynthesisOutput` | `findings` (0 to 5), `methods`, `limitations`, `quotes` (1 or 2 `RawQuote`), `no_findings_reason` | Synthesis call |
 | `RawQuote` (shared, reused) | `text`, `pdf_page` | Replacement call |

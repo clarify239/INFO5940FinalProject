@@ -82,21 +82,32 @@ class FakeModelClient(ModelClient):
 def write_card(pages: list[str], chunks: list[Chunk], question: str,
                client: ModelClient, settings: Settings) -> Card
     """Fixed sequence of model calls -> validated Card; every quote passes through check_with_replacement.
-    Raises StepFailed on invalid output (retried by the Processor)."""
+    Raises StepFailed on invalid output (retried by the Processor). Transport errors stay ModelError."""
+
+class StepFailed(RuntimeError): ...          # errors.py, invalid model output for a step
+class OutputLimitReached(ModelError): ...    # errors.py, a reply stopped at its length limit
 ```
 
 ## 6. Quote Checker
 
 ```python
 def normalize(text: str) -> str
-    """Join line-break hyphenation, collapse whitespace. Pure."""
+    """NFKC, straight quotes and dashes, join line-break hyphenation, collapse whitespace,
+    case-fold, remove hyphens between letters. Pure."""
 
 def check_quote(quote: str, pages: list[str], pdf_page: int, min_words: int) -> QuoteStatus
     """verified | not_found | too_short. Pure."""
 
 def check_with_replacement(quote: Quote, pages: list[str], context: str,
                            client: ModelClient, settings: Settings) -> Quote
-    """If the quote fails, ask the model once for a replacement and check it the same way (FR-5.2)."""
+    """If the quote fails, ask the model once for a replacement and check it the same way (FR-5.2).
+    An empty context skips the request."""
+
+def quote_warning(quote: Quote, display_name: str) -> str | None
+    """The fixed "Not verified" text for a failed quote, or None. Pure."""
+
+def card_note(card: Card) -> str | None
+    """"No quotes could be verified" when no quote is verified, or None. Pure."""
 ```
 
 ## 7. Comparison Agent

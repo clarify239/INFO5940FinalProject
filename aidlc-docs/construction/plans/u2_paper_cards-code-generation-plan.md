@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-The user approved the U2 functional design with "continue to next stage" on 2026-12-15. Amber Wang owns and drives U2. The U2 reviewer is to be assigned. This plan is the single source of truth for U2 Code Generation. It is not yet approved.
+The user approved the U2 functional design with "continue to next stage" on 2026-12-15. Amber Wang owns and drives U2. The U2 reviewer is to be assigned. This plan is the single source of truth for U2 Code Generation. The user approved it on 2026-12-15 with "approved, also allowed to install uv if needed".
 
 Implement card writing, quote checking with one replacement, the shared-contract changes from the design, and the Model Client budget change. Saving cards, labels, routes, jobs and the evaluation stay in their later units.
 
@@ -76,65 +76,84 @@ No application code goes inside aidlc-docs. No papers, model weights or generate
 
 ## Step 1: Shared contract changes
 
-- [ ] `models.py`: limit `Metadata` to `title`, `authors` and `year`. Give `CardOutput` and `Card` required nonblank `methods` and `limitations`, 0 to 5 `findings`, and `no_findings_reason` with a validator: required when there are no findings, `None` otherwise. Blank or "unavailable" methods and limitations are rejected.
-- [ ] `errors.py`: add `StepFailed(RuntimeError)`.
-- [ ] `settings.py`: add `embedding_input_bytes` (default 2048, at most 2048) and a check that it is at least `chunk_bytes`. Add it to `.env.example`.
-- [ ] Update the card fixture in `tests/conftest.py`, the card strategy in `tests/u0_foundation/strategies.py`, and `tests/u0_foundation/test_models.py` for the new card rules. Add a test for each new rule. Extend `test_settings.py` for the new setting.
+- [x] `models.py`: limit `Metadata` to `title`, `authors` and `year`. Give `CardOutput` and `Card` required nonblank `methods` and `limitations`, 0 to 5 `findings`, and `no_findings_reason` with a validator: required when there are no findings, `None` otherwise. Blank or "unavailable" methods and limitations are rejected.
+- [x] `errors.py`: add `StepFailed(RuntimeError)`.
+- [x] `settings.py`: add `embedding_input_bytes` (default 2048, at most 2048) and a check that it is at least `chunk_bytes`. Add it to `.env.example`.
+- [x] Update the card fixture in `tests/conftest.py`, the card strategy in `tests/u0_foundation/strategies.py`, and `tests/u0_foundation/test_models.py` for the new card rules. Add a test for each new rule. Extend `test_settings.py` for the new setting.
 
 ## Step 2: Model Client budget
 
-- [ ] `model_client/base.py`: add `estimate_tokens(payload)`, the serialized UTF-8 bytes divided by 3 and rounded up, so `cards.py` and the client measure requests the same way.
-- [ ] `model_client/ollama.py`: `chat` rejects a request whose estimate is over `input_budget`. `embed` checks each text's raw bytes against `embedding_input_bytes`. The thinking mapping is unchanged.
-- [ ] `test_ollama_transport.py`: test accept and reject at the exact boundary for chat, and the separate embedding limit.
+- [x] `model_client/base.py`: add `estimate_tokens(payload)`, the serialized UTF-8 bytes divided by 3 and rounded up, so `cards.py` and the client measure requests the same way.
+- [x] `model_client/ollama.py`: `chat` rejects a request whose estimate is over `input_budget`. `embed` checks each text's raw bytes against `embedding_input_bytes`. The thinking mapping is unchanged.
+- [x] `test_ollama_transport.py`: test accept and reject at the exact boundary for chat, and the separate embedding limit.
 
 ## Step 3: Quote checking (US-10)
 
-- [ ] `quotes.py`: `normalize` with the six steps in `business-rules.md`, in order.
-- [ ] `check_quote`: `too_short` first, then page range, then a word-boundary match on the cited page only.
-- [ ] `check_with_replacement`: one request at most, with the save rules for `replaced` and the empty-context skip from the design.
-- [ ] `quote_warning` and `card_note` with the exact fixed wording.
-- [ ] Replacement prompt as a plain Python string with marked source blocks (C-3).
+- [x] `quotes.py`: `normalize` with the six steps in `business-rules.md`, in order.
+- [x] `check_quote`: `too_short` first, then page range, then a word-boundary match on the cited page only.
+- [x] `check_with_replacement`: one request at most, with the save rules for `replaced` and the empty-context skip from the design.
+- [x] `quote_warning` and `card_note` with the exact fixed wording.
+- [x] Replacement prompt as a plain Python string with marked source blocks (C-3).
 
 ## Step 4: Card writer (US-09)
 
-- [ ] `cards.py`: the internal output records `MetadataOutput`, `NoteFinding`, `BatchNotes`, `SynthesisFinding` and `SynthesisOutput`.
-- [ ] Prompts for the metadata, notes and synthesis calls as plain strings. Paper text and the question go in marked blocks, and block markers inside paper text are removed.
-- [ ] Batch planning with `estimate_tokens`, and the full, reduced or `StepFailed` cap choice, all made before the first notes call.
-- [ ] Code-side shortening of notes fields at word boundaries. Unknown chunk IDs dropped. `PassageRef` built from real chunks with `paper_id="NEW"`.
-- [ ] Final validation into `CardOutput`, raising `StepFailed` on invalid output. Then the quote checks with the replacement context rules, returning a `Card`.
+- [x] `cards.py`: the internal output records `MetadataOutput`, `NoteFinding`, `BatchNotes`, `SynthesisFinding` and `SynthesisOutput`.
+- [x] Prompts for the metadata, notes and synthesis calls as plain strings. Paper text and the question go in marked blocks, and block markers inside paper text are removed.
+- [x] Batch planning with `estimate_tokens`, and the full, reduced or `StepFailed` cap choice, all made before the first notes call.
+- [x] Code-side shortening of notes fields at word boundaries. Unknown chunk IDs dropped. `PassageRef` built from real chunks with `paper_id="NEW"`.
+- [x] Final validation into `CardOutput`, raising `StepFailed` on invalid output. Then the quote checks with the replacement context rules, returning a `Card`.
 
 ## Step 5: Deterministic tests
 
-- [ ] `conftest.py`: synthetic pages and chunks, plus helpers that script the fake model's replies.
-- [ ] `test_normalize.py` and `test_check_quote.py`: every NFR-4.6 hard case listed in `business-rules.md`.
-- [ ] `test_replacement.py`: each replacement outcome, including no call when the quote is already verified and no call for empty context.
-- [ ] `test_cards.py`: call order and count, budget-bound batches, cap levels, shortening, every card validation rule, prompt safety, the display texts, and `reasoning_effort` following the thinking setting.
+- [x] `conftest.py`: synthetic pages and chunks, plus helpers that script the fake model's replies.
+- [x] `test_normalize.py` and `test_check_quote.py`: every NFR-4.6 hard case listed in `business-rules.md`.
+- [x] `test_replacement.py`: each replacement outcome, including no call when the quote is already verified and no call for empty context.
+- [x] `test_cards.py`: call order and count, budget-bound batches, cap levels, shortening, every card validation rule, prompt safety, the display texts, and `reasoning_effort` following the thinking setting.
 
 ## Step 6: Property tests
 
-- [ ] `strategies.py`: reusable generators for page text, and for page sets whose quoted runs appear on only one page.
-- [ ] `test_quote_properties.py`: the eight properties in `business-rules.md`, including the cross-page property.
-- [ ] Shrinking stays on, and the existing seed 5940 is used.
+- [x] `strategies.py`: reusable generators for page text, and for page sets whose quoted runs appear on only one page.
+- [x] `test_quote_properties.py`: the eight properties in `business-rules.md`, including the cross-page property.
+- [x] Shrinking stays on, and the existing seed 5940 is used.
 
 ## Step 7: Live model tests
 
-- [ ] `test_model_cards.py`, marked `model`, with the four checks in `business-logic-model.md`:
+- [x] `test_model_cards.py`, marked `model`, with the four checks in `business-logic-model.md`:
   - schema output with thinking off
   - schema output with thinking on
   - the ÷ 3 estimate against Ollama's reported prompt tokens
   - context size
-- [ ] If a live check fails, stop and report the result for a decision. Do not build a fallback.
+- [x] If a live check fails, stop and report the result for a decision. Do not build a fallback.
+  - Result on 2026-12-15: three checks passed, and the ÷ 3 estimate failed for table-like text (2.11 bytes per token). Implementation stopped, then resumed after the user answered `u2_paper_cards-live-check-questions.md` (Step 7a).
+
+## Step 7a: Live-check amendment
+
+Added on 2026-12-15 after the decision in `u2_paper_cards-live-check-questions.md`. Files are unchanged from the inventory above.
+
+- [x] `model_client/base.py`: `estimate_tokens` divides bytes by 2. Update the transport boundary tests.
+- [x] `errors.py` and `model_client/ollama.py`: add `OutputLimitReached(ModelError)` and raise it on `finish_reason` "length".
+- [x] `cards.py`: add the `batch_code` check code to `BatchNotes` and the notes prompt. Split and redo a cut-short batch, choose caps again after a split, and trim collected notes to the final cap.
+- [x] `test_cards.py`: wrong code, missing code and length limit each split the batch. Halves are redone in order. A one-chunk batch that is still cut short fails. Caps drop after splits.
+- [x] Rerun the live checks with the ÷ 2 estimate.
+
+## Step 7b: Metadata input limit
+
+Added on 2026-12-15 at the user's request during code review. Files are unchanged from the inventory above.
+
+- [x] `cards.py`: send only the first 6000 bytes of the first page to the metadata call, so it cannot be cut short. Remove the chunk-packing fallback.
+- [x] `test_cards.py`: a very long, dense first page gives a metadata request under the context size.
+- [x] Correct the design and summary wording that said the user accepted a metadata risk.
 
 ## Step 8: Run checks
 
-- [ ] `uv` is not installed in this session's environment. Tests run with `uv sync --locked`, `uv run pytest --hypothesis-seed=5940` and `uv run pytest -m '' --hypothesis-seed=5940` in a terminal that has `uv` and a running Ollama. Ask before installing `uv` here. If tests cannot run, record them as not run rather than passing.
-- [ ] Check syntax, lowercase and necessary comments only, no semicolons or em dashes in Python source, simple readable code and `git diff --check`.
+- [x] Run `uv sync --locked`, `uv run pytest --hypothesis-seed=5940` and `uv run pytest -m model --hypothesis-seed=5940`. uv 0.13.15 and Ollama 0.40.22 were installed in this session with the user's permission. Record tests that cannot run as not run, never as passed.
+- [x] Check syntax, lowercase and necessary comments only, no semicolons or em dashes in Python source, simple readable code and `git diff --check`.
 
 ## Step 9: Documents and review
 
-- [ ] Update FR-4.2 and US-09 for 0 to 5 findings, the no-findings reason and "Not stated in the paper". Add `quote_warning`, `card_note` and `StepFailed` to `component-methods.md`. Add the new setting and the budget rule to README and TechnicalDocument.
-- [ ] Write the implementation and verification summaries with real results only.
-- [ ] Update plan checkboxes, state and audit. Present the generated code for approval. Do not commit or push without instruction.
+- [x] Update FR-4.2 and US-09 for 0 to 5 findings, the no-findings reason and "Not stated in the paper". Add `quote_warning`, `card_note` and `StepFailed` to `component-methods.md`. Add the new setting and the budget rule to README and TechnicalDocument.
+- [x] Write the implementation and verification summaries with real results only.
+- [x] Update plan checkboxes, state and audit. Present the generated code for approval. Do not commit or push without instruction.
 
 ## Extension coverage
 
@@ -147,6 +166,10 @@ No application code goes inside aidlc-docs. No papers, model weights or generate
 | PBT-09 | Hypothesis with pytest |
 
 Other PBT rules stay advisory under partial mode. The Security and Resiliency extensions stay disabled. C-3 prompt safety and the local-only rules still apply.
+
+## Result
+
+All steps are complete. The user approved the generated U2 code on 2026-12-15 with "okay we can move on to the next stage".
 
 ## Next gate
 

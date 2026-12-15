@@ -1,30 +1,17 @@
-import json
 import httpx
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
-from research_tracker.errors import ModelError
+from research_tracker.errors import ModelError, OutputLimitReached
 from research_tracker.settings import Settings
 from research_tracker.model_client.base import (
     Message,
     ModelReply,
     ToolCall,
     ToolSpec,
+    chat_payload,
+    estimate_tokens,
     validate_vectors,
 )
-
-
-def _message(message: Message) -> dict:
-    result = {"role": message.role, "content": message.content}
-    if message.tool_call_id:
-        result["tool_call_id"] = message.tool_call_id
-    if not message.tool_calls:
-        return result
-    calls = []
-    for call in message.tool_calls:
-        function = {"name": call.name, "arguments": call.arguments}
-        calls.append({"id": call.id, "type": "function", "function": function})
-    result["tool_calls"] = calls
-    return result
 
 
 class OllamaClient:
@@ -52,32 +39,8 @@ class OllamaClient:
         tools: list[ToolSpec] | None = None,
         schema: type[BaseModel] | None = None,
     ) -> ModelReply:
-        serialized = []
-        for message in messages:
-            serialized.append(_message(message))
-        kwargs = {
-            "model": self.settings.model_name,
-            "messages": serialized,
-            "max_tokens": self.settings.output_tokens,
-            "stream": False,
-            "reasoning_effort": "medium" if self.settings.thinking else "none",
-        }
-        if tools:
-            kwargs["tools"] = [
-                {"type": "function", "function": t.model_dump()} for t in tools
-            ]
-        if schema:
-            kwargs["response_format"] = {
-                "type": "json_schema",
-                "json_schema": {
-                    "name": schema.__name__,
-                    "schema": schema.model_json_schema(),
-                    "strict": True,
-                },
-            }
-        # conservative utf-8 byte ceiling, not an exact tokenizer. later units batch sources.
-        size = len(json.dumps(kwargs, ensure_ascii=False).encode("utf-8"))
-        if size > self.settings.input_budget:
+        kwargs = chat_payload(self.settings, messages, tools, schema)
+        if estimate_tokens(kwargs) > self.settings.input_budget:
             raise ModelError(
                 "Request exceeds the conservative input budget. Reduce passages or tool history."
             )
@@ -85,7 +48,7 @@ class OllamaClient:
             response = self._client.chat.completions.create(**kwargs)
             choice = response.choices[0]
             if choice.finish_reason == "length":
-                raise ModelError(
+                raise OutputLimitReached(
                     "Model output reached its token limit. Reduce the request or revise output settings."
                 )
             calls = []
@@ -117,9 +80,9 @@ class OllamaClient:
         if not texts:
             return []
         for text in texts:
-            if len(text.encode("utf-8")) > self.settings.input_budget:
+            if len(text.encode("utf-8")) > self.settings.embedding_input_bytes:
                 raise ModelError(
-                    "Embedding text exceeds the conservative input budget. Split the source first."
+                    "Embedding text exceeds the embedding input limit. Split the source first."
                 )
         try:
             reply = self._client.embeddings.create(
