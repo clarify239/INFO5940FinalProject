@@ -1749,3 +1749,50 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Functional Design approved by owner
 
 ---
+
+## U5 Code Generation - Part 1 Plan
+
+**Timestamp**: 2026-12-16T19:38:01Z
+**User Input**: "start the u5 code generation plan"
+**AI Response**: "Loaded the code-generation rules, the four U5 design documents, the U4 plan as a format reference, and the code U5 touches (storage/contracts.py, models.py, settings.py, errors.py, main.py, jobs.py, processor.py, export.py, tests/fakes/fake_store.py, tests/conftest.py, tests/contracts/, tests/u0_foundation/test_models.py and test_scaffold.py, tests/u4_summaries_integration/test_jobs.py, pyproject.toml, .github/workflows/tests.yml). Created construction/plans/u5_interface_persistence-code-generation-plan.md with 13 steps, an exact file inventory, story traceability, cross-unit items and PBT coverage. Three plan decisions flagged for confirmation: (1) contract tests inject commit failures through a per-store break_next_commit helper instead of a flag on the real store; (2) poll.js gets a manual browser check, no JavaScript test tools; (3) the Foundation placeholder page and its two scaffold tests are replaced. AI Prompt: approve the U5 code-generation plan (Request Changes or Continue to Next Stage)."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 1 (awaiting plan approval)
+
+---
+
+## U5 Code Generation - Question (Ollama Check HTTP Client)
+
+**Timestamp**: 2026-12-16T19:40:38Z
+**User Input**: "Which HTTP client does the Ollama check use?"
+**AI Response**: "Answered that neither the design nor the plan names one, which is a gap. Noted that a separate check in web/ollama_check.py would break the application-design rule that only the Model Client makes network calls (C-2 enforcement), and that httpx, which ollama.py already imports directly, is declared only as a dev dependency (installed at run time only through openai). Recommended adding check_ready() to the Model Client, using OllamaClient's existing OpenAI client with a 3-second timeout against /v1/models, so no new dependency or second network path is added; FakeModelClient gets a check_ready that succeeds by default (U2-owned files, Amber Wang reviews); also recommended moving httpx to the runtime dependencies. Awaiting decision; plan not yet approved."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 1 (question before approval)
+
+---
+
+## U5 Functional Design - Change Request (Ollama Check in the Model Client)
+
+**Timestamp**: 2026-12-16T19:41:53Z
+**User Input**: "yes i think you can apply this to the design. im still thinking through the plan"
+**AI Response**: "Updated business-rules.md §7: the Ollama check is OllamaClient.check_ready(), sending GET /v1/models through the existing openai client with a 3-second timeout; FakeModelClient.check_ready() succeeds by default; create_app's ollama_check defaults to the client's check_ready(). Added two rows to §12: check_ready() in the Model Client (Amber Wang reviews) and httpx moved to runtime dependencies (everyone). Updated business-logic-model.md §6 and §7 to match. Did not change the code-generation plan, which still lists web/ollama_check.py and is not yet approved; it must be amended before approval."
+**Context**: CONSTRUCTION - U5 Functional Design amended after approval; code-generation plan pending
+
+---
+
+## U5 Code Generation - Plan Updated to Match Design
+
+**Timestamp**: 2026-12-16T19:42:59Z
+**User Input**: "update the plan to match the design"
+**AI Response**: "Updated u5_interface_persistence-code-generation-plan.md: removed web/ollama_check.py; added changes to model_client/base.py, ollama.py and fake.py for check_ready() (Amber Wang reviews); errors.py gains SchemaMismatch and OllamaUnavailable; Step 1 also moves httpx to runtime dependencies; Step 8 implements check_ready() through the existing openai client and tests it with a stub http_client transport (test_check_ready.py replaces test_ollama_check.py); Step 9's create_app ollama_check defaults to check_ready(); story traceability and cross-unit table updated. Plan still awaiting approval."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 1 (plan amended, awaiting approval)
+
+---
+
+## U5 Code Generation - Plan Approval
+
+**Timestamp**: 2026-12-16T19:47:40Z
+**AI Prompt**: "Request Changes to revise the plan, or Continue to Next Stage to approve it."
+**User Response**: "approve the plan and commit. do u think i should wait for tianran before code generation"
+**Status**: Approved (owner). Includes the three plan decisions (break_next_commit helper, manual browser check for poll.js, Foundation page removed) and the check_ready() change.
+**AI Response**: "Recorded approval in the plan, aidlc-state.md and this log. Committed the design amendment (check_ready, httpx) and the approved plan to main and pushed, following the team's practice. Advised on whether to wait for Tianran Song's review before Part 2."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 1 approved; Part 2 not started
+
+---

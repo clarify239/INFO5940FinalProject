@@ -1,0 +1,225 @@
+# U5 Interface and Persistence code-generation plan
+
+## Status and scope
+
+Written 2026-12-16. **Approved 2026-12-16 by the owner, Monisha Bommu, including the three decisions below and the Ollama check moved into the Model Client.** The U5 functional design was approved on 2026-12-16 by the owner, Monisha Bommu (mrb359). The reviewer, Tianran Song (ts667), reviews the design and the generated code. Once approved, this plan is the single source of truth for U5 Code Generation.
+
+Implement the real `TrackerStore` (SQLite, files, staged commit, start-up cleanup), the shared storage rules, the extended fake store, the web routes, templates, stylesheet and polling script, the `create_app` start-up and shutdown, and the small changes outside U5 that the design lists.
+
+The four U5 design documents in `aidlc-docs/construction/u5_interface_persistence/functional-design/` are the source of truth for behavior.
+
+## Unit context
+
+| Item | Detail |
+|---|---|
+| Primary stories | US-01, US-02, US-03, US-16, US-17, US-18, US-23 |
+| Supported stories | US-04 to US-10, US-12 to US-15, US-19 to US-22 (routes, pages, storage those stories need) |
+| Depends on | U0 records, Settings, errors, `TrackerStore` and `PassageIndex` protocols, the Model Client (gains `check_ready()`). U1 `PassageIndex` (real, at `data_dir/chroma`) and `check_upload`. U2 fixed texts (`NOT_FOUND_WARNING`, `TOO_SHORT_WARNING`, `NO_VERIFIED_NOTE`, `NOT_STATED`). U4 `compute_coverage`, `render_markdown`, `cited_passages`, `label_text`, `NO_PASSAGE`, `SCOPE_NOTE`, `format_record`, `Processor`, `ThreadedJobRunner`, `STOPPED` |
+| Provides | `research_tracker.storage.store.TrackerStore` (already imported by U4's `evaluate.open_store`), `create_app`, the HTTP routes and pages |
+| Database entities | `trackers`, `sections`, `papers`, `pages`, `staged_papers`, `jobs` (domain-entities.md §2) |
+| Not in U5 | Model calls, card writing, comparison, summaries, coverage arithmetic, Markdown layout, evaluation logic |
+
+## Decisions made in this plan (confirm at approval)
+
+1. **Commit failure injection for the shared contract tests.** `test_failed_save_keeps_snapshot` sets `store.fail_before_commit = True` today. The real store will not carry a test flag. Instead, the contract fixture gives each store a `break_next_commit(store)` helper. For the fake it sets the existing flag. For the real store it swaps the final-transaction function for one that raises. The contract tests call the helper, never the flag directly.
+2. **`poll.js` has no automated JavaScript tests.** The project has no JavaScript test tools, and adding them is out of scope. Route tests check the status JSON and the page's starting state. Step 12 lists a short manual browser check, which Build and Test repeats on each laptop.
+3. **The Foundation placeholder page is removed.** `foundation.html` and the two tests in `tests/u0_foundation/test_scaffold.py` that expect it are replaced by the real pages and their tests. The checks those tests make (no model calls on page load, `/docs` and `/openapi.json` disabled, autoescaping, no files created before a tracker exists) move into the new web tests.
+
+## Exact files
+
+### Create application files
+
+- research_tracker/storage/rules.py (`place`, `check_targets`, `resolve_refs`, `display_name`, `build_tracker_view`, `clean_filename`, `clean_question`, `citation_tag`)
+- research_tracker/storage/schema.sql
+- research_tracker/storage/db.py (per-thread connections, pragmas, schema version check, `SchemaMismatch`, row helpers)
+- research_tracker/storage/files.py (PDF write and delete, `tracker.md` atomic write, temporary-file and orphan-PDF cleanup, timing append)
+- research_tracker/storage/store.py (`TrackerStore`)
+- research_tracker/web/security.py (host list, `X-Requested-With` and same-origin checks)
+- research_tracker/web/errors.py (status and message mapping, JSON and HTML error responses)
+- research_tracker/web/routes.py (the seven routes)
+- research_tracker/web/views.py (page context: passages dictionary, citation tags, step labels, evidence grouping)
+- research_tracker/web/templates/base.html, create_tracker.html, tracker.html, _card.html, _citation.html, error.html
+- research_tracker/web/static/style.css, poll.js
+
+### Modify application files
+
+- research_tracker/main.py (`create_app(settings=None, client=None, ollama_check=None)`, lifespan start-up and shutdown order, middleware, static files, `debug=False`)
+- research_tracker/jobs.py (U4 change: skip `finish_job` only on `ProcessingFailed` whose message is `processor.STOPPED`; Claire Cheng reviews)
+- research_tracker/errors.py (`SchemaMismatch`, which does not exist yet; `OllamaUnavailable` for the readiness check)
+- research_tracker/model_client/base.py, ollama.py, fake.py (`check_ready()`; Amber Wang reviews, U2 maintains the Model Client)
+- pyproject.toml, uv.lock (add `python-multipart`; move `httpx` from dev to runtime dependencies; everyone reviews)
+
+### Delete application files
+
+- research_tracker/web/templates/foundation.html (decision 3)
+
+### Create test files
+
+- tests/u5_interface_persistence/__init__.py
+- tests/u5_interface_persistence/support.py (temporary data folder, real store builder, fake and failing `PassageIndex`, sample drafts, `TestClient` builder with the fake model and a replaced Ollama check)
+- tests/u5_interface_persistence/strategies.py (Hypothesis generators built from the U0 and U4 strategies, lone surrogates excluded)
+- tests/u5_interface_persistence/test_rules.py and test_rules_properties.py
+- tests/u5_interface_persistence/test_db.py and test_db_properties.py (schema, version check, row round trip)
+- tests/u5_interface_persistence/test_files.py
+- tests/u5_interface_persistence/test_store.py (reads, jobs, notices, `tracker_view`, `pdf_path`, `write_tracker_md`, `append_timing`)
+- tests/u5_interface_persistence/test_commit.py (staged commit, failure at each point, failed undo, cleanup)
+- tests/u5_interface_persistence/test_commit_properties.py (commit sequence with injected failures)
+- tests/u5_interface_persistence/test_check_ready.py (the real client's `check_ready()` with a stub `http_client` transport, and the fake's)
+- tests/u5_interface_persistence/test_routes.py (every route, the error table, request checks)
+- tests/u5_interface_persistence/test_pages.py (page content, escaping, cards, citations, notices, empty tracker)
+- tests/u5_interface_persistence/test_app_lifecycle.py (start-up order, schema mismatch, cleanup and notices after restart, shutdown)
+- tests/u5_interface_persistence/test_end_to_end.py (upload with the fake model through the real store and runner, reopen, add another paper)
+
+### Modify existing test files
+
+- tests/conftest.py (`store_factory` parametrized over the fake and the real store; `break_next_commit` helper)
+- tests/contracts/test_tracker_store_contract.py (use `break_next_commit`; add jobs, notices, cleanup, `tracker_view` and commit-failure cases; mark real-only cases)
+- tests/fakes/fake_store.py (call `storage/rules.py`; support jobs, notices, `cleanup_uncommitted`, `tracker_view` and `append_timing` in memory)
+- tests/u0_foundation/test_models.py (`test_fake_reports_unsupported_work`: only `pdf_path` and `write_tracker_md` still raise)
+- tests/u0_foundation/test_scaffold.py (decision 3)
+- tests/u4_summaries_integration/test_jobs.py (new test: a `STOPPED` failure leaves the job open; other failures still finish it)
+
+### Modify setup and documentation
+
+- .github/workflows/tests.yml (add a Windows job, `continue-on-error: true`)
+- README.md (business-rules.md §11; not the full reorganization)
+- aidlc-docs/inception/application-design/component-methods.md (§12 constructor, §15 `create_app` parameter and the dismiss redirect)
+- aidlc-docs/construction/plans/u5_interface_persistence-code-generation-plan.md, aidlc-docs/aidlc-state.md, aidlc-docs/audit.md
+
+### Create implementation summaries
+
+- aidlc-docs/construction/u5_interface_persistence/code/implementation-summary.md
+- aidlc-docs/construction/u5_interface_persistence/code/verification-summary.md
+
+No application code goes inside `aidlc-docs/`. No papers, generated databases, `data/` or `eval-data/` content enter the repository. Amend this plan before creating any other file or changing a design decision.
+
+## Step 1: Dependency and baseline
+
+- [ ] Run `uv run pytest --hypothesis-seed=5940` before any change and record the baseline count.
+- [ ] Add `python-multipart` to `pyproject.toml` and move `httpx` from the dev group to the runtime dependencies (`model_client/ollama.py` imports it directly). Run `uv lock`, then `uv sync --locked`.
+- [ ] Add `SchemaMismatch` and `OllamaUnavailable` to `errors.py`.
+
+## Step 2: Shared storage rules and the extended fake store (Q19)
+
+- [ ] `storage/rules.py`: move `place`, `check_targets` and the `NEW` resolution out of the fake store unchanged in behavior. Add `display_name`, `build_tracker_view` (uses `compute_coverage`), `clean_filename`, `clean_question` and `citation_tag` (domain-entities.md §4, business-rules.md §3, frontend-components.md §5).
+- [ ] `tests/fakes/fake_store.py`: call the shared rules. Add in-memory jobs, notices, `cleanup_uncommitted` (open jobs become notices), `tracker_view` and `append_timing`. `pdf_path` and `write_tracker_md` still raise `NotImplementedFeature`.
+- [ ] Update `test_fake_reports_unsupported_work`.
+- [ ] `test_rules.py`: each placement case and its rejection, filename and question cleaning examples (Windows path, control characters, 200 and 500 limits, empty fallback), citation tag cases (comma surname, suffixes, "et al.", missing year, long display name).
+- [ ] `test_rules_properties.py`: cleaning is idempotent and the filename result has no control characters or slashes; `build_tracker_view` places every paper exactly once; the citation tag ends in "PDF p. N".
+- [ ] The whole existing suite still passes, so moving the rules changed no behavior.
+
+## Step 3: SQLite layer (domain-entities.md §2)
+
+- [ ] `storage/schema.sql` with the six tables, keys, checks and `PRAGMA user_version = 1`.
+- [ ] `storage/db.py`: one connection per thread, foreign keys on, WAL, 5-second busy timeout, schema creation for an empty database, `SchemaMismatch` for any other version, row-to-model helpers.
+- [ ] `test_db.py`: new database at version 1, a mismatched version stops with the exact message, separate connections per thread, foreign keys enforced.
+- [ ] `test_db_properties.py`: `PaperRecord` row round trip (PBT-02), and the `kind` and `year` columns always match the JSON (PBT-03).
+
+## Step 4: Files (domain-entities.md §1)
+
+- [ ] `storage/files.py`: create folders, write a PDF by hash through a temporary name, delete a PDF, write `tracker.md` through a unique temporary name and `os.replace`, remove `tracker.md.*.tmp`, list orphan PDFs, append a timing line.
+- [ ] `test_files.py`: atomic replace, two writers never collide, temporary leftovers removed, only `{sha256}.pdf` names kept.
+
+## Step 5: The real `TrackerStore` (business-logic-model.md §1 to §5)
+
+- [ ] `storage/store.py`: `TrackerStore(settings, *, passage_index=None)`; tracker, reads, `relevant_paper_ids`, `similar_cards`, `search_passages`, `get_passage` (committed only), `get_pages`, `pdf_path`, jobs and notices, `append_timing`, `tracker_view`, `write_tracker_md`.
+- [ ] `commit`: validate with the shared rules, reserve the ID in `staged_papers`, write the PDF and Chroma, final transaction, undo on failure that keeps the staged row when any undo step fails (R1.2).
+- [ ] `cleanup_uncommitted` in the Q5 order.
+- [ ] `test_store.py`: each read, committed-only and relevant-only filters, jobs and notices including dismissing twice, `pdf_path` for a missing file, `write_tracker_md` output equals `render_markdown` of the view, `append_timing` uses `format_record`.
+- [ ] `test_commit.py`: failure after the PDF write, after the Chroma write and inside the final transaction each leave no trace and free the ID (Q4); a failing `delete_paper` during undo keeps the staged row, the next paper gets the next ID, and the next cleanup removes the leftovers; a crash simulated by leaving a staged row, a PDF and Chroma entries is cleaned at start-up; cleanup run twice equals once.
+- [ ] `test_commit_properties.py`: the commit-sequence property with a fake `PassageIndex` (PBT-03), `deadline=None`.
+
+## Step 6: Shared contract tests on both stores
+
+- [ ] `tests/conftest.py`: `store_factory` runs each contract test against the fake and the real store (real Chroma in a temporary folder), and `break_next_commit` (decision 1).
+- [ ] `test_tracker_store_contract.py`: switch to the helper; add jobs, notices, `cleanup_uncommitted`, `tracker_view` and the "commit fails after the PDF is written" case (U4 commit-failure design); mark real-only cases.
+
+## Step 7: U4 runner change (follow-up 1)
+
+- [ ] `jobs.py`: skip `finish_job` only when the Processor raised `ProcessingFailed` and `error.message == processor.STOPPED`.
+- [ ] `test_jobs.py`: a `STOPPED` failure leaves the job open; an ordinary failure and a success still call `finish_job`; the existing stop tests still pass.
+
+## Step 8: Model Client readiness check and request security
+
+- [ ] Model Client `check_ready()` (business-rules.md §7): add it to the `ModelClient` protocol in `model_client/base.py`; `OllamaClient.check_ready()` calls `/v1/models` through its existing `openai` client with a 3-second timeout for this call only, matches names with or without `:latest`, and raises `OllamaUnavailable` with the three messages, taking the model names and the address (base URL without `/v1`) from settings; `FakeModelClient.check_ready()` succeeds by default and can be scripted to fail. No new HTTP client and no other module calls Ollama.
+- [ ] `web/security.py`: `TrustedHostMiddleware` hosts, the `X-Requested-With` check for uploads, the `Sec-Fetch-Site` and `Origin` check for the other POST routes.
+- [ ] `web/errors.py`: the error table in business-rules.md §8, JSON under `/api/` and HTML elsewhere, FastAPI's own errors mapped, causes logged, no stack trace sent.
+- [ ] `test_check_ready.py`: no answer, chat model missing, embedding model missing, `:latest` matching, address without `/v1`, the 3-second timeout used for this call only (real `OllamaClient` with a stub `httpx` transport passed as `http_client`, no real Ollama); the fake succeeds by default and fails when scripted.
+- [ ] The existing U0 and U2 Model Client tests still pass unchanged.
+
+## Step 9: Routes and app start-up (business-logic-model.md §6 to §8)
+
+- [ ] `web/routes.py`: the seven routes. The upload route is a plain `def` and follows the step order in business-logic-model.md §7, including the `extracting` timing record.
+- [ ] `main.py`: `create_app(settings=None, client=None, ollama_check=None)`, where `ollama_check` defaults to the client's `check_ready()`; lifespan start-up order (settings, store and schema check, cleanup, `write_tracker_md`, Processor and runner start); shutdown with `stop(timeout=5)`; middleware; static files; `/docs` and `/openapi.json` stay disabled; module-level `app` kept for `uvicorn research_tracker.main:app`.
+- [ ] Remove `foundation.html` and replace `test_scaffold.py`'s two tests (decision 3).
+- [ ] `test_routes.py`: every row of the error table; route order (busy before reading the body; `check_upload` before the Ollama check); 202 body; PDF by ID only (unknown, non-integer, missing file); export regenerates, falls back to the last file, then 503; dismiss always redirects; host, `X-Requested-With` and same-origin checks; `TestClient(base_url="http://127.0.0.1")`.
+- [ ] `test_app_lifecycle.py`: start-up order; schema mismatch stops start-up with the message; open jobs become notices after a restart; `tracker.md` regenerated at start-up; shutdown calls `stop`; no files created before a tracker exists.
+
+## Step 10: Pages, stylesheet and script (frontend-components.md)
+
+- [ ] `web/views.py`: build the page context: one passages dictionary per page load from `cited_passages` and `get_passage`, citation tags, evidence grouped by paper, step label map, newest paper ID.
+- [ ] Templates: `base.html`, `create_tracker.html`, `tracker.html`, `_card.html`, `_citation.html`, `error.html`, using U2's and U4's fixed texts. No `|safe` on paper or model text.
+- [ ] `style.css`: layout, and quote-status styles that use a border and a text label, not colour alone.
+- [ ] `poll.js`: upload with `fetch` and `X-Requested-With`, "Checking PDF…", polling every 2 seconds, step labels, detail line, elapsed time and the "usually 6 to 11 minutes" line, reload only on `processing` to `done`, failure shown on load, lost-connection message.
+- [ ] `test_pages.py`: create-tracker page; empty tracker; section order; card contents including "unavailable", no-findings reason, verified and unverified quotes and the card note; citation tags and "Passage text unavailable."; label evidence grouped by paper; related-section and redundant links; not-relevant group with full cards; notices; newest card open; paper and model text containing `<script>` is escaped; the HTML round trip of a citation tag (PBT-03).
+
+## Step 11: End-to-end with the fake model (US-23, SC-1, SC-4)
+
+- [ ] `test_end_to_end.py`: create a tracker, upload two papers through the routes with the fake model and the real store and runner, check the page and `tracker.md`; restart the app on the same data folder and check everything is unchanged; upload a third paper and check earlier cards are unchanged; an interrupted job becomes a notice and dismissing it removes it.
+
+## Step 12: Setup, documentation and checks
+
+- [ ] `.github/workflows/tests.yml`: Windows job with `continue-on-error: true`.
+- [ ] README: business-rules.md §11 (setup steps with `--host 127.0.0.1`, limits, fallback model and matching context length, opening `eval-data/`, JavaScript needed for uploads, Ollama address from `.env`, current implementation).
+- [ ] `component-methods.md`: §12 constructor, §15 `create_app` parameter and dismiss redirect.
+- [ ] Run `uv sync --locked` and `uv run pytest --hypothesis-seed=5940` three times. Record real results only; tests that cannot run are recorded as not run.
+- [ ] Format new and changed files with `uvx ruff format`; `git diff --check`; follow the repository's code style (lowercase, necessary comments only, no semicolons or em dashes in Python source).
+- [ ] Manual browser check on one laptop, recorded as done or not done: create a tracker, upload a PDF with the fake or real model, watch progress, open a citation and a PDF link, export, dismiss a notice, refresh during processing.
+
+## Step 13: Summaries and review
+
+- [ ] Write the implementation and verification summaries with real results only, including what Claire Cheng (U4 change) and everyone (shared changes) must review.
+- [ ] Update plan checkboxes, state and audit. Present the generated code for approval. Do not commit or push without instruction.
+
+## Story traceability
+
+| Story | Steps |
+|---|---|
+| US-01 | 1, 8 (`check_ready()`), 9 (start-up), 12 (README) |
+| US-02 | 9 (settings errors at start-up), 8 (`check_ready()` model names from settings), 12 |
+| US-03 | 9 (`GET /`, `POST /trackers`), 10 |
+| US-16 | 2 (`citation_tag`), 10 |
+| US-17 | 5 (`pdf_path`), 9 (PDF route), 10 |
+| US-18 | 10 (evidence grouped by paper) |
+| US-23 | 5 (committed-only reads, cleanup), 9 (start-up), 11 |
+| Supported: US-04, US-07, US-08 | 5, 7, 9, 10, 11 |
+| Supported: US-09 to US-15, US-19 to US-22 | 9, 10, 11 |
+
+## Cross-unit items
+
+| Item | Who | Where |
+|---|---|---|
+| `ThreadedJobRunner` `STOPPED` rule | Claire Cheng | Step 7 |
+| `python-multipart`, `httpx` moved to runtime dependencies | Everyone | Step 1 |
+| `check_ready()` in the Model Client | Amber Wang (U2) | Step 8 |
+| Fake store rules moved to `storage/rules.py`, fake extended | Everyone | Step 2 |
+| `create_app` `ollama_check`, `TrackerStore` `passage_index`, dismiss redirect | Everyone | Steps 5, 9, 12 |
+| Foundation page removed | Nicole Lin (U0) | Step 9 |
+| U3 follow-up 2: `classify` against the real store | Build and Test | after U5 |
+| Windows Chroma flake (U1 follow-up) | Watch in Step 12 and Build and Test | |
+
+## Extension coverage
+
+| Rule | Planned evidence |
+|---|---|
+| PBT-02 | Row round trip; real-store commit equals the fake store's (Steps 3, 6) |
+| PBT-03 | Copies match JSON, commit sequence, cleaning, `build_tracker_view`, citation tag (Steps 2, 3, 5, 10) |
+| PBT-07 | Generators in `tests/u5_interface_persistence/strategies.py`, built from U0 and U4's; lone surrogates excluded (known limitation) |
+| PBT-08 | Seed 5940; `deadline=None` for store tests |
+| PBT-09 | Hypothesis with pytest |
+
+Other PBT rules stay advisory. Security and Resiliency extensions stay disabled. C-1 to C-7 still apply.
+
+## Next gate
+
+Request Changes to revise this plan, or Continue to Next Stage to approve this exact file inventory and step order. Approval permits U5 code generation. It does not approve the generated code.

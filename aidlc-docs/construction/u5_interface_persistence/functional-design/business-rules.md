@@ -56,9 +56,13 @@ Both functions are idempotent: cleaning a cleaned value changes nothing. Cleaned
 
 ## 7. Ollama check (Q8 A)
 
-Run once per upload, after `check_upload` passes, with a 3-second timeout:
+Run once per upload, after `check_upload` passes, with a 3-second timeout.
 
-- Request: `GET {ollama_base_url without the trailing /v1}/api/tags`.
+**Where it runs.** The check is a Model Client method, `check_ready()`, not a separate web module. This keeps the application-design rule that only the Model Client makes network calls (C-2), so there is one network path to Ollama and its address is checked once.
+
+- `OllamaClient.check_ready()` sends `GET {ollama_base_url}/models` (that is, `/v1/models`) through the client's existing `openai` client, with a 3-second timeout for this call only. It uses no new HTTP client or dependency, and tests can pass the client's existing `http_client` with a stub transport.
+- `FakeModelClient.check_ready()` succeeds by default. Tests can script a failure.
+- `create_app`'s `ollama_check` parameter defaults to calling the client's `check_ready()`. Route tests can still replace it.
 - No answer → 503 "Cannot reach Ollama at {address}. Start Ollama and try again." The address is the configured base URL without `/v1`, never a hard-coded value.
 - The chat model (`settings.model_name`) is missing → 503 "The model {model_name} is not installed. Run: ollama create {model_name} -f Modelfile".
 - The embedding model (`settings.embedding_model`) is missing → 503 "The model {embedding_model} is not installed. Run: ollama pull {embedding_model}".
@@ -131,6 +135,8 @@ Example-based tests:
 | Fake store rules moved into `storage/rules.py` | Whole team (U5 now maintains the fake) |
 | Dismissing a missing notice redirects (303) instead of 404 | Everyone (differs from `component-methods.md` §15) |
 | `create_app` gains an `ollama_check` parameter | Everyone (differs from `component-methods.md` §15) |
+| `check_ready()` added to the Model Client (`model_client/base.py`, `ollama.py`, `fake.py`) | Amber Wang (U2 maintains the Model Client after the U0 freeze) |
+| `httpx` moved from dev to runtime dependencies, because `model_client/ollama.py` imports it directly | Everyone |
 | `TrackerStore` constructor gains an optional keyword-only `passage_index` | Everyone (extends `component-methods.md` §12; `TrackerStore(settings)` still works) |
 
 ## 13. Deferred (F3 B)

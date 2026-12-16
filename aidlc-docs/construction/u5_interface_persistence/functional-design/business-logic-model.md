@@ -118,7 +118,7 @@ Shutdown (Q21 A): the lifespan's exit calls `runner.stop(timeout=5)`. The worker
 
 **U4 change (follow-up 1 A, for Claire Cheng to review).** `ThreadedJobRunner._run` skips `finish_job` only when the Processor raised `ProcessingFailed` whose message equals `processor.STOPPED`. Every other outcome, including a committed paper, still calls `finish_job`. The open job record left by a stop becomes the interruption notice at the next start-up (FR-11.6), the same as for a paper still queued at `stop()`.
 
-`create_app(settings=None, client=None, ollama_check=None)` takes an optional `ollama_check` so tests can replace the Ollama reachability check (Q19).
+`create_app(settings=None, client=None, ollama_check=None)` takes an optional `ollama_check` so tests can replace the Ollama reachability check (Q19). By default it calls the Model Client's `check_ready()` (business-rules.md §7).
 
 ## 7. Upload route: `POST /api/trackers/{tracker_id}/papers`
 
@@ -133,7 +133,7 @@ A plain `def` route, so FastAPI runs it in a worker thread and extraction never 
 5. clean the filename (business-rules.md §3)
 6. check_upload(data, filename, store, tracker_id, settings)            -> PdfRejected: its status and message
    (time this step for the "extracting" timing record)
-7. Ollama check (business-rules.md §7)                                  -> 503 with a fix-it message
+7. Ollama check: client.check_ready() (business-rules.md §7)           -> 503 with a fix-it message
 8. append_timing(extracting)
 9. runner.submit(tracker_id, extracted)                                 -> Busy: 409
 10. 202 with JobStatus JSON
