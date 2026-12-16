@@ -106,7 +106,7 @@ Details of the cause go to the log (`logging`), never to the page.
 | `commit` removes its own partial writes | U5 | U5 owner reviews the commit-failure design; contract test case added |
 | `append_timing` writes `format_record(...)` lines to `data_dir/timing.jsonl`; upload route records `extracting` | U5 | U5 owner reviews |
 | U3 reviews U4's prompts for the same guard wording | U3 (Amber Wang) | During code review |
-| Owner Claire Cheng (cqc6); reviewer and U5 owner to be determined | team | Recorded as open follow-ups |
+| Owner Claire Cheng (cqc6); reviewer Amber Wang (named 2026-12-16), U5 owner to be determined | team | Recorded as open follow-ups |
 
 ## 10. Requirement and story impact check
 

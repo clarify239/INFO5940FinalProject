@@ -1605,3 +1605,21 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION, U4 Code Generation approved. Next stage: U5 functional design.
 
 ---
+
+## U4: reviewer named
+
+**Timestamp**: 2026-12-16T04:40:00Z
+**User Input**: "can you put amber wang as the reviewer"
+**AI Response**: Named Amber Wang as the U4 reviewer in aidlc-state.md (unit list and owners note), the U4 verification summary and the U4 business rules. Her review of the U4 design and code is pending. She was already due to review the `write_card` `on_detail` change. The U5 owner and U5 reviewer are still to be determined. Not committed.
+**Context**: CONSTRUCTION, U4 follow-ups.
+
+---
+
+## U4: reviewer change committed and pushed
+
+**Timestamp**: 2026-12-16T04:45:00Z
+**User Input**: "commit and push"
+**AI Response**: Committed and pushed the change that names Amber Wang as the U4 reviewer.
+**Context**: CONSTRUCTION, U4 follow-ups.
+
+---

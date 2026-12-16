@@ -74,7 +74,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 - [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin · Reviewer: Amber Wang
 - [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
-- [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [x] (approved 2026-12-16 by Claire Cheng as U4 owner on behalf of the team) · Code Generation [ ] (plan approved 2026-12-16 with the eval-papers change) · Owner: Claire Cheng (cqc6) · Reviewer: to be determined
+- [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [x] (approved 2026-12-16 by Claire Cheng as U4 owner on behalf of the team) · Code Generation [ ] (plan approved 2026-12-16 with the eval-papers change) · Owner: Claire Cheng (cqc6) · Reviewer: Amber Wang (named 2026-12-16, review pending)
 - [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 
 ### OPERATIONS PHASE
@@ -111,7 +111,7 @@ Earlier stage history and test attempts remain in audit.md. U4, U5 and integrate
 
 ## U4 design follow-ups (2026-12-16)
 
-- Owners: Claire Cheng (cqc6) owns U4. The U4 reviewer, the U5 owner and the U5 reviewer are to be determined by the team. The U5 owner must review the commit-failure design (`commit` removes its own partial writes; the Processor does not call `cleanup_uncommitted` mid-run).
+- Owners: Claire Cheng (cqc6) owns U4. Amber Wang is the U4 reviewer (named 2026-12-16, review pending). The U5 owner and the U5 reviewer are to be determined by the team. The U5 owner must review the commit-failure design (`commit` removes its own partial writes; the Processor does not call `cleanup_uncommitted` mid-run).
 - U2 change for Amber Wang to review: optional `on_detail` callback on `write_card` ("card batch N of M"). Shared changes for U5 and others to review: `ProcessingFailed.step/message`, `JobStatus.detail`, `TimingRecord.paper_label`, optional `on_detail` and `should_stop` on `process`, `render_markdown(view, passages)` with `cited_passages`.
 - Interpretation to confirm at design approval: redundant papers cause no summary or overview rewrite (Q2 A and Q3 A reasoning).
 - Label file: the team must name who writes the labels and who reviews them before the evaluation run in Build and Test. Evaluation papers are still to be selected, and they live only in the git-ignored `eval-papers/` folder (never in the repo). The label file `tests/fixtures/eval/labels.json` is committed and holds filenames only.

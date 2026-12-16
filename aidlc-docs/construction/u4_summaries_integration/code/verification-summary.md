@@ -50,6 +50,6 @@ Coverage invariants and oracle, export footnote invariants and idempotence, `pla
 
 - Amber Wang reviews the `write_card` `on_detail` change.
 - U5's owner reviews the commit-failure design and the `append_timing` line format.
-- The U4 reviewer is not named yet.
+- Amber Wang is the U4 reviewer (named 2026-12-16). Her review of the generated code is pending.
 - The team names who writes and reviews the evaluation labels and chooses the papers.
 - U3 reviews U4's prompts for guard wording consistency.
