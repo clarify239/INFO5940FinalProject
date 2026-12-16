@@ -1368,3 +1368,43 @@ User input
 Recorded approval of the U3 generated code. Marked U3 Code Generation complete in aidlc-state.md, the plan and the implementation summary. Set the current stage to U4 Functional Design. No commit or push occurred.
 
 ---
+
+## Reviewer records for U2 and U3: request
+
+Recorded at 2026-12-16T01:57:25Z
+
+User input
+
+> Go to aidlc-docs/aidlc-state.md and read the current status. I'm Claire, the reviewer for U2 and U3, and I'm the driver for this session. Before continuing U4, I want to record my reviews.
+
+Read aidlc-state.md. Claire is already named reviewer for U2 (marked review complete on 2026-12-15) and U3 (no completion mark). No review findings, verdicts or dates from Claire exist in the repository yet, so none were written. Asked Claire for the review content before recording anything. No other files changed.
+
+---
+
+## U2 and U3 reviews recorded
+
+Recorded at 2026-12-16T01:58:30Z
+
+User input
+
+> Use my full name, Claire Cheng (cqc6). Both reviews are dated 2026-12-15. Your layout is fine: a review-notes.md in each unit's code/ folder, the reviewer lines in aidlc-state.md and the unit summaries, and my input logged in audit.md. Record these as follow-ups only. Do not start any fixes.
+>
+> U2 Paper Cards: approved with follow-ups.
+> What I checked: I ran uv run pytest --hypothesis-seed=5940 on Windows. All U2 tests passed. The full suite gave 224 passed and 1 failed, and the failure is U1's test_preflight_is_read_only (Chroma "Nothing found on disk"), which I'll report separately. I read cards.py and quotes.py against business-rules.md and business-logic-model.md, and the code matches the design. I tried check_quote by hand with a hyphen across a line break, a ligature, the wrong page, an out-of-range page, a quote under 8 words and a changed word, and each gave the expected status. The U2 plan files have no blank answers or unchecked steps.
+> Follow-ups:
+>
+> Split-and-redo is tested only with the fake model. Build and Test should report whether any batch was split on real papers.
+> A paper with no relevant findings must still return 1 to 2 quotes, which will likely show "Not verified". This is acceptable, but expect it in the demo.
+> The README "Current implementation" section and the aidlc-state.md status line are out of date (U1 "under review", 133 tests).
+>
+> U3 Comparison: approved with follow-ups.
+> What I checked: uv run pytest tests/u3_comparison --hypothesis-seed=5940 passed on Windows. I read agent/comparison.py, tools.py and validation.py against the U3 design. The cap of 6, at most 3 tool calls per turn, 2 re-asks, the lookup rule, stubbing old tool results while their passages stay citable, and redundant labels taking the target's section all match. The tools only read from the store and refuse not-relevant papers.
+> Follow-ups:
+>
+> business-logic-model.md step 2 says question passages are always picked, but the loop section and the code use them only when the new card has no findings. The design text should be corrected.
+> U3 is tested only with FakeTrackerStore. Build and Test must run classify against U5's real store.
+> Demo timing: one upload takes about 6 to 11 minutes with thinking off, and the demo is 5 to 7 minutes. Carry this into U4 and U5 design as a constraint.
+
+Created review-notes.md in u2_paper_cards/code and u3_comparison/code. Updated the reviewer lines in aidlc-state.md and both implementation summaries to Claire Cheng (cqc6), approved with follow-ups, 2026-12-15. Added the six follow-ups to Open follow-ups in aidlc-state.md. No fixes made: the README, the state status line and U3 business-logic-model.md were left as they are. Claire's U1 test failure is noted as to be reported separately, not investigated. U4 not started.
+
+---

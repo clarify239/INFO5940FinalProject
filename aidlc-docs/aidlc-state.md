@@ -72,8 +72,8 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 - [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
 - [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin · Reviewer: Amber Wang
-- [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire (review complete)
-- [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire
+- [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
+- [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 
@@ -98,9 +98,11 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 
 ## Open follow-ups
 
-- Confirm named owners for U4 and U5 and reviewers for U4 and U5. Amber Wang owns U2 and U3. Claire reviews U2 and U3, and finished the U2 review on 2026-12-15. U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.
+- Confirm named owners for U4 and U5 and reviewers for U4 and U5. Amber Wang owns U2 and U3. Claire Cheng (cqc6) reviews U2 and U3, and finished both reviews on 2026-12-15 (approved with follow-ups; see `review-notes.md` in each unit's `code/` folder). U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.
 - Select evaluation papers and independent manual labels.
 - U4 Functional Design: the evaluation must compare thinking off and on for comparison labels (SC-3) and timing. Decided on 2026-12-15 when Q2 A and Q16 A were kept for U3.
+- Claire's U2 review follow-ups (2026-12-15, recorded only): (1) Build and Test reports whether split-and-redo ran on real papers; (2) a paper with no relevant findings still returns 1 to 2 quotes and will likely show "Not verified", so expect it in the demo; (3) the README "Current implementation" section and the status line above are out of date (U1 "under review", 133 tests). Claire will report separately a U1 failure, `test_preflight_is_read_only` (Chroma "Nothing found on disk"), seen on Windows.
+- Claire's U3 review follow-ups (2026-12-15, recorded only): (1) correct `business-logic-model.md` step 2, which says question passages are always picked while the loop section and code use them only when the new card has no findings; (2) Build and Test must run `classify` against U5's real store, since U3 is tested only with `FakeTrackerStore`; (3) demo timing is a constraint for U4 and U5 design: one upload takes about 6 to 11 minutes with thinking off, and the demo is 5 to 7 minutes.
 - Complete fresh-laptop setup and later full-product evaluation.
 - Account for the embedding runner's observed 2048-token context during U1 design.
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Amber Wang owns U3. Claire reviews U3. Code generated on 2026-12-15 under `u3_comparison-code-generation-plan.md`, including Step 8a from the live-check decision. The user approved the generated code on 2026-12-15 with "continue". No commit or push has been made.
+Amber Wang owns U3. Claire Cheng (cqc6) reviews U3 and finished the review on 2026-12-15: approved with follow-ups (see `review-notes.md`). Code generated on 2026-12-15 under `u3_comparison-code-generation-plan.md`, including Step 8a from the live-check decision. The user approved the generated code on 2026-12-15 with "continue". No commit or push has been made.
 
 U3 implements the comparing step for US-11 to US-15: the first-paper call, seeds, the capped tool loop, the final tool-free call, the three read-only tools, label validation and the comparison prompts. Saving labels, creating sections, summaries, counts, display and job retries stay in U4 and U5.
 
