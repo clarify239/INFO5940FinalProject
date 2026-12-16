@@ -1623,3 +1623,39 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION, U4 follow-ups.
 
 ---
+
+## U4 Code Review: review requested
+
+**Timestamp**: 2026-12-16T05:50:00Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md and read the current status. I'm the reviewer for U4. I want to review U4 and record my review. Do not change any code or start fixes."
+**AI Response**: Read aidlc-state.md (U4 code approved and pushed, Amber Wang's review pending). Read the U4 business rules, implementation and verification summaries and the U4 source (processor, jobs, tracker_updater, export, coverage, timing, evaluate package, shared model and error changes, the `write_card` `on_detail` change). Ran `uv run pytest --hypothesis-seed=5940` (524 passed, 18 deselected) and the U4-focused tests (223 passed, 1 deselected). No code changed. Summarized the findings (2 medium, 3 low, 3 nits, 1 docs, 1 U5 note) and asked for a verdict.
+**Context**: CONSTRUCTION, U4 code review by the named reviewer.
+
+---
+
+## U4 Code Review: clarification requested
+
+**Timestamp**: 2026-12-16T05:55:00Z
+**User Input**: "explain what eval-data is and what the issue is with it"
+**AI Response**: Explained that `eval-data/` is the evaluation command's own data folder, kept separate from `data/`, and holds the evaluation tracker, `timing.jsonl`, the default `report.md` and the hand-ticked `quote-checklist.md`. Explained that `clear_eval_folder` deletes the whole folder at the start of each run, so a thinking off/on comparison or a rerun before `score-checklist` loses earlier results. Also restated the second medium issue (an unexpected error stops the whole run). Asked for the verdict again. Nothing recorded yet.
+**Context**: CONSTRUCTION, U4 code review. Answer given in the verdict question.
+
+---
+
+## U4 Code Review: verdict recorded
+
+**Timestamp**: 2026-12-16T06:01:17Z
+**User Input**: "okay approve with follow-ups"
+**AI Response**: Recorded Amber Wang's verdict: approved with follow-ups. Wrote `construction/u4_summaries_integration/code/review-notes.md` (what was checked, the U2 `on_detail` and U3 prompt-guard items accepted, 10 follow-ups). Updated the U4 line, owners note, design follow-ups and Open follow-ups in aidlc-state.md, and the open items in the U4 verification summary. No code changed and no fixes started. Not committed.
+**Context**: CONSTRUCTION, U4 code review complete. Follow-ups 1 and 2 are to be fixed before the Build and Test evaluation run. Next stage stays U5 functional design.
+
+---
+
+## U4: code generation checkbox ticked
+
+**Timestamp**: 2026-12-16T06:04:48Z
+**User Input**: "yes claire wrote the code so check the box"
+**AI Response**: Ticked U4 Code Generation and the U4 unit checkbox in aidlc-state.md. Claire Cheng approved the generated code on 2026-12-16 (see "U4 Code Generation: generated code approved"), and Amber Wang's review is complete. Not committed.
+**Context**: CONSTRUCTION, U4 complete. Next stage: U5 functional design.
+
+---
