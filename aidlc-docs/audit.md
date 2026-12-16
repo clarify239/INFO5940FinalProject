@@ -1841,3 +1841,12 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 4 complete
 
 ---
+
+## U5 Code Generation - Commit and Step 5 Complete
+
+**Timestamp**: 2026-12-16T20:12:03Z
+**User Input**: "commit steps 3 and 4 then continue with step 5"
+**AI Response**: "Committed Steps 3 and 4 as b931183 and pushed to main. Step 5: added research_tracker/storage/store.py (TrackerStore with committed-only reads, jobs, notices, staged commit with _save_rows as the commit point and _undo that keeps the staged row unless every undo step succeeded, cleanup_uncommitted in the Q5 order), tests/u5_interface_persistence/support.py (make_draft, store_settings, MemoryIndex), test_store.py, test_commit.py and test_commit_properties.py (30 passed, one with real Chroma). tests/conftest.py draft_factory now calls make_draft (planned for Step 6, done early). Full suite 621 passed, 18 deselected. Corrected the plan's Step 9 lifecycle test: 'no files created before a tracker exists' cannot hold because the store opens at start-up; replaced with 'nothing created outside the data folder and no model calls at start-up'. Not committed."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 5 complete
+
+---
