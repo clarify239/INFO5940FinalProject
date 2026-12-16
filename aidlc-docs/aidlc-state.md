@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Code Generation, Part 2 (Steps 1 to 7 of 13 done)
+- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Code Generation complete, awaiting generated-code approval
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U5 generated code complete, awaiting generated-code approval
+- **Current Stage**: U5 code generation complete, awaiting generated-code approval
 - **Next Stage**: U5 review, then integrated Build and Test
-- **Status**: U0 through U4 are complete. U5 implements SQLite, files, web routes, pages, polling and lifecycle work. The final deterministic suite gives 660 passed, 2 skipped and 18 deselected with `uv run pytest --hypothesis-seed=5940`, repeated three times. Live Ollama tests and the manual browser check remain pending.
+- **Status**: U0 through U4 are complete. U5 implements SQLite, files, web routes, pages, polling and lifecycle work. The final deterministic suite gives 664 passed, 2 skipped and 18 deselected with `uv run pytest --hypothesis-seed=5940`, repeated three times. The scripted route-to-store end-to-end test passes. Live Ollama tests, Windows CI execution, real-paper evaluation and the manual browser check remain pending.
 
 ## Final-project continuation
 
@@ -104,7 +104,7 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 - Claire's U2 review follow-ups (2026-12-15, recorded only): (1) Build and Test reports whether split-and-redo ran on real papers; (2) a paper with no relevant findings still returns 1 to 2 quotes and will likely show "Not verified", so expect it in the demo; (3) the README "Current implementation" section and the status line above are out of date (U1 "under review", 133 tests). Claire will report separately a U1 failure, `test_preflight_is_read_only` (Chroma "Nothing found on disk"), seen on Windows.
 - Claire's U3 review follow-ups (2026-12-15, recorded only): (1) correct `business-logic-model.md` step 2, which says question passages are always picked while the loop section and code use them only when the new card has no findings; (2) Build and Test must run `classify` against U5's real store, since U3 is tested only with `FakeTrackerStore`; (3) demo timing is a constraint for U4 and U5 design: one upload takes about 6 to 11 minutes with thinking off, and the demo is 5 to 7 minutes.
 - U1 follow-up (2026-12-15): `test_preflight_is_read_only` in `tests/u1_pdf_retrieval/test_passages.py` failed once on Claire's Windows laptop, on the first full-suite run after setup, on the checkout before U3 (225 tests, `--hypothesis-seed=5940`), with `chromadb.errors.InternalError: Error creating hnsw segment reader: Nothing found on disk`. It came from `_check_dimensions` in `research_tracker/storage/passages.py` (`collection.get(limit=1, include=["embeddings"])` right after a paper was added). It was not reproduced: 10 runs of `test_passages.py` (11 passed each) and 3 full-suite runs (337 passed, 17 deselected each) on the same Windows 11 machine all passed. No code or design change was made. Likely cause, not confirmed: timing (the vector not yet on disk when read back), possibly antivirus scanning on the first run. Watch it during Build and Test and on the demo laptop, because U5 will call `add_paper` on real uploads.
-- Amber Wang's U4 review follow-ups (2026-12-16, recorded only; see `u4_summaries_integration/code/review-notes.md`). Fix items 1 and 2 before the Build and Test evaluation run: (1) each evaluation run deletes all of `eval-data/`, including the default `report.md`, `timing.jsonl` and the hand-ticked `quote-checklist.md`, so the thinking off and on comparison and checklist ticks can be lost; (2) `process_paper` catches only `PdfRejected` and `ProcessingFailed`, so any other error stops the whole run. Also: (3) `adds_to` `with_filename` is not compared; (4) `clear_eval_folder` checks only the folder name; (5) a paper queued at `stop()` never gets `finish_job` (U5 owner to note); (6) to (8) nits in prompt wording, footnote names and quote-line parsing; (9) README line 40 is out of date; (10) U5 must escape `tracker.md` text if it shows it as HTML.
+- Amber Wang's U4 review follow-ups (2026-12-16; see `u4_summaries_integration/code/review-notes.md`). Items 1 and 2 are implemented in the current worktree and covered by tests: prior reports, hand-ticked checklists and timing logs are archived between runs, and unexpected per-paper errors are logged/reported without stopping the evaluation. Claire Cheng's review is still needed. Remaining recorded items: (3) `adds_to` `with_filename` is not compared; (4) `clear_eval_folder` checks only the folder name; (5) a paper queued at `stop()` never gets `finish_job` (U5 owner to note); (6) to (8) nits in prompt wording, footnote names and quote-line parsing; (9) README line 40 is out of date; (10) U5 must escape `tracker.md` text if it shows it as HTML.
 - Complete fresh-laptop setup and later full-product evaluation.
 - Account for the embedding runner's observed 2048-token context during U1 design.
 

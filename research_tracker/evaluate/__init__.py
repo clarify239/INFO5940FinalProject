@@ -69,22 +69,46 @@ def clear_eval_folder(settings: Settings) -> Path:
             f"not {folder}. Your real data folder was not touched."
         )
     preserved = {}
-    previous = {}
     if folder.exists():
+        names = {path.name for path in folder.iterdir() if path.is_file()}
+        for path in folder.iterdir():
+            if not path.is_file():
+                continue
+            name = path.name
+            if is_archived_eval_file(name):
+                preserved[name] = path.read_bytes()
         for name in PRESERVED_EVAL_FILES:
             path = folder / name
             if path.is_file():
-                if name == TIMING_LOG_NAME:
-                    previous["timing.previous.jsonl"] = path.read_bytes()
-                else:
-                    preserved[name] = path.read_bytes()
+                preserved[archive_name(name, names)] = path.read_bytes()
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
     for name, data in preserved.items():
         (folder / name).write_bytes(data)
-    for name, data in previous.items():
-        (folder / name).write_bytes(data)
     return folder
+
+
+def archive_name(name: str, existing: set[str]) -> str:
+    path = Path(name)
+    candidate = f"{path.stem}.previous{path.suffix}"
+    number = 2
+    while candidate in existing:
+        candidate = f"{path.stem}.previous-{number}{path.suffix}"
+        number += 1
+    return candidate
+
+
+def is_archived_eval_file(name: str) -> bool:
+    for original in PRESERVED_EVAL_FILES:
+        path = Path(original)
+        prefix = path.stem + ".previous"
+        if name == prefix + path.suffix:
+            return True
+        if name.startswith(prefix + "-") and name.endswith(path.suffix):
+            number = name[len(prefix) + 1 : -len(path.suffix)]
+            if number.isdigit():
+                return True
+    return False
 
 
 def process_paper(store, processor, tracker_id, entry, papers_dir, settings):

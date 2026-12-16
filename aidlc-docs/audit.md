@@ -1884,3 +1884,19 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Code Generation complete, awaiting approval
 
 ---
+
+## Final Remaining Work Status
+**Timestamp**: 2026-12-16T15:57:02-05:00
+**User Input**: "is there anything else left to do?"
+**AI Response**: "Confirmed that U5 implementation is complete except for review and approval. Before final completion, required work remains: generated-code approval, U5 and U4 cross-unit reviews, commit/push if requested, integrated Build and Test, live Ollama/full-product tests, evaluation setup and fresh-laptop checks. Operations is excluded."
+**Context**: Status check
+
+---
+
+## U5 Code Generation - Steps 11 to 13 completion
+**Timestamp**: 2026-12-16T23:28:34Z
+**User Input**: "can you finish steps 11-13"
+**AI Response**: "Added and verified the fake-model, route-to-store end-to-end upload scenario using generated PDFs and persistent SQLite/Chroma storage. Covered restart, export, inline PDF viewing, interrupted-job recovery and dismissal, and a third upload. Fixed evaluation artifact archiving so prior reports, hand-ticked checklists and timing logs survive subsequent runs without contaminating current timing; unexpected per-paper exceptions are logged and reported. Updated README, implementation/verification summaries, plan checkboxes and lifecycle state. The focused set passed (19 tests), the full suite passed three consecutive runs (664 passed, 2 skipped, 18 deselected each) and a final full run passed at the same counts. Changed-file F lint, compilation and diff checks passed; workspace-wide F lint still reports 10 findings in unchanged tests. Manual browser, live Ollama, Windows CI and real-paper evaluation remain not run. No commit or push."
+**Context**: CONSTRUCTION - U5 Code Generation Steps 11-13; generated code is ready for approval
+
+---

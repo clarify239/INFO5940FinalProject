@@ -46,7 +46,6 @@
         clearInterval(timer);
         timer = null;
         window.location.href = "/#paper-" + next.paper_id;
-        window.location.reload();
         seenProcessing = false;
       }
     } else {

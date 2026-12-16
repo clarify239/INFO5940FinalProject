@@ -130,7 +130,7 @@ uv run pytest tests/u4_summaries_integration --hypothesis-seed=5940
 uv run pytest -m model tests/u4_summaries_integration/test_model_pipeline.py
 ```
 
-The evaluation command runs a team-labeled paper set through the real pipeline in `eval-data/` (cleared at the start of each run, so it never touches `data/`). It needs the real store from U5, so it cannot run on real data yet. The papers stay out of git: put them in `eval-papers/` (git-ignored) or pass `--papers DIR`. The label file defaults to `tests/fixtures/eval/labels.json`, which the team writes. `tests/fixtures/eval/labels.example.json` shows the format.
+The evaluation command runs a team-labeled paper set through U5's real pipeline and persistence implementation in `eval-data/` (cleared at the start of each run, so it never touches `data/`). Previous `report.md`, `quote-checklist.md` and `timing.jsonl` files are archived as `*.previous*` before a run; this preserves the thinking-off/on comparison and hand-ticked checklist. The papers stay out of git: put them in `eval-papers/` (git-ignored) or pass `--papers DIR`. The label file defaults to `tests/fixtures/eval/labels.json`, which the team writes. `tests/fixtures/eval/labels.example.json` shows the format.
 
 ```sh
 uv run python -m research_tracker.evaluate run [--labels PATH] [--papers DIR] [--thinking on|off] [--report PATH] [--base-url URL]

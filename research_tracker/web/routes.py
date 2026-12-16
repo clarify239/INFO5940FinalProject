@@ -55,7 +55,7 @@ def build_routes(
         return RedirectResponse("/", status_code=303)
 
     @router.post("/api/trackers/{tracker_id}/papers")
-    async def upload_paper(
+    def upload_paper(
         request: Request,
         tracker_id: int,
         file: UploadFile | None = File(None),
@@ -70,7 +70,7 @@ def build_routes(
             raise HTTPException(409, "Wait until the current paper finishes.")
         if file is None:
             raise HTTPException(400, "Choose a PDF file to upload.")
-        data = await file.read(settings.max_upload_bytes + 1)
+        data = file.file.read(settings.max_upload_bytes + 1)
         if len(data) > settings.max_upload_bytes:
             raise HTTPException(413, "Upload a PDF no larger than 25 MiB.")
         filename = clean_filename(file.filename or "")
@@ -110,7 +110,12 @@ def build_routes(
         path = store.pdf_path(paper_id)
         if path is None:
             raise HTTPException(404, "Not found.")
-        return FileResponse(path, media_type="application/pdf", filename=path.name)
+        return FileResponse(
+            path,
+            media_type="application/pdf",
+            filename=path.name,
+            content_disposition_type="inline",
+        )
 
     @router.get("/trackers/{tracker_id}/export")
     async def export_tracker(tracker_id: int):

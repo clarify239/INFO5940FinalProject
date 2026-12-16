@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import logging
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -18,6 +19,7 @@ from research_tracker.web.security import host_middleware
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "web" / "templates"))
 STATIC_DIR = Path(__file__).parent / "web" / "static"
+log = logging.getLogger(__name__)
 
 
 def create_app(
@@ -60,7 +62,9 @@ def create_app(
             try:
                 store.write_tracker_md(tracker.tracker_id)
             except Exception:
-                pass
+                log.warning(
+                    "tracker.md could not be regenerated at startup", exc_info=True
+                )
 
         processor = Processor(store, model, current)
         runner = ThreadedJobRunner(processor, store)

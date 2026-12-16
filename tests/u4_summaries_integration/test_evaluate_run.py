@@ -1,5 +1,6 @@
 import json
 import sys
+from types import SimpleNamespace
 import pytest
 import research_tracker.evaluate as evaluate
 from research_tracker.errors import ModelError
@@ -92,6 +93,44 @@ def test_the_eval_folder_is_cleared_and_the_real_folder_is_untouched(world):
     ) == "my real tracker"
 
 
+def test_a_new_run_archives_the_previous_report_checklist_and_timing(world):
+    folder = world[3].data_dir
+    old_checklist = "### old quote\n- [x] found\n"
+    (folder / "report.md").write_text("thinking off report", encoding="utf-8")
+    (folder / "quote-checklist.md").write_text(old_checklist, encoding="utf-8")
+    (folder / "timing.jsonl").write_text("old timing line\n", encoding="utf-8")
+
+    go(world)
+
+    assert (folder / "report.previous.md").read_text(encoding="utf-8") == (
+        "thinking off report"
+    )
+    assert (folder / "quote-checklist.previous.md").read_text(
+        encoding="utf-8"
+    ) == old_checklist
+    assert (folder / "timing.previous.jsonl").read_text(
+        encoding="utf-8"
+    ) == "old timing line\n"
+    assert "old timing line" not in (folder / "timing.jsonl").read_text(
+        encoding="utf-8"
+    )
+    assert (folder / "quote-checklist.md").read_text(encoding="utf-8") != old_checklist
+
+
+def test_archived_evaluation_artifacts_survive_another_run(world):
+    folder = world[3].data_dir
+    (folder / "report.md").write_text("first report", encoding="utf-8")
+    evaluate.clear_eval_folder(world[3])
+    (folder / "report.md").write_text("second report", encoding="utf-8")
+    evaluate.clear_eval_folder(world[3])
+    assert (folder / "report.previous.md").read_text(encoding="utf-8") == (
+        "first report"
+    )
+    assert (folder / "report.previous-2.md").read_text(encoding="utf-8") == (
+        "second report"
+    )
+
+
 def test_a_folder_not_named_eval_data_is_refused_and_left_alone(world):
     tmp_path, papers, labels, settings, store = world
     other = load_settings({"data_dir": tmp_path / "data"}, env_file=None)
@@ -124,6 +163,30 @@ def test_a_failed_paper_is_reported_and_the_run_goes_on(world):
     assert "could not be turned into a card" in report.outcomes[1].failure
     assert report.labels.matched == 3 and not report.labels.meets_target
     assert report.labels.rows[1].notes == ["The paper was not saved."]
+
+
+def test_an_unexpected_paper_error_is_reported(world, monkeypatch):
+    tmp_path, papers, labels, settings, store = world
+    monkeypatch.setattr(
+        evaluate,
+        "check_upload",
+        lambda data, name, current_store, tracker_id, current_settings: extracted(name),
+    )
+
+    class BrokenProcessor:
+        def process(self, tracker_id, item):
+            raise RuntimeError("unexpected failure detail")
+
+    outcome = evaluate.process_paper(
+        store,
+        BrokenProcessor(),
+        1,
+        SimpleNamespace(filename=NAMES[0]),
+        papers,
+        settings,
+    )
+    assert outcome.status == "failed"
+    assert outcome.failure == "Something went wrong while processing this paper."
 
 
 def test_a_rejected_pdf_is_a_failed_paper(world, monkeypatch):

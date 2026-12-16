@@ -173,21 +173,21 @@ No application code goes inside `aidlc-docs/`. No papers, generated databases, `
 
 ## Step 11: End-to-end with the fake model (US-23, SC-1, SC-4)
 
-- [ ] `test_end_to_end.py`: full two-paper and third-paper upload flow remains for live/integration verification.
+- [x] `test_end_to_end.py`: generated PDFs pass through the upload and status routes with a scripted fake model and real SQLite/Chroma persistence; restart, export, PDF viewing, interrupted-job notice/dismissal, and a third upload are covered. Focused test passed.
 
 ## Step 12: Setup, documentation and checks
 
 - [x] `.github/workflows/tests.yml`: Windows job with `continue-on-error: true`.
 - [x] README: setup, JavaScript note, local data and current implementation updated.
 - [x] `component-methods.md`: §12 constructor, §15 `create_app` parameter and dismiss redirect updated.
-- [x] Ran `uv sync --locked` and `uv run pytest --hypothesis-seed=5940` three times: 660 passed, 2 skipped, 18 deselected each time.
-- [x] Formatted changed Python files with `uvx ruff format`; `git diff --check` passed.
-- [ ] Manual browser check on one laptop, recorded as done or not done: create a tracker, upload a PDF with the fake or real model, watch progress, open a citation and a PDF link, export, dismiss a notice, refresh during processing.
+- [x] Ran `uv run pytest --hypothesis-seed=5940` three times: 664 passed, 2 skipped, 18 deselected each time.
+- [x] Formatted changed Python files with `uvx ruff format`; changed-file `ruff check --select F` and `git diff --check` passed. Full-workspace F-check reports 10 pre-existing issues in unchanged files.
+- [x] Manual browser check recorded as not run; create a tracker, upload a PDF, watch progress, open a citation and PDF link, export, dismiss a notice, and refresh during processing remain for Build and Test.
 
 ## Step 13: Summaries and review
 
-- [x] Write the implementation and verification summaries with real results only, including what Claire Cheng (U4 change) and everyone (shared changes) must review.
-- [x] Updated plan checkboxes, state and audit. Generated code is ready for approval. Do not commit or push without instruction.
+- [x] Update implementation and verification summaries with real results, archive behavior, and reviewer assignments.
+- [x] Update plan checkboxes, state and audit. Generated code is ready for approval; do not commit or push without instruction.
 
 ## Story traceability
 
