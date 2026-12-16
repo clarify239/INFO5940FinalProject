@@ -74,7 +74,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 - [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin · Reviewer: Amber Wang
 - [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
-- [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
+- [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [x] (approved 2026-12-16 by Claire Cheng as U4 owner on behalf of the team) · Code Generation [ ] · Owner: Claire Cheng (cqc6) · Reviewer: to be determined
 - [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 
 ### OPERATIONS PHASE
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U4 Functional Design (planning questions written, waiting for answers)
-- **Next Stage**: Answer the U4 functional-design questions, then review and approve the U4 design
-- **Status**: U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U2 and U3 were reviewed by Claire Cheng (cqc6) on 2026-12-15 and approved with follow-ups (see Open follow-ups). The deterministic suite gives 337 passed and 17 deselected (live-model tests) with `uv run pytest --hypothesis-seed=5940`, rerun three times on 2026-12-15 with the same result. The earlier 133-test run, which included the seven U0/U1 live-model checks, passed before U2 and U3 were added. U2 live-model results are in `u2_paper_cards/code/verification-summary.md`. After Step 8a, U3 live checks 1 and 3 passed with thinking off and on; check 2 was not rerun. The app still shows only the Foundation page. U4 functional design has started: the plan and its 24 questions are in `construction/plans/u4_summaries_integration-functional-design-plan.md` and are unanswered. No U4 design documents or code exist. U5 and integrated Build and Test are pending. Earlier stage history is in audit.md.
+- **Current Stage**: U4 Code Generation (planning)
+- **Next Stage**: Review and approve the U4 code-generation plan, then generate U4 code
+- **Status**: U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U2 and U3 were reviewed by Claire Cheng (cqc6) on 2026-12-15 and approved with follow-ups (see Open follow-ups). The deterministic suite gives 337 passed and 17 deselected (live-model tests) with `uv run pytest --hypothesis-seed=5940`, rerun three times on 2026-12-15 with the same result. The earlier 133-test run, which included the seven U0/U1 live-model checks, passed before U2 and U3 were added. U2 live-model results are in `u2_paper_cards/code/verification-summary.md`. After Step 8a, U3 live checks 1 and 3 passed with thinking off and on; check 2 was not rerun. The app still shows only the Foundation page. U4 functional design has started: all 24 questions are answered and the three design documents are in `construction/u4_summaries_integration/functional-design/`, approved 2026-12-16. No U4 code exists. U5 and integrated Build and Test are pending. Earlier stage history is in audit.md.
 
 ## Final-project continuation
 
@@ -108,3 +108,11 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 - Account for the embedding runner's observed 2048-token context during U1 design.
 
 Earlier stage history and test attempts remain in audit.md. U4, U5 and integrated Build and Test remain pending. Operations is not required.
+
+## U4 design follow-ups (2026-12-16)
+
+- Owners: Claire Cheng (cqc6) owns U4. The U4 reviewer, the U5 owner and the U5 reviewer are to be determined by the team. The U5 owner must review the commit-failure design (`commit` removes its own partial writes; the Processor does not call `cleanup_uncommitted` mid-run).
+- U2 change for Amber Wang to review: optional `on_detail` callback on `write_card` ("card batch N of M"). Shared changes for U5 and others to review: `ProcessingFailed.step/message`, `JobStatus.detail`, `TimingRecord.paper_label`, optional `on_detail` and `should_stop` on `process`, `render_markdown(view, passages)` with `cited_passages`.
+- Interpretation to confirm at design approval: redundant papers cause no summary or overview rewrite (Q2 A and Q3 A reasoning).
+- Label file: the team must name who writes the labels and who reviews them before the evaluation run in Build and Test. Evaluation papers are still to be selected.
+- U4 design approved 2026-12-16 with the four beyond-answer calls accepted. Still open: U5 owner's review of the commit-failure design once named; Amber Wang's review of the `write_card` `on_detail` change; the U4 reviewer reviews design and code later.

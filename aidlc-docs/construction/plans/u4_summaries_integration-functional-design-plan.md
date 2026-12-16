@@ -2,25 +2,25 @@
 
 ## Status
 
-U0 to U3 are approved. The planning questions below are written and **unanswered**. No U4 design documents exist and no U4 code exists. The design documents will go in `aidlc-docs/construction/u4_summaries_integration/functional-design/` once every answer is in and any ambiguity is resolved.
+U0 to U3 are approved. All 24 answers below are filled in (2026-12-16). Claire Cheng (cqc6) owns U4 (Question 1); the U4 reviewer and U5 owner are to be determined. The design documents are written in `aidlc-docs/construction/u4_summaries_integration/functional-design/` and were approved on 2026-12-16. The U5 owner must still review the commit-failure part. No U4 code exists.
 
 ## Checklist
 
 - [x] Read the U4 unit definition, assigned stories (US-04, US-07, US-08, US-19 to US-22, US-24 to US-29), FR-8, FR-9, FR-10, FR-11, FR-13, FR-16, FR-17, SC-2, SC-3, SC-5, the U0 contracts (`models.py`, `errors.py`, `settings.py`, `processor.py`, `jobs.py`, `storage/contracts.py`), and the U2 and U3 follow-ups
-- [ ] Collect answers to the questions below and resolve any ambiguity
-- [ ] Define the section-summary and overview prompts, batch sizes and the prompt-injection guard (C-3), including whether the overview is rewritten for not-relevant papers
-- [ ] Define `plan_update` for each label kind and how `TrackerUpdate` is validated
-- [ ] Define `compute_coverage` and its property-based test properties
-- [ ] Define `render_markdown`: layout, footnote numbering, unverified-quote marking, and its property-based test properties
-- [ ] Define the Processor: step order, progress, retries, timing, commit-failure handling and failure messages
-- [ ] Define the Job Runner: one worker, `Busy`, status lifetime, start-up recovery and shutdown
-- [ ] Define the timing log format and where it lives
-- [ ] Define the label file format and how a label is matched (SC-3)
-- [ ] Define the evaluation run, report, quote checklist, stored-data check and the thinking off/on comparison (US-29)
-- [ ] Define the end-to-end fake-model test
-- [ ] Produce `domain-entities.md`, `business-logic-model.md` and `business-rules.md` in `aidlc-docs/construction/u4_summaries_integration/functional-design/`
-- [ ] Have U5's owner review the commit-failure part (cross-unit review in `unit-of-work.md`)
-- [ ] Record explicit U4 design approval
+- [x] Collect answers to the questions below and resolve any ambiguity
+- [x] Define the section-summary and overview prompts, batch sizes and the prompt-injection guard (C-3), including whether the overview is rewritten for not-relevant papers
+- [x] Define `plan_update` for each label kind and how `TrackerUpdate` is validated
+- [x] Define `compute_coverage` and its property-based test properties
+- [x] Define `render_markdown`: layout, footnote numbering, unverified-quote marking, and its property-based test properties
+- [x] Define the Processor: step order, progress, retries, timing, commit-failure handling and failure messages
+- [x] Define the Job Runner: one worker, `Busy`, status lifetime, start-up recovery and shutdown
+- [x] Define the timing log format and where it lives
+- [x] Define the label file format and how a label is matched (SC-3)
+- [x] Define the evaluation run, report, quote checklist, stored-data check and the thinking off/on comparison (US-29)
+- [x] Define the end-to-end fake-model test
+- [x] Produce `domain-entities.md`, `business-logic-model.md` and `business-rules.md` in `aidlc-docs/construction/u4_summaries_integration/functional-design/`
+- [ ] Have U5's owner review the commit-failure part (open: owner not yet named; kept as a review item)
+- [x] Record explicit U4 design approval (2026-12-16)
 
 ## Facts found during analysis
 
@@ -62,7 +62,7 @@ B) Amber Wang owns U4 (she owns U2 and U3, so this would be a second heavy unit)
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: C. Claire Cheng (cqc6) owns U4, since she owns no other unit. The U4 reviewer is to be determined by the team. U5's owner, also to be determined, reviews the commit-failure design.
 
 ## Question 2: Section summary for each label kind
 After a paper is classified, which section summary does `plan_update` write?
@@ -75,7 +75,7 @@ C) A redundant paper never changes the summary, so it never costs a call.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A redundant paper adds nothing new, so skipping the call saves time.
 
 ## Question 3: Overview rewrite for not-relevant papers
 `unit-of-work.md` leaves open whether the overview is rewritten for not-relevant papers.
@@ -88,7 +88,7 @@ C) Rewritten only when the tracker has no sections yet, so the overview is never
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. The overview describes the relevant collection, and off-topic uploads shouldn't cost several minutes.
 
 ## Question 4: Number of model calls in the updating step
 Each call takes tens of seconds, and U3 follow-up 3 says the demo is 5 to 7 minutes. How should the summary and overview be written?
@@ -101,7 +101,7 @@ C) Three or more calls, with the overview built from section summaries in batche
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Two small calls are easier to check, and one bad field doesn't force redoing both.
 
 ## Question 5: Batch size for the overview (FR-6.6 style limit, U4 prompts)
 With up to 10 papers and one summary per section, the overview prompt can outgrow the 5632-token input budget. What do we do?
@@ -112,7 +112,7 @@ B) Split the sections into batches of 3, write a partial overview from each, the
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. With at most 10 papers the section count stays small, so batching isn't needed.
 
 ## Question 6: What the summary and overview may cite
 `TrackerUpdate` has a `citations` list. What do the summary and overview cite?
@@ -123,7 +123,7 @@ B) The summary may cite passages from the new card's findings, checked against t
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Requirements ask for citations on labels and quotes only, and evidence already lives on cards and labels.
 
 ## Question 7: Checking the summary and overview output
 How does code decide a summary or overview is valid, since a bad one makes the step fail and retry?
@@ -134,7 +134,7 @@ B) Only non-blank. Length is left to the prompt.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Clear limits let code catch a bad rewrite and retry it.
 
 ## Question 8: Thinking mode for summaries
 Cards and comparison follow the `.env` thinking setting.
@@ -145,7 +145,7 @@ B) Always off for summaries, since they are short rewrites.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. One setting for the whole pipeline keeps the thinking off/on comparison fair.
 
 ## Question 9: Coverage details (FR-9, SC-5)
 `compute_coverage(papers, sections)` is pure. Confirm the rules.
@@ -156,7 +156,7 @@ B) Same as A, but sections with 0 papers are left out.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. It follows FR-9.1 to FR-9.4 as written, and showing empty sections with 0 is clearer.
 
 ## Question 10: Markdown layout (FR-13)
 What does `tracker.md` look like?
@@ -167,7 +167,7 @@ B) Same as A, but footnote numbers restart in each section.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A single footnote numbering is easier to read in one exported file.
 
 ## Question 11: What a footnote quotes
 FR-13.3 says each footnote gives "the quoted passage". What text does it show?
@@ -178,7 +178,7 @@ B) Always the full passage text, never the model's quote.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. It shows the actual quote when there is one, and keeps U2's warning wording consistent.
 
 ## Question 12: Processing steps and retries (FR-11)
 Confirm the order and retry rules.
@@ -189,7 +189,7 @@ B) Same as A, but the card embedding is its own small step with its own retries.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. It follows services.md and U2's existing retry assumption. Comparing is never rerun because U3 already retries.
 
 ## Question 13: Failure messages (C-6)
 `ProcessingFailed` has a plain-language message. What does it say?
@@ -200,7 +200,7 @@ B) One generic message for all steps.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A fixed message per step tells the user what failed without exposing model or paper text.
 
 ## Question 14: Commit and export failure (FR-11.2, FR-13.1)
 Commit is the last step. What happens when it or the export fails?
@@ -211,7 +211,7 @@ B) If the export fails, the job reports failed even though the paper is saved.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A failed export shouldn't throw away a saved paper, since tracker.md can be regenerated.
 
 ## Question 15: Progress and the job status
 How is progress shown?
@@ -222,7 +222,7 @@ B) Same as A, plus a finer sub-step such as "card batch 2 of 3" while writing th
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. Card writing takes 5 to 10 minutes, so "card batch N of M" shows the app is still working, which matters for the demo. If this needs an optional progress callback on U2's write_card, record that as a U2 change for Amber Wang to review.
 
 ## Question 16: Job Runner behavior
 Confirm the runner.
@@ -233,7 +233,7 @@ B) Same as A, but a stop request interrupts the model call in progress.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. It follows services.md, and stopping between steps avoids half-finished model calls.
 
 ## Question 17: Timing log (FR-16, US-28)
 `TimingRecord` has no paper or job identifier. How do we get per-paper times?
@@ -244,7 +244,7 @@ B) No model change. A paper's records are the consecutive records between two ex
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Grouping by filename is more reliable than guessing from record order. U5's owner, to be determined, reviews the model change.
 
 ## Question 18: Label file format (FR-17.5)
 What is the team's manual label file?
@@ -255,7 +255,7 @@ B) A CSV with the same columns.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. JSON is easy to validate. Who writes the labels and who reviews them is to be determined by the team before the evaluation run in Build and Test.
 
 ## Question 19: What counts as a matching label (SC-3)
 SC-3 needs 80% of primary labels to match. What is compared?
@@ -266,7 +266,7 @@ B) `kind` and, for `redundant`, the target paper.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Section names are chosen by the model, so only kind can be compared fairly. Differences are still listed for review.
 
 ## Question 20: Evaluation papers and failures
 Which papers does the run use, and what happens to failures?
@@ -277,7 +277,7 @@ B) Same as A, but a failed paper stops the run.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. One failed paper shouldn't hide results for the rest, and keeping eval-data separate protects real data.
 
 ## Question 21: Thinking off and on in the evaluation (US-29, SC-3)
 The user decided on 2026-12-15 that the evaluation must compare thinking off and on for comparison labels and timing. How is it run?
@@ -288,7 +288,7 @@ B) One command runs both settings back to back and prints a side-by-side table. 
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Two separate runs keep results from mixing, with no extra run mode to build.
 
 ## Question 22: Quote checklist and stored-data check
 Confirm the checklist and the stored-data check.
@@ -299,7 +299,7 @@ B) Same as A, but US-26 and US-27 move to U2's owner as `unit-of-work.md` allows
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. It keeps US-26 and US-27 in U4 as planned, following FR-17.6 and FR-17.7.
 
 ## Question 23: End-to-end test
 What is the end-to-end test before U5 exists?
@@ -310,7 +310,7 @@ B) Also add a live-model test marked `model` for one paper, to check the whole p
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A fake-model test covers every label path quickly. Live and real-store runs happen in Build and Test once U5 exists.
 
 ## Question 24: Property-based test properties
 PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 are blocking. Which properties?
@@ -321,7 +321,7 @@ B) Only the `compute_coverage` properties.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. These properties check the counting and footnote rules that matter most for correctness.
 
 ---
 

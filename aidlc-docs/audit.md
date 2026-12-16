@@ -1463,3 +1463,51 @@ Fixed: execution-plan.md closing paragraph (U0 to U3 complete, U4 started); "No 
 **Context**: CONSTRUCTION, U4 Functional Design, Step 2 to Step 4. Waiting for answers to the [Answer]: tags (Step 5).
 
 ---
+
+## U4 Functional Design: answers received, design documents written
+
+**Timestamp**: 2026-12-16T02:24:55Z
+**User Input**: "Q1: C. Claire Cheng (cqc6) owns U4, since she owns no other unit. The U4 reviewer is to be determined by the team. U5's owner, also to be determined, reviews the commit-failure design.
+Q2: A. A redundant paper adds nothing new, so skipping the call saves time.
+Q3: A. The overview describes the relevant collection, and off-topic uploads shouldn't cost several minutes.
+Q4: A. Two small calls are easier to check, and one bad field doesn't force redoing both.
+Q5: A. With at most 10 papers the section count stays small, so batching isn't needed.
+Q6: A. Requirements ask for citations on labels and quotes only, and evidence already lives on cards and labels.
+Q7: A. Clear limits let code catch a bad rewrite and retry it.
+Q8: A. One setting for the whole pipeline keeps the thinking off/on comparison fair.
+Q9: A. It follows FR-9.1 to FR-9.4 as written, and showing empty sections with 0 is clearer.
+Q10: A. A single footnote numbering is easier to read in one exported file.
+Q11: A. It shows the actual quote when there is one, and keeps U2's warning wording consistent.
+Q12: A. It follows services.md and U2's existing retry assumption. Comparing is never rerun because U3 already retries.
+Q13: A. A fixed message per step tells the user what failed without exposing model or paper text.
+Q14: A. A failed export shouldn't throw away a saved paper, since tracker.md can be regenerated.
+Q15: B. Card writing takes 5 to 10 minutes, so \"card batch N of M\" shows the app is still working, which matters for the demo. If this needs an optional progress callback on U2's write_card, record that as a U2 change for Amber Wang to review.
+Q16: A. It follows services.md, and stopping between steps avoids half-finished model calls.
+Q17: A. Grouping by filename is more reliable than guessing from record order. U5's owner, to be determined, reviews the model change.
+Q18: A. JSON is easy to validate. Who writes the labels and who reviews them is to be determined by the team before the evaluation run in Build and Test.
+Q19: A. Section names are chosen by the model, so only kind can be compared fairly. Differences are still listed for review.
+Q20: A. One failed paper shouldn't hide results for the rest, and keeping eval-data separate protects real data.
+Q21: A. Two separate runs keep results from mixing, with no extra run mode to build.
+Q22: A. It keeps US-26 and US-27 in U4 as planned, following FR-17.6 and FR-17.7.
+Q23: A. A fake-model test covers every label path quickly. Live and real-store runs happen in Build and Test once U5 exists.
+Q24: A. These properties check the counting and footnote rules that matter most for correctness."
+**AI Response**: Recorded all 24 answers in the plan file. No answer was ambiguous enough to block, so no clarification file was made. Items decided in the design and flagged for the user: (1) Q15 needs an optional on_detail callback on U2's write_card, a JobStatus.detail field and two optional keywords on process; recorded as a U2 change for Amber Wang. (2) Q2 A is interpreted as no summary or overview rewrite for redundant papers. (3) Q14 A says the Processor calls the store's cleanup for the paper, but the store has no per-paper cleanup and cleanup_uncommitted would turn the open job record into a notice, so commit must remove its own partial writes (U5 review). (4) Q11 A needs passage text, so render_markdown takes a passages mapping and cited_passages is added. (5) FakeTrackerStore does not implement tracker_view, write_tracker_md, jobs, notices or timing, so U4 uses a RecordingStore test helper. Wrote domain-entities.md, business-logic-model.md and business-rules.md in aidlc-docs/construction/u4_summaries_integration/functional-design/. Waiting for design approval and the U5 owner's review of the commit-failure part.
+**Context**: CONSTRUCTION, U4 Functional Design, Step 5 to Step 7. Extension compliance: PBT-01 to PBT-03, PBT-07 to PBT-09 addressed in business-rules.md section 11.
+
+---
+
+## U4 Functional Design: approved
+
+**Timestamp**: 2026-12-16T02:26:33Z
+**User Input**: "I'm approving as U4 owner and driver, on behalf of the team. The U4 reviewer is still to be determined and will review the design and code later. I reviewed the four calls beyond our answers and accept them:
+
+Redundant papers skip both rewrites. Agreed: a redundant paper adds nothing new, and it saves two model calls per upload.
+Commit cleans up its own partial writes before re-raising. Agreed, since there's no per-paper cleanup method. Keep this as a review item for U5's owner once that person is named.
+render_markdown(view, passages) with a cited_passages helper. Agreed: footnotes need passage text that TrackerView doesn't have.
+The on_detail callback on write_card, JobStatus.detail, and on_detail and should_stop on process. Agreed, because the batch progress matters for the demo. Amber Wang reviews the write_card change.
+
+Approve the U4 functional design and continue to the U4 code-generation plan. First commit and push the approved design."
+**AI Response**: Recorded approval. Marked U4 Functional Design complete in aidlc-state.md and the plan. The U5 owner's review of the commit-failure design and Amber Wang's review of the write_card change stay open as follow-ups. Committing and pushing the design, then starting the U4 code-generation plan.
+**Context**: CONSTRUCTION, U4 Functional Design, Step 8 and Step 9.
+
+---
