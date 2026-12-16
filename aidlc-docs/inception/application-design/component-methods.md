@@ -168,8 +168,9 @@ class ToolBox:
 
 ```python
 def plan_update(classification: Classification, card: Card, question: str,
-                store: TrackerStore, client: ModelClient, settings: Settings) -> TrackerUpdate
-    """Pick the new or existing section, rewrite its summary (in batches) and the overview; never rename a section."""
+                store: TrackerStore, client: ModelClient, settings: Settings,
+                kept: UpdateKeep | None = None) -> TrackerUpdate
+    """Pick the new or existing section, rewrite its summary (in batches) and the overview; never rename a section. Redundant and not-relevant labels make no model call and keep the summary and overview. Reads the single tracker with store.get_tracker(). `kept` lets a rerun reuse a summary that already passed its checks."""
 ```
 
 ## 10. Coverage
@@ -182,8 +183,9 @@ def compute_coverage(papers: list[PaperRecord], sections: list[Section]) -> Cove
 ## 11. Markdown Exporter
 
 ```python
-def render_markdown(view: TrackerView) -> str
-    """tracker.md text with numbered footnotes; unverified quotes marked. Pure, no model call."""
+def render_markdown(view: TrackerView, passages: dict[tuple[int, str], PassageRecord]) -> str
+def cited_passages(view: TrackerView) -> list[PassageRef]         # which passages the caller must fetch for the footnotes
+    """tracker.md text with numbered footnotes in order of first use; unverified quotes marked Not verified. Pure, no model call."""
 ```
 
 ## 12. Storage
@@ -235,14 +237,16 @@ class TrackerStore:
 ```python
 class ProcessingFailed(Exception):
     step: str
-    message: str                       # plain-language, shown on the page
+    message: str                       # plain-language, shown on the page, ends with "Upload it again to retry."
 
 ProgressCallback = Callable[[str], None]   # receives "indexing" | "writing_card" | "comparing" | "updating_tracker"
 
-class PaperProcessor:
+class Processor:                          # implements the PaperProcessor protocol in processor.py
     def __init__(self, store: TrackerStore, client: ModelClient, settings: Settings) -> None
     def process(self, tracker_id: int, extracted: ExtractedPdf,
-                on_progress: ProgressCallback = lambda step: None) -> PaperRecord
+                on_progress: ProgressCallback = lambda step: None,
+                on_detail: Callable[[str], None] = lambda text: None,
+                should_stop: Callable[[], bool] = lambda: False) -> PaperRecord
         """Run all steps with retries, commit, write tracker.md; raise ProcessingFailed with nothing saved."""
 ```
 
@@ -251,7 +255,7 @@ class PaperProcessor:
 ```python
 class Busy(Exception): ...             # "Wait until the current paper finishes."
 
-class JobRunner:
+class ThreadedJobRunner:                  # implements the JobRunner protocol in jobs.py
     def __init__(self, processor: PaperProcessor, store: TrackerStore) -> None
     def start(self) -> None                         # starts the worker thread
     def stop(self, timeout: float) -> None          # on app shutdown
@@ -285,14 +289,15 @@ def create_app(settings: Settings | None = None, client: ModelClient | None = No
 
 ```python
 def main(argv: list[str]) -> int
-    """`run [--labels PATH] [--papers DIR]` or `score-checklist [PATH]`."""
+    """`run [--labels PATH] [--papers DIR] [--thinking on|off] [--report PATH] [--base-url URL]` or `score-checklist [PATH]`. Papers default to the git-ignored eval-papers/."""
 
-def run(labels_path: Path, papers_dir: Path, settings: Settings, client: ModelClient) -> EvalReport
+def run(labels_path: Path, papers_dir: Path, settings: Settings, client: ModelClient,
+        store: TrackerStore | None = None, base_url: str = "http://127.0.0.1:8000") -> EvalReport
     """Clear eval-data/, create the tracker, process papers in label-file order via PaperProcessor, then build the report."""
 
 def label_agreement(labels: list[ExpectedLabel], papers: list[PaperRecord]) -> LabelResult      # SC-3
-def count_check(store: TrackerStore, tracker_id: int) -> CountResult                            # SC-5
-def write_checklist(store: TrackerStore, tracker_id: int, path: Path) -> None                   # FR-17.6
+def count_check(store: TrackerStore, tracker_id: int, tracker_md: Path | None = None) -> CountResult                            # SC-5
+def write_checklist(store: TrackerStore, tracker_id: int, path: Path, base_url: str = ...) -> int                # FR-17.6
 def score_checklist(path: Path) -> ChecklistResult                                               # SC-2
 def stored_quote_check(store: TrackerStore, tracker_id: int, tracker_md: Path) -> list[QuoteMismatch]  # FR-17.7
 def timing_summary(timing_log: Path) -> TimingSummary                                            # FR-16, US-28
@@ -305,7 +310,7 @@ The revised U0 functional design is approved. Shared protocols live in storage/c
 
 ## U0 implemented interface details
 
-PassageIndex and TrackerStore protocols are in storage/contracts.py. PassageIndex defines add_paper, delete_paper, search and similar_paper_ids. TrackerStore adds get_passage(paper_id, chunk_id) for exact source lookup. Processor and JobRunner are protocols only until U4. See the U0 domain-entities artifact for fake-store supported methods and explicit unavailable boundaries.
+PassageIndex and TrackerStore protocols are in storage/contracts.py. PassageIndex defines add_paper, delete_paper, search and similar_paper_ids. TrackerStore adds get_passage(paper_id, chunk_id) for exact source lookup. The Processor and Job Runner protocols were implemented in U4 as `Processor` (processor.py) and `ThreadedJobRunner` (jobs.py). See the U0 domain-entities artifact for fake-store supported methods and explicit unavailable boundaries.
 
 ## Approved U1 contract refinement
 

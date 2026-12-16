@@ -1552,3 +1552,56 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION, U4 Code Generation, Part 2, Steps 2 to 7.
 
 ---
+
+## U4 Code Generation: Steps 1 to 7 committed, Steps 8 to 12 done
+
+**Timestamp**: 2026-12-16T03:50:00Z
+**User Input**: "okay before step 8, can you commit steps 1-7 and continue to steps 8-12"
+**AI Response**: Committed Steps 1 to 7 as 23b3941 (not pushed). Generated Steps 8 to 12: `research_tracker/evaluate/` (labels.py, checks.py, checklist.py, report.py, __init__.py with `run` and `main`, __main__.py), `tests/fixtures/eval/labels.example.json`, and the tests test_labels, test_checks, test_checklist, test_report, test_evaluate_run, test_end_to_end and the live test_model_pipeline (collected, not run). `support.py` gained `fill_store`, `combined_script` and a timing.jsonl write in `append_timing`. Updated component-methods.md (class names, `render_markdown(view, passages)`, `cited_passages`, `on_detail`, `should_stop`, `plan_update` `kept`, the evaluation signatures) and README (U4 section, test counts). TechnicalDocument.md does not describe the evaluation command, so it was not changed. Wrote implementation-summary.md and verification-summary.md. Results: `uv run pytest --hypothesis-seed=5940` gave 524 passed and 18 deselected in three runs and a fourth after the last edit. The U4 folder gives 180 passed and 1 deselected. `ruff format --check` is clean for Python files and `git diff --check` shows only line-ending warnings. The live test, the evaluation on real papers and the real store were not run. Problems fixed on the way: three checks tests aimed at the wrong footnote number, one end-to-end count (the first paper also runs the comparing step), and a rejected-PDF test whose scripted replies shifted the next papers. Two stray `cat >` commands waited for input and were stopped, with no files affected. Nothing is pushed and the Steps 8 to 12 changes are not committed.
+**Context**: CONSTRUCTION, U4 Code Generation, Part 2, Steps 8 to 12.
+
+---
+
+## U4 Code Generation: completion message presented
+
+**Timestamp**: 2026-12-16T03:52:00Z
+**AI Response**: Presented the "Code Generation Complete - u4_summaries_integration" message with the Request Changes and Continue to Next Stage options. Waiting for the user's approval of the generated code.
+**Context**: CONSTRUCTION, U4 Code Generation, approval gate.
+
+---
+
+## U4 Code Generation: two messages sent by accident
+
+**Timestamp**: 2026-12-16T04:05:00Z
+**User Input**: "Okay. Before Step 8, commit Steps 1 to 7 locally as a checkpoint (not approved yet, don't push). Then continue through Steps 8 to 12 and show me the results.uv run pytest --hypothesis-seed=5940"
+**AI Response**: Steps 1 to 7 were already committed locally as 23b3941 and Steps 8 to 12 were already done, so nothing was redone. Reran `uv run pytest --hypothesis-seed=5940`: 524 passed, 18 deselected.
+**Context**: The user's follow-up said this message and the next one ("undo") were sent by accident.
+
+---
+
+## U4 Code Generation: "undo" sent by accident
+
+**Timestamp**: 2026-12-16T04:06:00Z
+**User Input**: "undo"
+**AI Response**: Asked what to undo and changed nothing. The user replied: "sorry don't undo anything, note in audit.md they were sent by accdient the last two messages". Nothing was undone. Commit 23b3941 and the uncommitted Steps 8 to 12 files are unchanged, and nothing is pushed.
+**Context**: Both this message and the one before it were sent by accident. They are not approvals, change requests or instructions. The U4 generated code is still waiting for the user's approval.
+
+---
+
+## U4: worst-case wait for one paper accepted
+
+**Timestamp**: 2026-12-16T04:20:00Z
+**User Input**: "approved. since the wait is rare it seems fine also we will preprocess papers"
+**AI Response**: Recorded the decision. The worst-case wait for one paper (180 s per model call, up to 3 attempts for indexing, writing the card and updating the tracker, one comparing run of up to 9 calls, no overall time limit) is accepted as is, so no retry limits or time limits change. The team plans to preprocess papers ahead of time. This was not treated as approval of the generated code. That approval is still pending.
+**Context**: CONSTRUCTION, U4 Code Generation. The wait estimate was from reading the code, not a measurement.
+
+---
+
+## U4 Code Generation: generated code approved
+
+**Timestamp**: 2026-12-16T04:30:00Z
+**User Input**: "yes approve and commit steps 8-12 and push"
+**AI Response**: Recorded approval of the U4 generated code. Committed Steps 8 to 12 and pushed the branch, including the earlier Steps 1 to 7 commit 23b3941.
+**Context**: CONSTRUCTION, U4 Code Generation approved. Next stage: U5 functional design.
+
+---

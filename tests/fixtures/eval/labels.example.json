@@ -1,0 +1,9 @@
+{
+  "question": "Replace this with the research question the papers were chosen for.",
+  "papers": [
+    {"filename": "paper-a.pdf", "kind": "new_angle"},
+    {"filename": "paper-b.pdf", "kind": "adds_to", "relationship": "agrees"},
+    {"filename": "paper-c.pdf", "kind": "redundant", "with_filename": "paper-a.pdf"},
+    {"filename": "paper-d.pdf", "kind": "not_relevant"}
+  ]
+}

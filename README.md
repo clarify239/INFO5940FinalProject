@@ -37,7 +37,7 @@ Our team will meet once every 2–4 days on Zoom to review progress, resolve des
 
 ## Current implementation
 
-U0 Foundation, U1 PDF and retrieval, U2 paper cards and U3 comparison are complete and approved as library code. The app currently shows only the Foundation page. Summaries, coverage, export, evaluation, the upload interface and saved trackers will be added in U4 and U5.
+U0 Foundation, U1 PDF and retrieval, U2 paper cards and U3 comparison are complete and approved as library code. U4 (summaries, coverage, export, the paper processor, the job runner and the evaluation command) is generated and waiting for approval. The app currently shows only the Foundation page. The upload interface and saved trackers will be added in U5.
 
 ## Install and run Foundation
 
@@ -119,10 +119,28 @@ uv run pytest tests/u3_comparison --hypothesis-seed=5940
 uv run pytest -m model tests/u3_comparison/test_model_comparison.py
 ```
 
+## Summaries, export and evaluation library
+
+U4 turns a classified paper into a saved update. A new angle or Adds to label rewrites the section summary and then the overview (two model calls, each at most 600 and 900 characters of plain text). Redundant and Not relevant papers make no summary or overview call. `Processor` runs indexing, writing the card, comparing and updating the tracker, retries a failed step up to two more times (the comparison keeps U3's own retries), saves the paper in one commit, and then writes `tracker.md`. `ThreadedJobRunner` runs one paper at a time and refuses a second upload while one is running. Each step is timed into `timing.jsonl` in the data folder.
+
+```sh
+uv run pytest tests/u4_summaries_integration --hypothesis-seed=5940
+uv run pytest -m model tests/u4_summaries_integration/test_model_pipeline.py
+```
+
+The evaluation command runs a team-labeled paper set through the real pipeline in `eval-data/` (cleared at the start of each run, so it never touches `data/`). It needs the real store from U5, so it cannot run on real data yet. The papers stay out of git: put them in `eval-papers/` (git-ignored) or pass `--papers DIR`. The label file defaults to `tests/fixtures/eval/labels.json`, which the team writes. `tests/fixtures/eval/labels.example.json` shows the format.
+
+```sh
+uv run python -m research_tracker.evaluate run [--labels PATH] [--papers DIR] [--thinking on|off] [--report PATH] [--base-url URL]
+uv run python -m research_tracker.evaluate score-checklist [PATH]
+```
+
+The report states the settings used, which papers saved or failed, label agreement against the 80% target, whether the section counts and year range match the saved papers, whether the saved quotes match `tracker.md`, and a timing table. The run also writes `eval-data/quote-checklist.md` with one link per verified quote. Tick each quote after opening its PDF page, then run `score-checklist`.
+
 To include all implemented U0 and U1 checks, including local-model tests, run the following with Ollama and both configured models available.
 
 ```sh
 uv run pytest -m "" --hypothesis-seed=5940
 ```
 
-`uv run pytest --hypothesis-seed=5940` currently gives 337 passed and 17 deselected (the deselected tests are the live-model checks, which need Ollama). The U0 and U1 live-model checks passed earlier, in the 133-test run. Live-model results for U2 and U3 are in their verification summaries. U4, U5, integrated Build and Test and full-product evaluation are still pending.
+`uv run pytest --hypothesis-seed=5940` currently gives 524 passed and 18 deselected (the deselected tests are the live-model checks, which need Ollama). The U0 and U1 live-model checks passed earlier, in the 133-test run. Live-model results for U2 and U3 are in their verification summaries. The U4 live test is written but has not been run. U5, integrated Build and Test and full-product evaluation are still pending.

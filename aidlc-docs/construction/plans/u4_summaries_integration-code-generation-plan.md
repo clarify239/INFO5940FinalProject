@@ -139,33 +139,35 @@ No application code goes inside aidlc-docs. No papers (including `eval-papers/`)
 
 ## Step 8: Evaluation records and label file (US-24, US-25, US-29)
 
-- [ ] `evaluate/labels.py`: `ExpectedLabel`, `LabelFile`, `load_labels` with every rule in `business-rules.md` section 7 and plain error messages, and `label_agreement`.
-- [ ] `test_labels.py`: every label-file rule accepted and rejected, the match rule, failed papers as non-matches, notes for relationship and redundant-target differences, the 80% line.
-- [ ] Round trip property for `LabelFile` (PBT-02) and the agreement oracle property.
+- [x] `evaluate/labels.py`: `ExpectedLabel`, `LabelFile`, `load_labels` with every rule in `business-rules.md` section 7 and plain error messages, and `label_agreement`.
+- [x] `test_labels.py`: every label-file rule accepted and rejected, the match rule, failed papers as non-matches, notes for relationship and redundant-target differences, the 80% line.
+- [x] Round trip property for `LabelFile` (PBT-02) and the agreement oracle property.
 
 ## Step 9: Evaluation checks, checklist, report, command (US-24 to US-29)
 
-- [ ] `evaluate/checks.py`: `count_check` (independent recount, view and `tracker.md` lines) and `stored_quote_check` (every `QuoteMismatch` kind).
-- [ ] `evaluate/checklist.py`: `write_checklist` and `score_checklist` with the format and marking rules in `business-rules.md` section 7, and a loopback check on `--base-url`.
-- [ ] `evaluate/report.py`: `timing_summary` and `render_report` (settings block, per-paper table, label result, count result, quote result, timing).
-- [ ] `evaluate/__init__.py` and `__main__.py`: `main(argv)` with `run` and `score-checklist`, options `--labels`, `--papers`, `--thinking on|off`, `--report`, `--base-url`, the `eval-data` guard, clearing and recreating `eval-data/`, one failed paper not stopping the run. The default label file is `tests/fixtures/eval/labels.json`. Only `labels.example.json` (placeholder filenames) is committed until the team writes real labels, and `run` stops with a plain message naming the missing file if the default does not exist. The default papers folder is `eval-papers/` at the repo root (git-ignored, never committed); `--papers DIR` overrides it. If a paper named in the label file is missing, the run stops before clearing `eval-data/` with a message naming the file and the folder.
-- [ ] Tests: `test_checks.py`, `test_checklist.py` (including the mark and score round trip), `test_report.py`, `test_evaluate_run.py` (a full run with `RecordingStore` and the fake model on two small generated PDFs or stubbed `check_upload`, a failed paper, the `data/` folder untouched, the `eval-data` guard, `--thinking` override).
+- [x] `evaluate/checks.py`: `count_check` (independent recount, view and `tracker.md` lines) and `stored_quote_check` (every `QuoteMismatch` kind).
+- [x] `evaluate/checklist.py`: `write_checklist` and `score_checklist` with the format and marking rules in `business-rules.md` section 7, and a loopback check on `--base-url`.
+- [x] `evaluate/report.py`: `timing_summary` and `render_report` (settings block, per-paper table, label result, count result, quote result, timing).
+- [x] `evaluate/__init__.py` and `__main__.py`: `main(argv)` with `run` and `score-checklist`, options `--labels`, `--papers`, `--thinking on|off`, `--report`, `--base-url`, the `eval-data` guard, clearing and recreating `eval-data/`, one failed paper not stopping the run. The default label file is `tests/fixtures/eval/labels.json`. Only `labels.example.json` (placeholder filenames) is committed until the team writes real labels, and `run` stops with a plain message naming the missing file if the default does not exist. The default papers folder is `eval-papers/` at the repo root (git-ignored, never committed); `--papers DIR` overrides it. If a paper named in the label file is missing, the run stops before clearing `eval-data/` with a message naming the file and the folder.
+- [x] Tests: `test_checks.py`, `test_checklist.py` (including the mark and score round trip), `test_report.py`, `test_evaluate_run.py` (a full run with `RecordingStore` and the fake model on two small generated PDFs or stubbed `check_upload`, a failed paper, the `data/` folder untouched, the `eval-data` guard, `--thinking` override).
 
 ## Step 10: End-to-end and live tests
 
-- [ ] `test_end_to_end.py`: the scenarios in `business-logic-model.md` section 8, using `RecordingStore`, `FakeModelClient` and the real Processor and Job Runner.
-- [ ] `test_model_pipeline.py` (`model` marker, written but not run during U4; it runs in Build and Test on a laptop with Ollama and both models): one small fixture paper through `process` with the real model, checking the four steps finish, the overview and summary pass their checks, and timings are recorded. If it fails, stop and bring the result back for a decision. Do not build a fallback. Real-store and full live evaluation runs belong to Build and Test.
+- [x] `test_end_to_end.py`: the scenarios in `business-logic-model.md` section 8, using `RecordingStore`, `FakeModelClient` and the real Processor and Job Runner.
+- [x] `test_model_pipeline.py` (`model` marker, written but not run during U4; it runs in Build and Test on a laptop with Ollama and both models): one small fixture paper through `process` with the real model, checking the four steps finish, the overview and summary pass their checks, and timings are recorded. If it fails, stop and bring the result back for a decision. Do not build a fallback. Real-store and full live evaluation runs belong to Build and Test.
+  - Result: written and collected, not run (needs Ollama). It runs in Build and Test.
 
 ## Step 11: Run checks
 
-- [ ] Run `uv sync --locked`, `uv run pytest --hypothesis-seed=5940`, and the new tests three times. Run `uv run pytest -m model` for the new live test only when asked. Record tests that cannot run as not run, never as passed.
-- [ ] Format the new and changed files with ruff. Check lowercase and necessary comments only, no semicolons or em dashes in Python source, simple readable code, and `git diff --check`.
+- [x] Run `uv sync --locked`, `uv run pytest --hypothesis-seed=5940`, and the new tests three times. Run `uv run pytest -m model` for the new live test only when asked. Record tests that cannot run as not run, never as passed.
+  - Result: `uv sync --locked` fine. `uv run pytest --hypothesis-seed=5940` gave 524 passed and 18 deselected in each of three runs and a fourth after the last edit. The U4 folder alone: 180 passed, 1 deselected. The live test was not run.
+- [x] Format the new and changed files with ruff. Check lowercase and necessary comments only, no semicolons or em dashes in Python source, simple readable code, and `git diff --check`.
 
 ## Step 12: Documents and review
 
-- [ ] Update `component-methods.md`, README and TechnicalDocument as listed above. Correct the stale `tracker_view` and `write_tracker_md` notes only if the code makes them wrong.
-- [ ] Write the implementation and verification summaries with real results only.
-- [ ] Update plan checkboxes, state and audit. Present the generated code for approval. Do not commit or push without instruction.
+- [x] Update `component-methods.md`, README and TechnicalDocument as listed above. Correct the stale `tracker_view` and `write_tracker_md` notes only if the code makes them wrong.
+- [x] Write the implementation and verification summaries with real results only.
+- [x] Update plan checkboxes, state and audit. Present the generated code for approval. Do not commit or push without instruction.
 
 ## Story traceability
 

@@ -10,6 +10,7 @@ from research_tracker.model_client.base import ModelReply, ToolCall
 from research_tracker.model_client.fake import FakeModelClient
 from research_tracker.models import ExtractedPdf, TrackerView
 from research_tracker.settings import load_settings
+from research_tracker.timing import TIMING_LOG_NAME, format_record
 from tests.fakes.fake_store import FakeTrackerStore
 from tests.u2_paper_cards.conftest import PAGE_ONE, PAGE_THREE, PAGE_TWO, good_synthesis
 
@@ -50,6 +51,8 @@ class RecordingStore(FakeTrackerStore):
 
     def append_timing(self, record):
         self.timings.append(record)
+        with (self.folder / TIMING_LOG_NAME).open("a", encoding="utf-8") as handle:
+            handle.write(format_record(record) + "\n")
 
     def list_notices(self, tracker_id):
         return []
@@ -205,3 +208,33 @@ def step_names(client):
         if call["step"] != "embedding":
             names.append(call["step"])
     return names
+
+
+FOUR_KINDS = ("new_angle", "adds_to", "redundant", "not_relevant")
+
+
+def fill_store(store, kinds=FOUR_KINDS):
+    """run one paper per kind through the real processor and return the records."""
+    from research_tracker.processor import Processor
+
+    records = []
+    for number, kind in enumerate(kinds, start=1):
+        name = f"paper{number}.pdf"
+        first = number == 1
+        steps = script(kind, title=f"Paper Title {number}", first=first)
+        processor = Processor(store, FakeModelClient(steps), settings())
+        records.append(processor.process(1, extracted(name)))
+    return records
+
+
+def combined_script(kinds=FOUR_KINDS, skip=()):
+    """one script for several papers in order. a paper in skip gets three bad cards."""
+    merged = {}
+    for number, kind in enumerate(kinds, start=1):
+        if number in skip:
+            steps = {"card_metadata": [ModelReply(content="not json")] * 3}
+        else:
+            steps = script(kind, title=f"Paper Title {number}", first=number == 1)
+        for step, replies in steps.items():
+            merged.setdefault(step, []).extend(replies)
+    return merged
