@@ -1668,3 +1668,84 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION, U5 Functional Design, Steps 1 to 4 (plan and questions). Waiting for answers.
 
 ---
+
+## U5 Functional Design - Owner Named
+
+**Timestamp**: 2026-12-16T18:41:44Z
+**User Input**: "ok ill take u5"
+**AI Response**: "Recorded Monisha Bommu (mrb359) as U5 owner in aidlc-state.md and in the U5 plan's Question 1 answer, replacing the earlier answer naming Amber Wang (who owns U2 and U3). Reviewer remains to be assigned. Found that the plan's Question 3 had been overwritten by a duplicate of Question 2 in commit 4b270eb (the duplicate's answer was: 'A. Cards are saved and loaded whole. Everything we count or filter on already has its own column, so splitting cards into many tables would require more code.'). The original Question 3 text was never committed, so a replacement Question 3 was written from the plan's facts (paper ID reuse after a failed commit; Chroma cannot list its paper IDs), with options A (staged_papers table, no U1 change) and B (add list_paper_ids to U1's PassageIndex). Questions 3 and 9 to 22 are unanswered."
+**Context**: CONSTRUCTION - U5 Functional Design, cross-unit decision (ownership)
+
+---
+
+## U5 Functional Design - Answers Reviewed
+
+**Timestamp**: 2026-12-16T19:08:23Z
+**User Input**: "just finished the doc what do u think"
+**AI Response**: "Read all 22 answers (Q1 D Monisha Bommu owner; Q2-Q22 A, several with additions). No contradictions between answers. Added 3 follow-up questions to the U5 plan: (1) the Q21 rule 'skip finish_job when the stop flag is set' would leave a committed paper's job open and show a false 'not saved' notice; proposed skipping only on ProcessingFailed with STOPPED; (2) which Host values the Q18 Host check accepts; (3) whether to keep extras beyond the requirements given the 2026-12-16 deadline: cross-site checks, state-machine PBT, Windows CI, U0 surrogate change, README reorganization. Noted: the X-Requested-With requirement means a no-JavaScript form post gets 403, not JSON (README must say uploads need JavaScript); Q20's gap-free-ID caveat is unnecessary because restart deletes staged rows, so IDs stay gap-free; cross-unit changes needing approval: U4 finish_job rule (Claire Cheng), U0 surrogate validation (whole team), python-multipart (everyone), dismiss-notice 303 instead of 404 (deviation from component-methods section 15)."
+**Context**: CONSTRUCTION - U5 Functional Design, follow-up questions issued
+
+---
+
+## U5 Functional Design - Follow-up Answers Received
+
+**Timestamp**: 2026-12-16T19:18:10Z
+**User Input**: "i answered the follow-ups, can you check them"
+**AI Response**: "Read follow-ups: (1) A, skip finish_job only on ProcessingFailed whose message equals processor.STOPPED; (2) A, TrustedHostMiddleware with 127.0.0.1 and localhost, any port, route tests use base URL http://127.0.0.1; (3) B, keep cross-site checks and Windows CI (non-blocking at first); defer the state-machine PBT, the U0 surrogate check and the README reorganization; PBT-03 covered by a plain commit-sequence invariant test; strategies exclude lone surrogates as a known limitation. No remaining ambiguities. Noted that TrustedHostMiddleware answers 400 'Invalid host header', not 403 as follow-up 2 option A said; will record 400 unless the owner prefers a custom 403. U5 owner's review (Question 4) of U4's commit-failure design recorded as accepted. Marked the answer-collection and commit-failure-review checklist items done. Asked whether to generate the four U5 design documents."
+**Context**: CONSTRUCTION - U5 Functional Design, answers complete
+
+---
+
+## U5 Functional Design - Reviewer Named
+
+**Timestamp**: 2026-12-16T19:19:33Z
+**User Input**: "siunds good but before u start writing those docs i named the reviewed on question 1 now. its tianran"
+**AI Response**: "Read the updated Question 1 answer: reviewer Tianran Song (ts667), listed in README.md as a team member. Recorded the reviewer in aidlc-state.md. Proceeding to generate the U5 functional design documents."
+**Context**: CONSTRUCTION - U5 Functional Design, cross-unit decision (reviewer)
+
+---
+
+## U5 Functional Design - Documents Written
+
+**Timestamp**: 2026-12-16T19:22:39Z
+**User Input**: (none - generating after reviewer was named)
+**AI Response**: "Wrote construction/u5_interface_persistence/functional-design/domain-entities.md (data folder layout, SQLite schema version 1 with trackers, sections, papers, pages, staged_papers and jobs tables, model-to-row mapping, shared pure functions in storage/rules.py), business-logic-model.md (connections, staged commit and its undo, start-up cleanup, reads, writes, start-up and shutdown, upload route order, other routes, story support), business-rules.md (ID and commit rules, cleanup, input cleaning, jobs and notices, exports, schema version, Ollama check, error table, required tests including PBT Partial, display rules, setup changes, changes needing approval from other units, deferred items) and frontend-components.md (templates, create-tracker page, tracker page, card, citation tag, upload and polling script, API integration, form validation). Choices beyond the answers, flagged for review: Ollama check timeout 3 s and fix-it message wording; 403 message texts; citation display-name cut at 40 characters; elapsed time counted from when the page first sees processing; TrackerUpdate.citations validated but not stored (as in the fake). Marked plan checklist items done except the final approval. Extension compliance: PBT Partial - PBT-02 (row and commit round trips), PBT-03 (invariants), PBT-07 (generators from U0/U4 strategies, surrogates excluded as a known limitation), PBT-08 (seed 5940), PBT-09 (Hypothesis) planned and compliant; other PBT rules advisory; Security and Resiliency disabled (N/A)."
+**Context**: CONSTRUCTION - U5 Functional Design, awaiting approval
+
+---
+
+## U5 Functional Design - Question (Partial Undo Failure)
+
+**Timestamp**: 2026-12-16T19:26:34Z
+**User Input**: "If commit's undo partly fails, should the staged row be deleted? Can u explain how thats happening?"
+**AI Response**: "Explained that the design as written deletes the staged row even when an earlier undo step failed. If PassageIndex.delete_paper fails, Chroma entries for the reserved ID survive with nothing pointing at them: start-up cleanup cannot find them (Chroma cannot list its paper IDs), and the ID is reused, so the next commit's add_paper refuses to overwrite that ID and every later upload fails. A failed PDF delete is covered by the orphan-PDF rule. Recommended keeping the staged row whenever any undo step fails, so start-up cleanup retries; cost is a permanent ID gap in that rare case, so R1.3 and the gap-free property must be qualified. Awaiting the user's decision; design not yet approved."
+**Context**: CONSTRUCTION - U5 Functional Design, question before approval
+
+---
+
+## U5 Functional Design - Change Request (Keep Staged Row After Failed Undo)
+
+**Timestamp**: 2026-12-16T19:29:07Z
+**User Input**: "yes make those changes ill continue looking through the docs"
+**AI Response**: "Updated business-logic-model.md §2: the staged row is deleted only if rollback, PDF delete and delete_paper all succeeded; otherwise it is kept, the ID stays reserved, and start-up cleanup removes the leftovers; added an outcome table; removed the incorrect claim that the orphan-PDF rule covers Chroma leftovers. Updated business-rules.md R1.2 and R1.3 (gap-free IDs unless an undo step failed), qualified the commit-sequence property (undo always succeeds there), and added a real-store test where delete_paper fails during undo. Design still awaiting approval."
+**Context**: CONSTRUCTION - U5 Functional Design, change applied
+
+---
+
+## U5 Functional Design - Question (Real Store Class and Constructor)
+
+**Timestamp**: 2026-12-16T19:30:34Z
+**User Input**: "What is the real store class called, and what does its constructor take?"
+**AI Response**: "Answered: component-methods.md section 12 names it TrackerStore with __init__(self, settings: Settings), and U4's evaluate/__init__.py open_store already imports research_tracker.storage.store.TrackerStore and calls TrackerStore(settings), so the name, module and positional argument are fixed. It shares its name with the Protocol in storage/contracts.py (different modules). Noted that the U5 design documents never state the class, module or constructor, and that the planned tests need to inject a fake or failing PassageIndex; proposed adding a keyword-only passage_index: PassageIndex | None = None parameter (default opens data_dir/chroma) and documenting it. Awaiting decision; design not yet approved."
+**Context**: CONSTRUCTION - U5 Functional Design, question before approval
+
+---
+
+## U5 Functional Design - Change Request and Approval
+
+**Timestamp**: 2026-12-16T19:32:35Z
+**User Input**: "yes that makes sense with that i think im ready to approve these docs"
+**AI Response**: "Added the real store class to domain-entities.md (TrackerStore in research_tracker/storage/store.py, __init__(settings, *, passage_index=None), default opens U1's PassageIndex at data_dir/chroma), updated business-logic-model.md §1, and added the constructor extension to business-rules.md §12 (changes needing approval). Recorded the owner's approval of the U5 functional design; marked Functional Design done for U5 in aidlc-state.md, noting that reviewer Tianran Song's review is still to be recorded. Did not start Code Generation."
+**Context**: CONSTRUCTION - U5 Functional Design approved by owner
+
+---

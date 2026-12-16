@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Functional Design
+- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Code Generation (not started)
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -75,7 +75,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 - [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [x] (approved 2026-12-16 by Claire Cheng as U4 owner on behalf of the team) · Code Generation [x] (plan approved 2026-12-16 with the eval-papers change; generated code approved 2026-12-16) · Owner: Claire Cheng (cqc6) · Reviewer: Amber Wang (review complete 2026-12-16, approved with follow-ups)
-- [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
+- [ ] U5 Interface and Persistence: Functional Design [x] (approved 2026-12-16 by owner Monisha Bommu; Tianran Song's review still to be recorded) · Code Generation [ ] · Owner: Monisha Bommu (mrb359), named 2026-12-16 · Reviewer: Tianran Song (ts667), named 2026-12-16
 
 ### OPERATIONS PHASE
 
@@ -84,8 +84,8 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U5 Functional Design started (2026-12-16): plan and 22 questions in `construction/plans/u5_interface_persistence-functional-design-plan.md`, waiting for answers
-- **Next Stage**: U5 functional design documents, after the answers
+- **Current Stage**: U5 Functional Design approved 2026-12-16 by owner Monisha Bommu (design in `construction/u5_interface_persistence/functional-design/`); reviewer Tianran Song's review still to be recorded
+- **Next Stage**: U5 Code Generation (Part 1, plan)
 - **Status**: U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U2 and U3 were reviewed by Claire Cheng (cqc6) on 2026-12-15 and approved with follow-ups (see Open follow-ups). The deterministic suite gives 524 passed and 18 deselected (live-model tests, including the U4 live test, which has not been run) with `uv run pytest --hypothesis-seed=5940`, rerun three times on 2026-12-15 with the same result. The earlier 133-test run, which included the seven U0/U1 live-model checks, passed before U2 and U3 were added. U2 live-model results are in `u2_paper_cards/code/verification-summary.md`. After Step 8a, U3 live checks 1 and 3 passed with thinking off and on; check 2 was not rerun. The app still shows only the Foundation page. U4 functional design has started: all 24 questions are answered and the three design documents are in `construction/u4_summaries_integration/functional-design/`, approved 2026-12-16. No U4 code exists. U5 and integrated Build and Test are pending. Earlier stage history is in audit.md.
 
 ## Final-project continuation
@@ -98,7 +98,7 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 
 ## Open follow-ups
 
-- Confirm named owners for U4 and U5 and reviewers for U4 and U5. Amber Wang owns U2 and U3. Claire Cheng (cqc6) reviews U2 and U3, and finished both reviews on 2026-12-15 (approved with follow-ups; see `review-notes.md` in each unit's `code/` folder). U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.
+- U5 owner Monisha Bommu and reviewer Tianran Song (ts667), both named 2026-12-16. Amber Wang owns U2 and U3. Claire Cheng (cqc6) reviews U2 and U3, and finished both reviews on 2026-12-15 (approved with follow-ups; see `review-notes.md` in each unit's `code/` folder). U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.
 - Select evaluation papers and independent manual labels. The papers are not stored in the repo (copyrighted and large): each teammate puts the PDFs in a git-ignored `eval-papers/` folder at the repo root (`--papers DIR` overrides it), and only the small label file `tests/fixtures/eval/labels.json` is committed. The team must agree how the PDFs are shared, outside git (decided 2026-12-16).
 - U4 Functional Design: the evaluation must compare thinking off and on for comparison labels (SC-3) and timing. Decided on 2026-12-15 when Q2 A and Q16 A were kept for U3.
 - Claire's U2 review follow-ups (2026-12-15, recorded only): (1) Build and Test reports whether split-and-redo ran on real papers; (2) a paper with no relevant findings still returns 1 to 2 quotes and will likely show "Not verified", so expect it in the demo; (3) the README "Current implementation" section and the status line above are out of date (U1 "under review", 133 tests). Claire will report separately a U1 failure, `test_preflight_is_read_only` (Chroma "Nothing found on disk"), seen on Windows.
@@ -112,7 +112,7 @@ Earlier stage history and test attempts remain in audit.md. U4, U5 and integrate
 
 ## U4 design follow-ups (2026-12-16)
 
-- Owners: Claire Cheng (cqc6) owns U4. Amber Wang is the U4 reviewer (named 2026-12-16; review complete 2026-12-16, approved with follow-ups). The U5 owner and the U5 reviewer are to be determined by the team. The U5 owner must review the commit-failure design (`commit` removes its own partial writes; the Processor does not call `cleanup_uncommitted` mid-run).
+- Owners: Claire Cheng (cqc6) owns U4. Amber Wang is the U4 reviewer (named 2026-12-16; review complete 2026-12-16, approved with follow-ups). Monisha Bommu (mrb359) owns U5 (named 2026-12-16); Tianran Song (ts667) reviews U5 (named 2026-12-16). The U5 owner must review the commit-failure design (`commit` removes its own partial writes; the Processor does not call `cleanup_uncommitted` mid-run).
 - U2 change for Amber Wang to review: optional `on_detail` callback on `write_card` ("card batch N of M"). Shared changes for U5 and others to review: `ProcessingFailed.step/message`, `JobStatus.detail`, `TimingRecord.paper_label`, optional `on_detail` and `should_stop` on `process`, `render_markdown(view, passages)` with `cited_passages`.
 - Interpretation to confirm at design approval: redundant papers cause no summary or overview rewrite (Q2 A and Q3 A reasoning).
 - Label file: the team must name who writes the labels and who reviews them before the evaluation run in Build and Test. Evaluation papers are still to be selected, and they live only in the git-ignored `eval-papers/` folder (never in the repo). The label file `tests/fixtures/eval/labels.json` is committed and holds filenames only.
