@@ -2,7 +2,7 @@
 
 ## Status
 
-U0, U1 and U2 are approved. Amber Wang owns U3 (Question 18). Claire reviews U3 (named by the user on 2026-12-15). All 18 answers below and both answers in `u3_comparison-functional-design-clarification-questions.md` are filled in. The design documents are written in `aidlc-docs/construction/u3_comparison/functional-design/`. The user approved the design with "looks good we can proceed" on 2026-12-15. No U3 code exists.
+U0, U1 and U2 are approved. Amber Wang owns U3 (Question 18). Claire reviews U3 (named by the user on 2026-12-15). All 18 answers below and both answers in `u3_comparison-functional-design-clarification-questions.md` are filled in. The design documents are written in `aidlc-docs/construction/u3_comparison/functional-design/`. The user approved the design with "looks good we can proceed" on 2026-12-15. No U3 code existed at that point; U3 code was generated and approved later on 2026-12-15.
 
 ## Checklist
 

@@ -256,4 +256,4 @@ The final-project directions supplied by the user supersede the earlier parallel
 
 The continuation order is U0 Foundation, U1 PDF and Retrieval, U2 Paper Cards, U3 Comparison, U4 Summaries and Integration, U5 Interface and Persistence, then integrated Build and Test. Earlier November and early-December dates are historical targets and must not be reported as completed work.
 
-U0 Functional Design is approved. The U0 code-generation plan is prepared and awaits its separate approval. The final product, model evaluation, independent quote checklist, setup checks and recording remain pending. No deadline-based waiver of a review gate or a test is implied.
+As of 2026-12-15, U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U4 functional design has started. U5 and integrated Build and Test are pending. The final product, model evaluation, independent quote checklist, setup checks and recording remain pending. No deadline-based waiver of a review gate or a test is implied.

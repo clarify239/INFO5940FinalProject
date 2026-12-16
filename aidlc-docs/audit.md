@@ -1408,3 +1408,49 @@ User input
 Created review-notes.md in u2_paper_cards/code and u3_comparison/code. Updated the reviewer lines in aidlc-state.md and both implementation summaries to Claire Cheng (cqc6), approved with follow-ups, 2026-12-15. Added the six follow-ups to Open follow-ups in aidlc-state.md. No fixes made: the README, the state status line and U3 business-logic-model.md were left as they are. Claire's U1 test failure is noted as to be reported separately, not investigated. U4 not started.
 
 ---
+
+## U1 test failure on Windows: investigation and follow-up
+
+Recorded at 2026-12-16T02:05:11Z
+
+User input
+
+> Do not update any documents yet. I have discovered issue: test_preflight_is_read_only in tests/u1_pdf_retrieval/test_passages.py fails on my Windows laptop with chromadb.errors.InternalError: Error creating hnsw segment reader: Nothing found on disk. It comes from _check_dimensions in research_tracker/storage/passages.py calling collection.get(limit=1, include=["embeddings"]) right after a paper is added. It passes on Linux. Review the U1 design and help me understand where this needs to be addressed.
+
+Read-only review. The U1 design requires the dimension check before writes but does not say how to do it. Could not reproduce on this Windows machine.
+
+User input
+
+> My failure was on the earlier checkout (before U3, 225-test suite). I ran uv run pytest --hypothesis-seed=5940 once on the full suite, on my first run after setup, and didn't rerun it. Please run test_passages.py 10 times and the full suite 3 times on this machine.
+>
+> If it never fails, make no code or design changes. Record in audit.md, and as a U1 follow-up in aidlc-state.md, that this was a one-time failure on Windows that could not be reproduced, with the error text and the likely cause (timing, possibly antivirus scanning on the first run). Note that it should be watched during Build and Test and on the demo laptop, because U5 will call add_paper on real uploads.
+>
+> If it does fail, stop and show me the output.
+
+Ran test_passages.py 10 times: 11 passed every time. Ran the full suite 3 times with --hypothesis-seed=5940: 337 passed, 17 deselected every time. No failure, so no code or design change. Recorded the one-time, unreproduced failure as a U1 follow-up in Open follow-ups in aidlc-state.md, with the error text, the likely cause (timing, possibly antivirus scanning on the first run; unconfirmed) and the watch items for Build and Test and the demo laptop.
+
+---
+
+## README and status line synchronization
+
+Recorded at 2026-12-16T02:06:12Z
+
+User input
+
+> Please update the README "Current implementation" section and the status line in aidlc-state.md so they reflect that U0 to U3 are complete, with the current test counts (337 passed, 17 deselected). Check whether any other document is out of date.
+
+Updated the README "Current implementation" paragraph and the test-count paragraph at the end of its test section, the Status line in aidlc-state.md, and the closing sentence of aidlc-state.md ("U4, U5 and integrated Build and Test remain pending"). The 337 passed and 17 deselected count is from the three full-suite runs earlier in this session. The deselected tests are live-model tests and were not run. Found other stale text and left it unchanged, listed in chat: execution-plan.md line 259, "No U2 code exists" in the U2 functional-design plan, "No U3 code exists" in the U3 functional-design plan, and "No commit or push has been made" in the U3 implementation summary. No code changed.
+
+---
+
+## Stale-text fixes and commit
+
+Recorded at 2026-12-16T02:06:51Z
+
+User input
+
+> Yes, fix items 1 to 4. For item 5, keep my review text as written and add a dated "Resolved" note under item 3. Then commit and push all current changes.
+
+Fixed: execution-plan.md closing paragraph (U0 to U3 complete, U4 started); "No U2 code exists" and "No U3 code exists" in the two functional-design plans (now say the code was generated and approved later on 2026-12-15); the U3 implementation summary (now says the code was committed in dedc9c0). Added a dated Resolved line under item 3 in u2_paper_cards/code/review-notes.md and left the review text unchanged. Committed and pushed all current changes, including the earlier README, state and U1 follow-up edits.
+
+---

@@ -37,7 +37,7 @@ Our team will meet once every 2–4 days on Zoom to review progress, resolve des
 
 ## Current implementation
 
-U0 Foundation is complete. U1 PDF validation and retrieval library functions are implemented and under review. The app currently shows the Foundation page. The upload interface, paper cards, classification and saved trackers will be added in later units.
+U0 Foundation, U1 PDF and retrieval, U2 paper cards and U3 comparison are complete and approved as library code. The app currently shows only the Foundation page. Summaries, coverage, export, evaluation, the upload interface and saved trackers will be added in U4 and U5.
 
 ## Install and run Foundation
 
@@ -125,4 +125,4 @@ To include all implemented U0 and U1 checks, including local-model tests, run th
 uv run pytest -m "" --hypothesis-seed=5940
 ```
 
-All 133 implemented U0 and U1 tests passed with local Ollama, including the seven live-model checks. U1's implementation remains under code review. Later-unit and full-product evaluation are still pending.
+`uv run pytest --hypothesis-seed=5940` currently gives 337 passed and 17 deselected (the deselected tests are the live-model checks, which need Ollama). The U0 and U1 live-model checks passed earlier, in the 133-test run. Live-model results for U2 and U3 are in their verification summaries. U4, U5, integrated Build and Test and full-product evaluation are still pending.
