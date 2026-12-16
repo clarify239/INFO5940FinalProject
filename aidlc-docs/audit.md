@@ -1796,3 +1796,30 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Code Generation, Part 1 approved; Part 2 not started
 
 ---
+
+## U5 Code Generation - Step 1 Blocked (Tooling)
+
+**Timestamp**: 2026-12-16T19:54:26Z
+**User Input**: "start step 1 of code generation"
+**AI Response**: "Step 1 could not start: uv is not installed on this laptop (only /usr/bin/python3 3.9.6, no Python 3.12, no .venv), so the baseline test run, uv lock and uv sync cannot run. Ollama is also not installed (not needed until live checks). No files were changed. Asked the user for permission to install uv with Homebrew (brew install uv), which then installs Python 3.12 through uv sync."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 1 (blocked, awaiting permission)
+
+---
+
+## U5 Code Generation - Step 1 Complete
+
+**Timestamp**: 2026-12-16T19:56:33Z
+**User Input**: "yes install uv and continue step 1"
+**AI Response**: "Installed uv 0.13.16 with Homebrew. uv sync --locked created .venv with Python 3.12.16. Baseline: 524 passed, 18 deselected. Added python-multipart (resolved 0.0.34) and moved httpx to the runtime dependencies in pyproject.toml; uv lock changed only those two entries. Added SchemaMismatch and OllamaUnavailable to research_tracker/errors.py. Suite after the changes: 524 passed, 18 deselected. Marked Step 1 done in the plan and updated aidlc-state.md. Not committed."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 1 complete
+
+---
+
+## U5 Code Generation - Step 2 Complete
+
+**Timestamp**: 2026-12-16T19:59:35Z
+**User Input**: "continue with step 2"
+**AI Response**: "Created research_tracker/storage/rules.py with the placement, target, chunk and citation-resolution rules moved unchanged from the fake store, plus display_name, build_tracker_view, the cleaning functions and citation_tag. Rewired tests/fakes/fake_store.py to call the rules and added in-memory jobs, notices, cleanup_uncommitted, tracker_view and append_timing (pdf_path and write_tracker_md still raise). Updated test_fake_reports_unsupported_work. Added tests/u5_interface_persistence/ (strategies, test_rules.py, test_rules_properties.py): 39 passed. Full suite 563 passed, 18 deselected; ruff format and git diff --check clean. Beyond the plan: check_chunks and resolve_draft also moved into rules.py, since the real store needs them. Not committed."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 2 complete
+
+---

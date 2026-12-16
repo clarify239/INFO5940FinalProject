@@ -43,3 +43,18 @@ class OutputLimitReached(ModelError):
 
 class ExportUnavailable(RuntimeError):
     pass
+
+
+class SchemaMismatch(RuntimeError):
+    def __init__(
+        self,
+        message: str = "Data folder uses an older format; delete data/ to start over.",
+    ) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class OllamaUnavailable(RuntimeError):
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message

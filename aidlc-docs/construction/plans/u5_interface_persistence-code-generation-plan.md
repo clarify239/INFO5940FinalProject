@@ -95,18 +95,20 @@ No application code goes inside `aidlc-docs/`. No papers, generated databases, `
 
 ## Step 1: Dependency and baseline
 
-- [ ] Run `uv run pytest --hypothesis-seed=5940` before any change and record the baseline count.
-- [ ] Add `python-multipart` to `pyproject.toml` and move `httpx` from the dev group to the runtime dependencies (`model_client/ollama.py` imports it directly). Run `uv lock`, then `uv sync --locked`.
-- [ ] Add `SchemaMismatch` and `OllamaUnavailable` to `errors.py`.
+- [x] Run `uv run pytest --hypothesis-seed=5940` before any change and record the baseline count.
+- [x] Add `python-multipart` to `pyproject.toml` and move `httpx` from the dev group to the runtime dependencies (`model_client/ollama.py` imports it directly). Run `uv lock`, then `uv sync --locked`.
+- [x] Add `SchemaMismatch` and `OllamaUnavailable` to `errors.py`.
+  - Result: uv 0.13.16 installed with Homebrew on Monisha Bommu's laptop (it had no uv and only Python 3.9). `uv sync --locked` created `.venv` with Python 3.12.16 from the committed lock. Baseline before any change: 524 passed, 18 deselected (matches the state file). `uv lock` added only `python-multipart` 0.0.34 and moved `httpx` (0.29.0, unchanged) to the runtime dependencies; no other package changed. `SchemaMismatch` (default message from `component-methods.md`) and `OllamaUnavailable` (carries `message`) added, both `RuntimeError`. After the changes: 524 passed, 18 deselected. `uvx ruff format --check` clean on `errors.py`.
 
 ## Step 2: Shared storage rules and the extended fake store (Q19)
 
-- [ ] `storage/rules.py`: move `place`, `check_targets` and the `NEW` resolution out of the fake store unchanged in behavior. Add `display_name`, `build_tracker_view` (uses `compute_coverage`), `clean_filename`, `clean_question` and `citation_tag` (domain-entities.md §4, business-rules.md §3, frontend-components.md §5).
-- [ ] `tests/fakes/fake_store.py`: call the shared rules. Add in-memory jobs, notices, `cleanup_uncommitted` (open jobs become notices), `tracker_view` and `append_timing`. `pdf_path` and `write_tracker_md` still raise `NotImplementedFeature`.
-- [ ] Update `test_fake_reports_unsupported_work`.
-- [ ] `test_rules.py`: each placement case and its rejection, filename and question cleaning examples (Windows path, control characters, 200 and 500 limits, empty fallback), citation tag cases (comma surname, suffixes, "et al.", missing year, long display name).
-- [ ] `test_rules_properties.py`: cleaning is idempotent and the filename result has no control characters or slashes; `build_tracker_view` places every paper exactly once; the citation tag ends in "PDF p. N".
-- [ ] The whole existing suite still passes, so moving the rules changed no behavior.
+- [x] `storage/rules.py`: move `place`, `check_targets` and the `NEW` resolution out of the fake store unchanged in behavior. Add `display_name`, `build_tracker_view` (uses `compute_coverage`), `clean_filename`, `clean_question` and `citation_tag` (domain-entities.md §4, business-rules.md §3, frontend-components.md §5).
+- [x] `tests/fakes/fake_store.py`: call the shared rules. Add in-memory jobs, notices, `cleanup_uncommitted` (open jobs become notices), `tracker_view` and `append_timing`. `pdf_path` and `write_tracker_md` still raise `NotImplementedFeature`.
+- [x] Update `test_fake_reports_unsupported_work`.
+- [x] `test_rules.py`: each placement case and its rejection, filename and question cleaning examples (Windows path, control characters, 200 and 500 limits, empty fallback), citation tag cases (comma surname, suffixes, "et al.", missing year, long display name).
+- [x] `test_rules_properties.py`: cleaning is idempotent and the filename result has no control characters or slashes; `build_tracker_view` places every paper exactly once; the citation tag ends in "PDF p. N".
+- [x] The whole existing suite still passes, so moving the rules changed no behavior.
+  - Result: `research_tracker/storage/rules.py` holds `check_chunks`, `place`, `check_targets`, `resolve_ref`, `resolve_refs`, `resolve_draft`, `display_name`, `build_tracker_view`, `clean_text`, `clean_filename`, `clean_question`, `surname` and `citation_tag`. `check_chunks` and `resolve_draft` also moved, since the real store needs the same checks. `place` changes the sections dictionary it is given (callers pass a copy), as the fake did. The fake store calls these rules, keeps `fail_before_commit` and `_drafts` (U4 tests use them), and gains in-memory jobs, notices, `cleanup_uncommitted`, `tracker_view` and `append_timing`; `pdf_path` and `write_tracker_md` still raise. U4's `RecordingStore` overrides are unaffected. New tests: `tests/u5_interface_persistence/strategies.py`, `test_rules.py` (35) and `test_rules_properties.py` (4); 39 passed. Full suite: 563 passed, 18 deselected (524 before plus 39). `uvx ruff format --check` clean on 102 files; `git diff --check` clean.
 
 ## Step 3: SQLite layer (domain-entities.md §2)
 

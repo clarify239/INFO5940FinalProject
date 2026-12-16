@@ -133,7 +133,9 @@ def test_fake_reports_unsupported_work():
     from tests.fakes.fake_store import FakeTrackerStore
 
     store = FakeTrackerStore()
+    # u5 extended the fake with jobs, notices and cleanup. only files stay real-store work.
+    assert store.cleanup_uncommitted() == []
     with pytest.raises(NotImplementedFeature):
-        store.cleanup_uncommitted()
+        store.pdf_path(1)
     with pytest.raises(NotImplementedFeature):
         store.write_tracker_md(1)
