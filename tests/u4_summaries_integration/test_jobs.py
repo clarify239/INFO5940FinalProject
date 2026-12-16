@@ -213,6 +213,50 @@ def test_stop_reaches_the_paper_in_flight_and_ends_the_worker(store):
     assert runner.status().state == "failed" and store.finished == [1]
 
 
+def run_until_stopped(store, outcome):
+    """a processor that waits for the stop flag, then ends with `outcome`."""
+
+    class Waiting:
+        def process(self, tracker_id, extracted, on_progress, on_detail, should_stop):
+            started.set()
+            while not should_stop():
+                stopped.wait(0.01)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+    started = threading.Event()
+    stopped = threading.Event()
+    runner = ThreadedJobRunner(Waiting(), store)
+    runner.start()
+    runner.submit(1, extracted("a.pdf"))
+    assert started.wait(WAIT)
+    runner.stop(WAIT)
+    return runner
+
+
+def test_a_stopped_paper_leaves_its_job_open_for_the_notice(store):
+    # u5 follow-up 1: the open job becomes the fr-11.6 notice at the next start.
+    from research_tracker.processor import STOPPED
+
+    runner = run_until_stopped(store, ProcessingFailed("indexing", STOPPED))
+    assert store.finished == []
+    assert runner.status().state == "failed" and not runner.is_busy()
+
+
+def test_a_paper_saved_while_stopping_still_closes_its_job(store):
+    # the stop flag alone must not leave a saved paper's job open.
+    runner = run_until_stopped(store, make_record(7, "new_angle", 1))
+    assert store.finished == [1]
+    assert runner.status().state == "done"
+
+
+def test_an_ordinary_failure_while_stopping_still_closes_its_job(store):
+    runner = run_until_stopped(store, ProcessingFailed("comparing", "Other."))
+    assert store.finished == [1]
+    assert runner.status().error == "Other."
+
+
 def test_a_stopped_runner_can_be_started_again(store):
     processor = StubProcessor(store)
     runner = ThreadedJobRunner(processor, store)

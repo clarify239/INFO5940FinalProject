@@ -143,8 +143,9 @@ No application code goes inside `aidlc-docs/`. No papers, generated databases, `
 
 ## Step 7: U4 runner change (follow-up 1)
 
-- [ ] `jobs.py`: skip `finish_job` only when the Processor raised `ProcessingFailed` and `error.message == processor.STOPPED`.
-- [ ] `test_jobs.py`: a `STOPPED` failure leaves the job open; an ordinary failure and a success still call `finish_job`; the existing stop tests still pass.
+- [x] `jobs.py`: skip `finish_job` only when the Processor raised `ProcessingFailed` and `error.message == processor.STOPPED`.
+- [x] `test_jobs.py`: a `STOPPED` failure leaves the job open; an ordinary failure and a success still call `finish_job`; the existing stop tests still pass.
+  - Result: `research_tracker/jobs.py` imports `STOPPED` from `processor.py` (no import cycle) and skips `finish_job` only when `ProcessingFailed.message == STOPPED`, logging that the job stays open for the next start. Three new tests in `tests/u4_summaries_integration/test_jobs.py`: a `STOPPED` failure leaves the job open and frees the runner; a paper saved while the stop flag is set still closes its job; an ordinary failure while stopping still closes its job. The existing stop test (message "Closing.") passes unchanged. U4 job tests: 15 passed. Full suite: 650 passed, 2 skipped, 18 deselected. **Claire Cheng to review** (U4 owner).
 
 ## Step 8: Model Client readiness check and request security
 

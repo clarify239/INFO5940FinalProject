@@ -6,6 +6,7 @@ import threading
 from typing import Protocol
 from research_tracker.errors import Busy, ProcessingFailed
 from research_tracker.models import ExtractedPdf, JobStatus
+from research_tracker.processor import STOPPED
 
 log = logging.getLogger(__name__)
 
@@ -89,6 +90,7 @@ class ThreadedJobRunner:
 
     def _run(self, job_id: int, tracker_id: int, extracted: ExtractedPdf) -> None:
         name = extracted.original_filename
+        stopped = False
         try:
             record = self.processor.process(
                 tracker_id,
@@ -102,14 +104,20 @@ class ThreadedJobRunner:
         except ProcessingFailed as error:
             final = JobStatus(state="failed", original_filename=name)
             final.error = error.message
+            stopped = error.message == STOPPED
         except Exception:
             log.exception("a paper failed in an unexpected way")
             final = JobStatus(state="failed", original_filename=name)
             final.error = GENERIC_FAILURE
-        try:
-            self.store.finish_job(job_id)
-        except Exception:
-            log.warning("the job record could not be closed", exc_info=True)
+        if stopped:
+            # the app is closing before the save. the open job becomes the notice at
+            # the next start (fr-11.6), as for a paper still queued at stop().
+            log.info("leaving the job of a stopped paper open for the next start")
+        else:
+            try:
+                self.store.finish_job(job_id)
+            except Exception:
+                log.warning("the job record could not be closed", exc_info=True)
         with self._lock:
             self._status = final
             self._busy = False

@@ -1859,3 +1859,12 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 6 complete
 
 ---
+
+## U5 Code Generation - Commit and Step 7 Complete
+
+**Timestamp**: 2026-12-16T20:32:22Z
+**User Input**: "commit step 6 then continue with step 7"
+**AI Response**: "Committed Step 6 as 070f28d and pushed to main. Step 7 (cross-unit change in U4's research_tracker/jobs.py, for Claire Cheng to review): ThreadedJobRunner skips finish_job only when the Processor raised ProcessingFailed whose message equals processor.STOPPED. Added three tests to tests/u4_summaries_integration/test_jobs.py (stopped paper leaves its job open; saved paper while stopping still closes its job; ordinary failure while stopping still closes its job). Full suite 650 passed, 2 skipped, 18 deselected. Not committed."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 7 complete
+
+---
