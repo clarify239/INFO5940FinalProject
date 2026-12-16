@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U4 Functional Design (planning questions)
+- **Current Stage**: U4 Functional Design (planning questions written, waiting for answers)
 - **Next Stage**: Answer the U4 functional-design questions, then review and approve the U4 design
-- **Status**: U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U2 and U3 were reviewed by Claire Cheng (cqc6) on 2026-12-15 and approved with follow-ups (see Open follow-ups). The deterministic suite gives 337 passed and 17 deselected (live-model tests) with `uv run pytest --hypothesis-seed=5940`, rerun three times on 2026-12-15 with the same result. The earlier 133-test run, which included the seven U0/U1 live-model checks, passed before U2 and U3 were added. U2 live-model results are in `u2_paper_cards/code/verification-summary.md`. After Step 8a, U3 live checks 1 and 3 passed with thinking off and on; check 2 was not rerun. The app still shows only the Foundation page. U4 functional design has started and no U4 code exists. U5 and integrated Build and Test are pending. Earlier stage history is in audit.md.
+- **Status**: U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U2 and U3 were reviewed by Claire Cheng (cqc6) on 2026-12-15 and approved with follow-ups (see Open follow-ups). The deterministic suite gives 337 passed and 17 deselected (live-model tests) with `uv run pytest --hypothesis-seed=5940`, rerun three times on 2026-12-15 with the same result. The earlier 133-test run, which included the seven U0/U1 live-model checks, passed before U2 and U3 were added. U2 live-model results are in `u2_paper_cards/code/verification-summary.md`. After Step 8a, U3 live checks 1 and 3 passed with thinking off and on; check 2 was not rerun. The app still shows only the Foundation page. U4 functional design has started: the plan and its 24 questions are in `construction/plans/u4_summaries_integration-functional-design-plan.md` and are unanswered. No U4 design documents or code exist. U5 and integrated Build and Test are pending. Earlier stage history is in audit.md.
 
 ## Final-project continuation
 

@@ -1454,3 +1454,12 @@ User input
 Fixed: execution-plan.md closing paragraph (U0 to U3 complete, U4 started); "No U2 code exists" and "No U3 code exists" in the two functional-design plans (now say the code was generated and approved later on 2026-12-15); the U3 implementation summary (now says the code was committed in dedc9c0). Added a dated Resolved line under item 3 in u2_paper_cards/code/review-notes.md and left the review text unchanged. Committed and pushed all current changes, including the earlier README, state and U1 follow-up edits.
 
 ---
+
+## U4 Functional Design: resumed, planning questions written
+
+**Timestamp**: 2026-12-16T02:20:00Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: First unchecked stage item is Functional Design (per unit). Per-unit, the first unchecked unit is U4 (Functional Design [ ]). No U4 plan file existed, although the state file said U4 functional design had started. Read the U4 unit definition, story map, stories, requirements (FR-8 to FR-17, SC-2, SC-3, SC-5), component methods, services, U0 contracts and the U2 and U3 follow-ups. Created `aidlc-docs/construction/plans/u4_summaries_integration-functional-design-plan.md` with 24 questions and proposed defaults. No design documents or code were produced.
+**Context**: CONSTRUCTION, U4 Functional Design, Step 2 to Step 4. Waiting for answers to the [Answer]: tags (Step 5).
+
+---
