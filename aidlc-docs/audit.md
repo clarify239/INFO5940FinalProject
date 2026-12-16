@@ -1511,3 +1511,21 @@ Approve the U4 functional design and continue to the U4 code-generation plan. Fi
 **Context**: CONSTRUCTION, U4 Functional Design, Step 8 and Step 9.
 
 ---
+
+## U4 Code Generation: plan written, approval requested
+
+**Timestamp**: 2026-12-16T02:27:26Z
+**User Input**: (continuation of the approval above: "Approve the U4 functional design and continue to the U4 code-generation plan. First commit and push the approved design.")
+**AI Response**: Committed and pushed the approved design as 6b6f719. Read code-generation.md and the U3 code-generation plan as a template. Wrote aidlc-docs/construction/plans/u4_summaries_integration-code-generation-plan.md with 12 steps, the exact file inventory, story traceability, cross-unit items and extension coverage. Asked the user to approve the plan. No code was generated.
+**Context**: CONSTRUCTION, U4 Code Generation, Part 1 Planning, Steps 1 to 6.
+
+---
+
+## U4 Code Generation: plan approved with one change
+
+**Timestamp**: 2026-12-16T02:29:45Z
+**User Input**: "Approve the plan with one change. Keep the default label file at tests/fixtures/eval/labels.json, but don't store evaluation papers in the repo: they are copyrighted and large, and eval-data/ is cleared at the start of each run. Default the papers to a git-ignored eval-papers/ folder at the repo root, allow overriding it with a --papers option, and add eval-papers/ to .gitignore. Update the plan, the design documents and the follow-ups accordingly, check that every application file is under research_tracker/ or tests/ and none under aidlc-docs/, then commit and push. Please ask any questions you have before starting code generation."
+**AI Response**: Recorded approval. Added eval-papers/ to .gitignore. Updated the code-generation plan (status, file inventory, Step 9 defaults, a missing paper stops the run before eval-data/ is cleared), business-logic-model.md (command line and run step 4), business-rules.md (label file rule), and the two follow-ups in aidlc-state.md. File location check: no application file exists under aidlc-docs/ (no .py, .toml, .sql, .html, .js or .json there). Every application file in the plan is under research_tracker/ or tests/, apart from root documents and config (README.md, TechnicalDocument.md, .env.example, .gitignore). Wrote u4_summaries_integration-code-generation-questions.md with 4 questions. No code generated.
+**Context**: CONSTRUCTION, U4 Code Generation, Part 1 Steps 7 to 9. Code generation waits for the answers.
+
+---

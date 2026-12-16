@@ -134,14 +134,14 @@ stop(timeout)  set stop_requested, join the worker up to timeout
 
 ## 7. Evaluation
 
-Command: `uv run python -m research_tracker.evaluate run [--labels PATH] [--papers DIR] [--thinking on|off] [--report PATH] [--base-url URL]` and `uv run python -m research_tracker.evaluate score-checklist [PATH]`.
+Command: `uv run python -m research_tracker.evaluate run [--labels PATH] (default `tests/fixtures/eval/labels.json`) [--papers DIR] (default `eval-papers/` at the repo root, git-ignored) [--thinking on|off] [--report PATH] [--base-url URL]` and `uv run python -m research_tracker.evaluate score-checklist [PATH]`.
 
 `run`:
 
 1. Load the label file (`labels.py`). Reject a malformed file with a plain message that names the problem, before anything else happens.
 2. `settings = load_settings({"data_dir": "eval-data", "thinking": <flag if given>})`. Delete and recreate `eval-data/` (FR-17.2). The check that the folder is `eval-data` and never `data` is made before deleting.
 3. Create the store, create the tracker from the file's question.
-4. For each paper in file order: read the PDF from the papers folder, time and run `check_upload` (a `PdfRejected` is a failed paper), record `extracting` timing, then `PaperProcessor.process`. A `ProcessingFailed` or `PdfRejected` becomes a failed `PaperOutcome` and the run goes on.
+4. For each paper in file order: read the PDF from the papers folder (default `eval-papers/`, git-ignored, never committed), time and run `check_upload` (a `PdfRejected` is a failed paper), record `extracting` timing, then `PaperProcessor.process`. A `ProcessingFailed` or `PdfRejected` becomes a failed `PaperOutcome` and the run goes on.
 5. Build the report: `label_agreement`, `count_check`, `stored_quote_check`, `timing_summary`, and the settings used (model name, thinking, context length, comparison cap, seed count, chunk size, embedding model).
 6. `write_checklist` to `eval-data/quote-checklist.md`, then `render_report`, print it, and write it to `--report` (default `eval-data/report.md`).
 
