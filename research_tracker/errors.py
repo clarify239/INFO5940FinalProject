@@ -23,7 +23,10 @@ class Busy(RuntimeError):
 
 
 class ProcessingFailed(RuntimeError):
-    pass
+    def __init__(self, step: str, message: str) -> None:
+        super().__init__(message)
+        self.step = step
+        self.message = message
 
 
 class StepFailed(RuntimeError):

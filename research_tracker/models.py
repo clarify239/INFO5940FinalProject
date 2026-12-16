@@ -255,6 +255,7 @@ class JobStatus(Record):
     original_filename: str | None = None
     error: str | None = None
     paper_id: PositiveID | None = None
+    detail: str | None = None
 
 
 class TrackerView(Record):
@@ -271,3 +272,4 @@ class TimingRecord(Record):
     elapsed_seconds: Annotated[float, Field(ge=0)]
     model_name: Nonblank
     configuration: dict[str, str | int | float | bool]
+    paper_label: Nonblank | None = None

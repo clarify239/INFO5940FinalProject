@@ -45,7 +45,7 @@ The three U4 design artifacts in `aidlc-docs/construction/u4_summaries_integrati
 - .env.example (no change expected. Confirm and leave unchanged)
 - .gitignore (add `eval-papers/`, already done at plan approval)
 
-The protocol names stay as U0 defined them. Step 1 settles the exact class names (for example `Processor` and `ThreadedJobRunner`) so `component-methods.md` and U5 agree.
+The protocol names stay as U0 defined them. The classes are `Processor` and `ThreadedJobRunner` (decided 2026-12-16), and `component-methods.md` records them.
 
 ### Create test files
 
@@ -67,7 +67,8 @@ The protocol names stay as U0 defined them. Step 1 settles the exact class names
 - tests/u4_summaries_integration/test_checklist.py
 - tests/u4_summaries_integration/test_report.py
 - tests/u4_summaries_integration/test_evaluate_run.py
-- tests/u4_summaries_integration/test_model_pipeline.py (live, `model` marker, optional, see Step 10)
+- tests/u4_summaries_integration/test_model_pipeline.py (live, `model` marker, written but not run in U4, see Step 10)
+- tests/fixtures/eval/labels.example.json (placeholder filenames only, no real labels)
 
 ### Modify existing test files
 
@@ -92,47 +93,49 @@ No application code goes inside aidlc-docs. No papers (including `eval-papers/`)
 
 ## Step 1: Shared changes (U0 and U2 files)
 
-- [ ] `errors.py`: `ProcessingFailed(step, message)` with both attributes and `str(error)` equal to the message. Keep it a `RuntimeError`.
-- [ ] `models.py`: `JobStatus.detail` and `TimingRecord.paper_label`, both optional with `None` default, so existing records and tests still validate.
-- [ ] `cards.py`: add `on_detail` to `write_card` and `collect_notes`. Call it with "card batch N of M" before each notes request, where M counts the batches done, the current one and those pending, so a split batch raises M. Behavior with `None` is unchanged.
-- [ ] Update `processor.py`'s protocol signature with `on_detail` and `should_stop` optional keywords.
-- [ ] Fix the implementation class names and record them in this plan before Step 6.
-- [ ] Tests for the new fields, `ProcessingFailed`, and the `on_detail` calls. The U0 to U3 suite must still pass unchanged: `uv run pytest --hypothesis-seed=5940` stays at 337 passed, 17 deselected, plus the new tests.
+- [x] `errors.py`: `ProcessingFailed(step, message)` with both attributes and `str(error)` equal to the message. Keep it a `RuntimeError`.
+- [x] `models.py`: `JobStatus.detail` and `TimingRecord.paper_label`, both optional with `None` default, so existing records and tests still validate.
+- [x] `cards.py`: add `on_detail` to `write_card` and `collect_notes`. Call it with "card batch N of M" before each notes request, where M counts the batches done, the current one and those pending, so a split batch raises M. Behavior with `None` is unchanged.
+- [x] Update `processor.py`'s protocol signature with `on_detail` and `should_stop` optional keywords.
+- [x] Implementation class names (decided in the questions file): `Processor` in `processor.py` and `ThreadedJobRunner` in `jobs.py`, beside the protocols.
+- [x] Tests for the new fields, `ProcessingFailed`, and the `on_detail` calls. The U0 to U3 suite must still pass unchanged: `uv run pytest --hypothesis-seed=5940` stays at 337 passed, 17 deselected, plus the new tests.
+  - Result: 344 passed, 17 deselected (337 before, plus 7 new tests in `tests/u0_foundation/test_u4_shared_changes.py` and `tests/u2_paper_cards/test_cards.py`). Ruff format applied with `uvx ruff` (ruff is not a project dependency). The test file for the shared fields is `tests/u0_foundation/test_u4_shared_changes.py`.
 
 ## Step 2: Coverage (US-20, US-21)
 
-- [ ] `coverage.py`: `compute_coverage(papers, sections)` as in `business-logic-model.md` section 2, including the `ValueError` for a paper whose primary section is unknown.
-- [ ] `test_coverage.py`: examples for empty tracker, only not-relevant papers, redundant papers, unknown years, no known years, sections with 0 papers, and the unknown-section error.
-- [ ] `test_coverage_properties.py`: the four coverage properties (PBT-03, PBT-07 generators in `strategies.py`).
+- [x] `coverage.py`: `compute_coverage(papers, sections)` as in `business-logic-model.md` section 2, including the `ValueError` for a paper whose primary section is unknown.
+- [x] `test_coverage.py`: examples for empty tracker, only not-relevant papers, redundant papers, unknown years, no known years, sections with 0 papers, and the unknown-section error.
+- [x] `test_coverage_properties.py`: the four coverage properties (PBT-03, PBT-07 generators in `strategies.py`).
 
 ## Step 3: Timing (US-28)
 
-- [ ] `timing.py`: the constants, `format_record`, `read_records` (skips and counts bad lines), `timed` (ignores append failures), `configuration_of`.
-- [ ] `test_timing.py`: step names, elapsed time recorded once with retries included, append failure ignored, bad line skipped, no field outside the record leaks into the line.
-- [ ] Round trip property for `format_record` and `read_records` (PBT-02).
+- [x] `timing.py`: the constants, `format_record`, `read_records` (skips and counts bad lines), `timed` (ignores append failures), `configuration_of`.
+- [x] `test_timing.py`: step names, elapsed time recorded once with retries included, append failure ignored, bad line skipped, no field outside the record leaks into the line.
+- [x] Round trip property for `format_record` and `read_records` (PBT-02).
 
 ## Step 4: Tracker Updater (US-19, FR-8)
 
-- [ ] `tracker_updater.py`: the constants, the summary and overview prompts with `SOURCE_RULE` and `source_block`, the compact card view, the fit and trimming rules, the text checks in `business-rules.md` section 2, `UpdateKeep`, and `plan_update` for all four label kinds.
-- [ ] Step names `section_summary` and `overview`. Both calls are tool-free with no schema and follow the client's thinking setting.
-- [ ] `test_tracker_updater.py`: each label kind (calls made or not made), sections never renamed, every text check and its failure, `UpdateKeep` reuse on a rerun, trimming order, `StepFailed` when nothing fits, guard wording and block markers, and no quotes in any prompt.
-- [ ] `test_updater_properties.py`: the `plan_update` invariants.
+- [x] `tracker_updater.py`: the constants, the summary and overview prompts with `SOURCE_RULE` and `source_block`, the compact card view, the fit and trimming rules, the text checks in `business-rules.md` section 2, `UpdateKeep`, and `plan_update` for all four label kinds.
+- [x] Step names `section_summary` and `overview`. Both calls are tool-free with no schema and follow the client's thinking setting.
+- [x] `test_tracker_updater.py`: each label kind (calls made or not made), sections never renamed, every text check and its failure, `UpdateKeep` reuse on a rerun, trimming order, `StepFailed` when nothing fits, guard wording and block markers, and no quotes in any prompt.
+- [x] `test_updater_properties.py`: the `plan_update` invariants.
 
 ## Step 5: Markdown export (US-22)
 
-- [ ] `export.py`: `cited_passages` and `render_markdown(view, passages)` with the layout and footnote rules in `business-logic-model.md` section 3, the fixed coverage lines, `quote_warning` and `card_note` wording from U2.
-- [ ] `test_export.py`: layout order, empty tracker, not-relevant group, related sections, unverified quote marking, missing passage text, whitespace collapse, a `"NEW"` citation raising `ValueError`, footnote reuse.
-- [ ] `test_export_properties.py`: footnote numbering, verified quotes appear as stored, determinism, `cited_passages` matches the footnotes.
+- [x] `export.py`: `cited_passages` and `render_markdown(view, passages)` with the layout and footnote rules in `business-logic-model.md` section 3, the fixed coverage lines, `quote_warning` and `card_note` wording from U2.
+- [x] `test_export.py`: layout order, empty tracker, not-relevant group, related sections, unverified quote marking, missing passage text, whitespace collapse, a `"NEW"` citation raising `ValueError`, footnote reuse.
+- [x] `test_export_properties.py`: footnote numbering, verified quotes appear as stored, determinism, `cited_passages` matches the footnotes.
 
 ## Step 6: Processor (US-04, US-08)
 
-- [ ] `processor.py`: the four steps, `UpdateKeep`, `card_embedding_text`, retry loop (up to 2 more on `StepFailed` and `ModelError`, never for comparing or saving), `should_stop` checks, `on_progress` and `on_detail` calls, `timed` around each step, fixed failure messages, commit failure and export failure rules in `business-rules.md` section 5.
-- [ ] `test_processor.py`: step order and progress, retries per step with counts, comparing never rerun, saving never retried, `ComparisonFailed` message used, each failure message, `should_stop`, store unchanged after a failure, commit failure, export failure keeps the paper, timing records per step, `on_detail` passed to `write_card`.
+- [x] `processor.py`: the four steps, `UpdateKeep`, `card_embedding_text`, retry loop (up to 2 more on `StepFailed` and `ModelError`, never for comparing or saving), `should_stop` checks, `on_progress` and `on_detail` calls, `timed` around each step, fixed failure messages, commit failure and export failure rules in `business-rules.md` section 5.
+- [x] `test_processor.py`: step order and progress, retries per step with counts, comparing never rerun, saving never retried, `ComparisonFailed` message used, each failure message, `should_stop`, store unchanged after a failure, commit failure, export failure keeps the paper, timing records per step, `on_detail` passed to `write_card`.
 
 ## Step 7: Job Runner (US-07, US-08)
 
-- [ ] `jobs.py`: the worker thread, `submit` with `Busy` under one lock, `start_job` before work, status updates and copies, `finish_job` always, `stop(timeout)`, `is_busy`, the generic message for unexpected errors.
-- [ ] `test_jobs.py`: `Busy` for a second submit, two simultaneous submits (one wins), `start_job` failure releases busy, `done` and `failed` statuses and how long they stay, `finish_job` on both, a worker error becoming the generic message, `stop` and `should_stop`, the thread stops cleanly. Tests use events, never sleeps that depend on timing.
+- [x] `jobs.py`: the worker thread, `submit` with `Busy` under one lock, `start_job` before work, status updates and copies, `finish_job` always, `stop(timeout)`, `is_busy`, the generic message for unexpected errors.
+  - Result (Steps 2 to 7): 103 tests in `tests/u4_summaries_integration/`, passed in three runs. The full suite gives 447 passed and 17 deselected with `--hypothesis-seed=5940`. `uvx ruff format --check` is clean on all 84 files.
+- [x] `test_jobs.py`: `Busy` for a second submit, two simultaneous submits (one wins), `start_job` failure releases busy, `done` and `failed` statuses and how long they stay, `finish_job` on both, a worker error becoming the generic message, `stop` and `should_stop`, the thread stops cleanly. Tests use events, never sleeps that depend on timing.
 
 ## Step 8: Evaluation records and label file (US-24, US-25, US-29)
 
@@ -145,13 +148,13 @@ No application code goes inside aidlc-docs. No papers (including `eval-papers/`)
 - [ ] `evaluate/checks.py`: `count_check` (independent recount, view and `tracker.md` lines) and `stored_quote_check` (every `QuoteMismatch` kind).
 - [ ] `evaluate/checklist.py`: `write_checklist` and `score_checklist` with the format and marking rules in `business-rules.md` section 7, and a loopback check on `--base-url`.
 - [ ] `evaluate/report.py`: `timing_summary` and `render_report` (settings block, per-paper table, label result, count result, quote result, timing).
-- [ ] `evaluate/__init__.py` and `__main__.py`: `main(argv)` with `run` and `score-checklist`, options `--labels`, `--papers`, `--thinking on|off`, `--report`, `--base-url`, the `eval-data` guard, clearing and recreating `eval-data/`, one failed paper not stopping the run. The default label file is `tests/fixtures/eval/labels.json` (small, committed). The default papers folder is `eval-papers/` at the repo root (git-ignored, never committed); `--papers DIR` overrides it. If a paper named in the label file is missing, the run stops before clearing `eval-data/` with a message naming the file and the folder.
+- [ ] `evaluate/__init__.py` and `__main__.py`: `main(argv)` with `run` and `score-checklist`, options `--labels`, `--papers`, `--thinking on|off`, `--report`, `--base-url`, the `eval-data` guard, clearing and recreating `eval-data/`, one failed paper not stopping the run. The default label file is `tests/fixtures/eval/labels.json`. Only `labels.example.json` (placeholder filenames) is committed until the team writes real labels, and `run` stops with a plain message naming the missing file if the default does not exist. The default papers folder is `eval-papers/` at the repo root (git-ignored, never committed); `--papers DIR` overrides it. If a paper named in the label file is missing, the run stops before clearing `eval-data/` with a message naming the file and the folder.
 - [ ] Tests: `test_checks.py`, `test_checklist.py` (including the mark and score round trip), `test_report.py`, `test_evaluate_run.py` (a full run with `RecordingStore` and the fake model on two small generated PDFs or stubbed `check_upload`, a failed paper, the `data/` folder untouched, the `eval-data` guard, `--thinking` override).
 
 ## Step 10: End-to-end and live tests
 
 - [ ] `test_end_to_end.py`: the scenarios in `business-logic-model.md` section 8, using `RecordingStore`, `FakeModelClient` and the real Processor and Job Runner.
-- [ ] `test_model_pipeline.py` (optional, `model` marker): one small fixture paper through `process` with the real model, checking the four steps finish, the overview and summary pass their checks, and timings are recorded. It runs only on request. If it fails, stop and bring the result back for a decision. Do not build a fallback. Real-store and full live evaluation runs belong to Build and Test.
+- [ ] `test_model_pipeline.py` (`model` marker, written but not run during U4; it runs in Build and Test on a laptop with Ollama and both models): one small fixture paper through `process` with the real model, checking the four steps finish, the overview and summary pass their checks, and timings are recorded. If it fails, stop and bring the result back for a decision. Do not build a fallback. Real-store and full live evaluation runs belong to Build and Test.
 
 ## Step 11: Run checks
 

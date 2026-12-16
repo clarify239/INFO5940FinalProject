@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from hashlib import sha256
 from pydantic import BaseModel, ValidationError
 from research_tracker.errors import OutputLimitReached, StepFailed
@@ -312,12 +313,16 @@ def collect_notes(
     question: str,
     client: ModelClient,
     settings: Settings,
+    on_detail: Callable[[str], None] | None = None,
 ) -> list[BatchNotes]:
     pending = list(batches)
     done_batches = []
     done_notes = []
     while pending:
         batch = pending.pop(0)
+        if on_detail is not None:
+            total = len(done_batches) + 1 + len(pending)
+            on_detail(f"card batch {len(done_batches) + 1} of {total}")
         cap = choose_cap(done_batches + [batch] + pending, question, settings)
         notes = request_notes(client, question, batch, cap, settings)
         if notes is None:
@@ -416,6 +421,7 @@ def write_card(
     question: str,
     client: ModelClient,
     settings: Settings,
+    on_detail: Callable[[str], None] | None = None,
 ) -> Card:
     if not chunks:
         raise StepFailed("The paper has no text passages to write a card from.")
@@ -429,7 +435,7 @@ def write_card(
         MetadataOutput,
     )
     batches = plan_batches(chunks, question, settings)
-    all_notes = collect_notes(batches, question, client, settings)
+    all_notes = collect_notes(batches, question, client, settings, on_detail)
     messages = synthesis_messages(question, all_notes, settings)
     if not fits(messages, SynthesisOutput, settings):
         raise StepFailed(

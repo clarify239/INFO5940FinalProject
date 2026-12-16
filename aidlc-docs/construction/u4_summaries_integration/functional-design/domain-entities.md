@@ -57,7 +57,7 @@ The Redundant row is an interpretation, see `business-rules.md` section 1.
 |---|---|
 | `Footnote` | `number`, `display_name`, `pdf_page`, `text`, `warning: str or None`. Internal to the renderer |
 | Footnote key | A passage citation is keyed by `(paper_id, chunk_id)`. A quote is keyed by `(paper_id, "quote", index in card.quotes)` |
-| Fixed coverage lines | `Total papers: N`, `Redundant papers: N`, one `{section name}: N` line per section, `Publication years: A to B` (or `Publication years: not known`), `Papers with unknown year: N`. The evaluation's count check reads these lines, so their wording is part of the contract with U5 and the evaluation |
+| Fixed coverage lines | A list: `- Total papers: N`, `- Redundant papers: N`, `- Publication years: A to B` (or `not known`), `- Papers with unknown year: N`, then `- Papers per section:` with one nested line `  - {section name}: N` per section, in section ID order. The evaluation's count check reads these lines, so their wording is part of the contract with U5 and the evaluation |
 
 ## 6. Timing entities (`timing.py`)
 
@@ -66,7 +66,7 @@ The Redundant row is an interpretation, see `business-rules.md` section 1.
 | `TIMING_LOG_NAME` | `"timing.jsonl"`, the file name under `settings.data_dir` |
 | `STEPS` | `extracting`, `indexing`, `writing_card`, `comparing`, `updating_tracker` |
 | `format_record(record) -> str` | One JSON line for a `TimingRecord` (no newline inside). U5's store calls this from `append_timing` |
-| `read_records(path) -> list[TimingRecord]` | Reads the log. A line that does not parse is skipped and counted, never fatal |
+| `read_records(path) -> tuple[list[TimingRecord], int]` | Reads the log and returns the records and the number of lines skipped. A line that does not parse is skipped and counted, never fatal. A missing file reads as empty |
 | `timed(store, step, settings, paper_label)` | Context manager. Appends one record with the step's total elapsed seconds, including its retries. A failure to append is logged and ignored, so timing never fails a paper |
 | `configuration_of(settings) -> dict` | `thinking`, `context_length`, `comparison_cap`, `seed_count`, `chunk_bytes`, `embedding_model`, with the model name carried in `model_name` |
 

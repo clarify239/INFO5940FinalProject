@@ -8,7 +8,7 @@ Keep the tracker's summaries and numbers right, run each paper end to end, and m
 
 Inputs: the validated `Classification`, the new `Card`, the question, the store, the client, the settings, and an optional `UpdateKeep`.
 
-1. Read the tracker (`get_tracker_by_id`) and the sections (`list_sections`). The tracker's current overview and each section's name and summary come from here.
+1. Read the tracker (`get_tracker()`, because `plan_update` has no tracker ID and the MVP has one tracker) and its sections (`list_sections`). The tracker's current overview and each section's name and summary come from here.
 2. Branch on `classification.kind`:
    - **Not relevant**: return `TrackerUpdate(overview=<current overview>)` with no model call.
    - **Redundant**: return `TrackerUpdate(updated_section_id=section_id, section_summary=<that section's current summary>, overview=<current overview>)` with no model call.

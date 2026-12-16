@@ -451,3 +451,45 @@ def test_metadata_request_cannot_be_cut_short(reply, settings):
     assert dense_page.strip().startswith(
         messages[1]["content"].split("<<<SOURCE>>>\n")[1][:20]
     )
+
+
+def run_with_details(reply, report):
+    settings = small_settings()
+    pages = long_pages()
+    chunks = chunk_pages(pages, settings)
+    batches = plan_batches(chunks, QUESTION, settings)
+    notes_replies = []
+    for batch in batches:
+        notes_replies.append(reply(empty_notes(batch_code(batch))))
+    quote = "Page 2 reports one careful observation about notes. Page 2"
+    synthesis = good_synthesis(
+        findings=[],
+        no_findings_reason="Nothing relevant.",
+        quotes=[{"text": quote, "pdf_page": 2}],
+    )
+    client = FakeModelClient(
+        {
+            "card_metadata": [reply({"title": None, "authors": None, "year": None})],
+            "card_notes": notes_replies,
+            "card_synthesis": [reply(synthesis)],
+        }
+    )
+    details = []
+    on_detail = details.append if report else None
+    card = write_card(pages, chunks, QUESTION, client, settings, on_detail)
+    return card, details, len(batches)
+
+
+def test_on_detail_reports_each_batch(reply):
+    card, details, count = run_with_details(reply, True)
+    expected = []
+    for number in range(1, count + 1):
+        expected.append(f"card batch {number} of {count}")
+    assert details == expected
+    assert card.quotes[0].status == "verified"
+
+
+def test_on_detail_does_not_change_the_card(reply):
+    plain, _, _ = run_with_details(reply, False)
+    noisy, _, _ = run_with_details(reply, True)
+    assert plain == noisy

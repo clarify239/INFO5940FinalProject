@@ -1529,3 +1529,26 @@ Approve the U4 functional design and continue to the U4 code-generation plan. Fi
 **Context**: CONSTRUCTION, U4 Code Generation, Part 1 Steps 7 to 9. Code generation waits for the answers.
 
 ---
+
+## U4 Code Generation: answers received, Step 1 done
+
+**Timestamp**: 2026-12-16T02:36:29Z
+**User Input**: "Here are our answers to the code-generation questions. Please fill in the [Answer]: tags and then start Step 1.
+
+Q1: Accept the recommendation, Processor and ThreadedJobRunner. Short names that say what each class does.
+Q2: Accept the recommendation, commit only labels.example.json with placeholder filenames. The team hasn't written real labels yet, and placeholders keep the format clear for whoever does.
+Q3: Accept the recommendation, one commit after I approve the generated code, consistent with U2 and U3. If code generation stops partway, commit what exists with a clear message so nothing is lost.
+Q4: Accept the recommendation, write the live pipeline test but don't run it now. It runs during Build and Test on a laptop with Ollama and both models installed."
+**AI Response**: Filled the four [Answer]: tags and updated the plan (class names, labels.example.json, live test written but not run). Step 1 done: ProcessingFailed(step, message), JobStatus.detail, TimingRecord.paper_label, optional on_detail on write_card and collect_notes ("card batch N of M", N counts batches done plus the current, M adds pending), and the processor protocol now has on_detail and should_stop. New tests: tests/u0_foundation/test_u4_shared_changes.py and two on_detail tests in tests/u2_paper_cards/test_cards.py. Full suite: 344 passed, 17 deselected (was 337). One command of mine hung on a stray cat waiting for input and was stopped; none of its edits had run, and they were redone with the edit tool. No commit made (Q3 A). Amber Wang still reviews the write_card change.
+**Context**: CONSTRUCTION, U4 Code Generation, Part 2, Step 1.
+
+---
+
+## U4 Code Generation: Steps 2 to 7 done
+
+**Timestamp**: 2026-12-16T03:02:07Z
+**User Input**: "keep it as is and keep the decision in teh design, now contyinue to steps 2 to 7 and send the test results"
+**AI Response**: Recorded the batch-progress decision (the total may grow when a batch is split; the number never goes back) as section 12 of business-rules.md. Generated Steps 2 to 7: research_tracker/coverage.py, timing.py, tracker_updater.py, export.py, processor.py (Processor), jobs.py (ThreadedJobRunner), and 103 tests in tests/u4_summaries_integration/. Full suite: 447 passed, 17 deselected with --hypothesis-seed=5940; the U4 folder passed in three separate runs. ruff format check clean. Small differences from the design text, recorded in domain-entities.md and business-logic-model.md: read_records returns (records, skipped); the coverage lines are a nested list; plan_update reads the one tracker with get_tracker() because its fixed signature has no tracker ID. The Processor does not time the saving step. No commit made (Q3 A).
+**Context**: CONSTRUCTION, U4 Code Generation, Part 2, Steps 2 to 7.
+
+---

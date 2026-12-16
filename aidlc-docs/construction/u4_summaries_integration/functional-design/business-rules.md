@@ -123,3 +123,7 @@ No requirement or story changes. FR-8, FR-9, FR-10, FR-11, FR-13, FR-16, FR-17 a
 | PBT-08 shrinking and reproducibility | Applies to the code: tests run with `--hypothesis-seed=5940` as for U1 to U3 |
 | PBT-09 framework | Hypothesis, already set up in U0 |
 | Security Baseline, Resiliency Baseline | Off (state file) |
+
+## 12. Card batch progress text (decided 2026-12-16)
+
+`on_detail` text for card writing is "card batch N of M", where N is the number of batches finished plus the one now running, and M adds the batches still pending. When a request is cut short and its batch is split in two, the number stays the same and the total grows by one, so the user can see "card batch 3 of 8", then "card batch 3 of 9", then "card batch 4 of 9". The number never goes backwards. The team considered a "(split to fit)" label and kept the plain text, because the changing total is accurate and splits should be rare. Tests assert this sequence.

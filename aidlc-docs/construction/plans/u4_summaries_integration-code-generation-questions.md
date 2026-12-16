@@ -11,7 +11,7 @@ B) `PipelineProcessor` and `BackgroundJobRunner`.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Accept the recommendation, Processor and ThreadedJobRunner. Short names that say what each class does.
 
 ## Question 2: Label file before real labels exist
 The evaluation reads `tests/fixtures/eval/labels.json`, but the team has not chosen papers or labels. Tests need a valid file to load.
@@ -22,7 +22,7 @@ B) Commit a placeholder `labels.json` now, replaced later.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Accept the recommendation, commit only labels.example.json with placeholder filenames. The team hasn't written real labels yet, and placeholders keep the format clear for whoever does.
 
 ## Question 3: Commits during code generation
 U2 and U3 were committed once after approval. U4 has 12 steps.
@@ -33,7 +33,7 @@ B) A commit after each of Steps 1 to 10, pushed only on your instruction.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Accept the recommendation, one commit after I approve the generated code, consistent with U2 and U3. If code generation stops partway, commit what exists with a clear message so nothing is lost.
 
 ## Question 4: Optional live pipeline test (Step 10)
 `test_model_pipeline.py` needs Ollama running with the model and embedding model installed, and one small PDF fixture. I cannot assume this laptop has them.
@@ -46,4 +46,4 @@ C) Skip the live test in U4 and leave it to Build and Test.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Accept the recommendation, write the live pipeline test but don't run it now. It runs during Build and Test on a laptop with Ollama and both models installed.
