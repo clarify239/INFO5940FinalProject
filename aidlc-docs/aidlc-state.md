@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Code Generation, Part 2 (Steps 1 and 2 of 13 done)
+- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Code Generation, Part 2 (Steps 1 to 4 of 13 done)
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -75,7 +75,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 - [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [x] (approved 2026-12-16 by Claire Cheng as U4 owner on behalf of the team) · Code Generation [x] (plan approved 2026-12-16 with the eval-papers change; generated code approved 2026-12-16) · Owner: Claire Cheng (cqc6) · Reviewer: Amber Wang (review complete 2026-12-16, approved with follow-ups)
-- [ ] U5 Interface and Persistence: Functional Design [x] (approved 2026-12-16 by owner Monisha Bommu; Tianran Song's review still to be recorded) · Code Generation [ ] (plan approved 2026-12-16; Steps 1 and 2 of 13 done) · Owner: Monisha Bommu (mrb359), named 2026-12-16 · Reviewer: Tianran Song (ts667), named 2026-12-16
+- [ ] U5 Interface and Persistence: Functional Design [x] (approved 2026-12-16 by owner Monisha Bommu; Tianran Song's review still to be recorded) · Code Generation [ ] (plan approved 2026-12-16; Steps 1 to 4 of 13 done) · Owner: Monisha Bommu (mrb359), named 2026-12-16 · Reviewer: Tianran Song (ts667), named 2026-12-16
 
 ### OPERATIONS PHASE
 
@@ -85,7 +85,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: U5 Functional Design approved 2026-12-16 by owner Monisha Bommu (design in `construction/u5_interface_persistence/functional-design/`); reviewer Tianran Song's review still to be recorded
-- **Next Stage**: U5 Code Generation Step 3 (SQLite layer)
+- **Next Stage**: U5 Code Generation Step 5 (the real TrackerStore)
 - **Status**: U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U2 and U3 were reviewed by Claire Cheng (cqc6) on 2026-12-15 and approved with follow-ups (see Open follow-ups). The deterministic suite gives 524 passed and 18 deselected (live-model tests, including the U4 live test, which has not been run) with `uv run pytest --hypothesis-seed=5940`, rerun three times on 2026-12-15 with the same result. The earlier 133-test run, which included the seven U0/U1 live-model checks, passed before U2 and U3 were added. U2 live-model results are in `u2_paper_cards/code/verification-summary.md`. After Step 8a, U3 live checks 1 and 3 passed with thinking off and on; check 2 was not rerun. The app still shows only the Foundation page. U4 functional design has started: all 24 questions are answered and the three design documents are in `construction/u4_summaries_integration/functional-design/`, approved 2026-12-16. No U4 code exists. U5 and integrated Build and Test are pending. Earlier stage history is in audit.md.
 
 ## Final-project continuation

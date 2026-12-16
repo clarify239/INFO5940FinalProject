@@ -1823,3 +1823,21 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 2 complete
 
 ---
+
+## U5 Code Generation - Commit and Step 3 Complete
+
+**Timestamp**: 2026-12-16T20:03:28Z
+**User Input**: "i think lets commit those and then continue"
+**AI Response**: "Committed Steps 1 and 2 as db8d03c and pushed to main. Step 3: added research_tracker/storage/schema.sql (six tables, user_version 1) and research_tracker/storage/db.py (Database with per-thread connections, pragmas, schema creation in one transaction, SchemaMismatch, BEGIN IMMEDIATE transactions, row helpers). Added test_db.py (11) and test_db_properties.py (2, PBT-02 row round trip and PBT-03 column copies). Full suite 576 passed, 18 deselected. Not committed."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 3 complete
+
+---
+
+## U5 Code Generation - Step 4 Complete
+
+**Timestamp**: 2026-12-16T20:07:06Z
+**User Input**: "continue with step 4"
+**AI Response**: "Added research_tracker/storage/files.py (Files and write_replacing: PDFs named only by sha256 digest, atomic tracker.md replacement through unique temporary names, orphan-PDF and temporary-file cleanup, timing log lines) and tests/u5_interface_persistence/test_files.py (15 passed). Full suite 591 passed, 18 deselected. Noted a Windows risk: os.replace can fail while tracker.md is held open by another process. Not committed."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 4 complete
+
+---

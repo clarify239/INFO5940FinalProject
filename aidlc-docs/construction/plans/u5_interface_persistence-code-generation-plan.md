@@ -112,15 +112,17 @@ No application code goes inside `aidlc-docs/`. No papers, generated databases, `
 
 ## Step 3: SQLite layer (domain-entities.md §2)
 
-- [ ] `storage/schema.sql` with the six tables, keys, checks and `PRAGMA user_version = 1`.
-- [ ] `storage/db.py`: one connection per thread, foreign keys on, WAL, 5-second busy timeout, schema creation for an empty database, `SchemaMismatch` for any other version, row-to-model helpers.
-- [ ] `test_db.py`: new database at version 1, a mismatched version stops with the exact message, separate connections per thread, foreign keys enforced.
-- [ ] `test_db_properties.py`: `PaperRecord` row round trip (PBT-02), and the `kind` and `year` columns always match the JSON (PBT-03).
+- [x] `storage/schema.sql` with the six tables, keys, checks and `PRAGMA user_version = 1`.
+- [x] `storage/db.py`: one connection per thread, foreign keys on, WAL, 5-second busy timeout, schema creation for an empty database, `SchemaMismatch` for any other version, row-to-model helpers.
+- [x] `test_db.py`: new database at version 1, a mismatched version stops with the exact message, separate connections per thread, foreign keys enforced.
+- [x] `test_db_properties.py`: `PaperRecord` row round trip (PBT-02), and the `kind` and `year` columns always match the JSON (PBT-03).
+  - Result: `storage/schema.sql` creates the six tables and sets `user_version` 1; `storage/db.py` holds `Database` (per-thread connections in autocommit mode with `check_same_thread=False` so `close()` can close them all; `busy_timeout` 5000, foreign keys, WAL; schema created in one transaction on an empty file; `SchemaMismatch` for any other version or for unversioned tables; `transaction()` with `BEGIN IMMEDIATE`) and the row helpers (`paper_row`, `INSERT_PAPER`, `paper_from_row`, `tracker_from_row`, `section_from_row`, `notice_from_row`). `test_db.py` (11) and `test_db_properties.py` (2) pass, including the SQL-injection-as-data check. Full suite: 576 passed, 18 deselected. Format and `git diff --check` clean.
 
 ## Step 4: Files (domain-entities.md §1)
 
-- [ ] `storage/files.py`: create folders, write a PDF by hash through a temporary name, delete a PDF, write `tracker.md` through a unique temporary name and `os.replace`, remove `tracker.md.*.tmp`, list orphan PDFs, append a timing line.
-- [ ] `test_files.py`: atomic replace, two writers never collide, temporary leftovers removed, only `{sha256}.pdf` names kept.
+- [x] `storage/files.py`: create folders, write a PDF by hash through a temporary name, delete a PDF, write `tracker.md` through a unique temporary name and `os.replace`, remove `tracker.md.*.tmp`, list orphan PDFs, append a timing line.
+- [x] `test_files.py`: atomic replace, two writers never collide, temporary leftovers removed, only `{sha256}.pdf` names kept.
+  - Result: `storage/files.py` holds `Files` (folder and file names, `create_folders`, `pdf_path` that accepts only a 64-character lowercase hex digest, `write_pdf`, `delete_pdf`, `remove_orphan_pdfs`, `write_tracker_md`, `read_tracker_md`, `remove_temporary_files`, `append_timing_line`) and `write_replacing` (unique temporary name, `fsync`, `os.replace`, temporary removed on failure). PDF temporary files live in `pdfs/`, so the orphan-PDF rule removes them too. `test_files.py`: 15 passed. Full suite: 591 passed, 18 deselected. Format and `git diff --check` clean. Risk to watch on Windows: `os.replace` can fail while another process holds `tracker.md` open; `test_two_writers_never_collide` covers it and runs in the non-blocking Windows CI job.
 
 ## Step 5: The real `TrackerStore` (business-logic-model.md §1 to §5)
 
