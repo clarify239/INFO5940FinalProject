@@ -1,0 +1,69 @@
+<details id="paper-{{ paper.paper_id }}" {% if paper.paper_id == newest %}open{% endif %}>
+  <summary>{{ paper.display_name }} - {{ label_text(paper, sections, names) }}</summary>
+  <p><strong>Title:</strong> {{ paper.card.title or "unavailable" }}</p>
+  <p><strong>Authors:</strong> {{ paper.card.authors | join(", ") if paper.card.authors else "unavailable" }}</p>
+  <p><strong>Year:</strong> {{ paper.card.year if paper.card.year is not none else "unavailable" }}</p>
+  <p><strong>Label:</strong> {{ label_text(paper, sections, names) }}</p>
+  <p><strong>Reason:</strong> {{ paper.classification.reason }}</p>
+  {% if paper.classification.citations %}
+  <div class="label-evidence">
+    <strong>Label evidence</strong>
+    {% for ref in paper.classification.citations %}
+      {% set passage = passages.get((ref.paper_id, ref.chunk_id)) %}
+      {% include "_citation.html" %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if paper.classification.related_section_ids %}
+  <p><strong>Related sections:</strong>
+    {% for section_id in paper.classification.related_section_ids %}
+      <a href="#section-{{ section_id }}">{{ sections.get(section_id, "section " ~ section_id) }}</a>
+    {% endfor %}
+  </p>
+  {% endif %}
+  {% if paper.classification.kind == "redundant" %}
+  <p><a href="#paper-{{ paper.classification.redundant_with_paper_id }}">Redundant with {{ names.get(paper.classification.redundant_with_paper_id, "paper " ~ paper.classification.redundant_with_paper_id) }}</a></p>
+  {% endif %}
+  <p><strong>Methods:</strong> {{ paper.card.methods }}</p>
+  <p><strong>Limitations:</strong> {{ paper.card.limitations }}</p>
+  <h3>Findings</h3>
+  {% if paper.card.findings %}
+  <ul>
+    {% for finding in paper.card.findings %}
+    <li>
+      {{ finding.text }}
+      {% for ref in finding.passages %}
+        {% set passage = passages.get((ref.paper_id, ref.chunk_id)) %}
+        {% include "_citation.html" %}
+      {% endfor %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{{ paper.card.no_findings_reason or "Not stated in the paper" }}</p>
+  {% endif %}
+  <h3>Quotes</h3>
+  {% for quote in paper.card.quotes %}
+  <blockquote class="{% if quote.status == 'verified' %}verified{% else %}unverified{% endif %}">
+    <p>{{ quote.text }}</p>
+    {% if quote.status == 'verified' %}
+    <p class="quote-status">Verified on PDF p. {{ quote.pdf_page }}</p>
+    {% else %}
+    <p class="quote-status">Not verified</p>
+    {% if quote.status == 'too_short' %}
+    <p>Not verified: quote too short to locate reliably</p>
+    {% else %}
+    <p>Not verified: not found on PDF page {{ quote.pdf_page }} of {{ paper.display_name }}</p>
+    {% endif %}
+    {% endif %}
+    <a href="/papers/{{ paper.paper_id }}/pdf#page={{ quote.pdf_page }}">Open PDF at page {{ quote.pdf_page }}</a>
+  </blockquote>
+  {% endfor %}
+  {% set ns = namespace(verified=false) %}
+  {% for quote in paper.card.quotes %}
+    {% if quote.status == 'verified' %}{% set ns.verified = true %}{% endif %}
+  {% endfor %}
+  {% if not ns.verified %}
+  <p class="card-note">No quotes could be verified</p>
+  {% endif %}
+</details>

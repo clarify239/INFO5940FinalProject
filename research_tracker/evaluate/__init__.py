@@ -1,6 +1,7 @@
 """the evaluation command. it runs labeled papers through the real pipeline."""
 
 import argparse
+import logging
 import shutil
 import sys
 from pathlib import Path
@@ -34,6 +35,9 @@ DEFAULT_LABELS = Path("tests/fixtures/eval/labels.json")
 DEFAULT_PAPERS = Path("eval-papers")
 CHECKLIST_NAME = "quote-checklist.md"
 REPORT_NAME = "report.md"
+PRESERVED_EVAL_FILES = (REPORT_NAME, TIMING_LOG_NAME, CHECKLIST_NAME)
+
+log = logging.getLogger(__name__)
 
 __all__ = ["EvaluationError", "main", "run"]
 
@@ -64,9 +68,22 @@ def clear_eval_folder(settings: Settings) -> Path:
             f"The evaluation only uses a folder named {EVAL_FOLDER}, "
             f"not {folder}. Your real data folder was not touched."
         )
+    preserved = {}
+    previous = {}
     if folder.exists():
+        for name in PRESERVED_EVAL_FILES:
+            path = folder / name
+            if path.is_file():
+                if name == TIMING_LOG_NAME:
+                    previous["timing.previous.jsonl"] = path.read_bytes()
+                else:
+                    preserved[name] = path.read_bytes()
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
+    for name, data in preserved.items():
+        (folder / name).write_bytes(data)
+    for name, data in previous.items():
+        (folder / name).write_bytes(data)
     return folder
 
 
@@ -81,6 +98,13 @@ def process_paper(store, processor, tracker_id, entry, papers_dir, settings):
         return PaperOutcome(filename=name, status="failed", failure=error.message)
     except ProcessingFailed as error:
         return PaperOutcome(filename=name, status="failed", failure=error.message)
+    except Exception:
+        log.exception("paper %s failed in an unexpected way", name)
+        return PaperOutcome(
+            filename=name,
+            status="failed",
+            failure="Something went wrong while processing this paper.",
+        )
     return PaperOutcome(filename=name, status="saved", paper_id=record.paper_id)
 
 

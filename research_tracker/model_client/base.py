@@ -43,6 +43,7 @@ class ModelReply(Record):
 
 
 class ModelClient(Protocol):
+    def check_ready(self) -> None: ...
     def chat(
         self,
         step: str,

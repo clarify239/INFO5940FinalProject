@@ -1,0 +1,9 @@
+<details class="cite">
+  <summary>{{ citation_tag(ref, passage) }}</summary>
+  {% if passage %}
+  <p>{{ passage.text }}</p>
+  {% else %}
+  <p>{{ no_passage }}</p>
+  {% endif %}
+  <a href="/papers/{{ ref.paper_id }}/pdf#page={{ ref.pdf_page }}" target="_blank" rel="noopener">Open PDF at page {{ ref.pdf_page }}</a>
+</details>

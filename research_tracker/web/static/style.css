@@ -1,0 +1,10 @@
+body { font-family: sans-serif; line-height: 1.45; margin: 0; background: #f7f7f4; color: #1f1f1f; }
+main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+details { border: 1px solid #aaa; padding: .5rem .75rem; margin: .5rem 0; background: white; }
+summary { cursor: pointer; }
+.notice, .card-note { border: 2px dashed #555; padding: .75rem; }
+blockquote { border-left: 4px solid #777; margin-left: 0; padding-left: 1rem; }
+blockquote.unverified { border: 2px dashed #555; padding: .75rem; }
+.quote-status { font-weight: bold; }
+.cite { margin: .25rem 0; }
+#upload { border: 1px solid #bbb; padding: 1rem; background: white; }

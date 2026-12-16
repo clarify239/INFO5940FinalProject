@@ -37,9 +37,9 @@ Our team will meet once every 2–4 days on Zoom to review progress, resolve des
 
 ## Current implementation
 
-U0 Foundation, U1 PDF and retrieval, U2 paper cards and U3 comparison are complete and approved as library code. U4 (summaries, coverage, export, the paper processor, the job runner and the evaluation command) is generated and waiting for approval. The app currently shows only the Foundation page. The upload interface and saved trackers will be added in U5.
+U0 through U4 are complete. U5 provides the real SQLite and file store, the server-rendered tracker pages, PDF and export routes, job polling and start-up recovery.
 
-## Install and run Foundation
+## Install and run the app
 
 Install Git, Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run these commands in the cloned repository.
 
@@ -50,7 +50,9 @@ cp .env.example .env
 uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. The status page works without Ollama. Stop the server with Ctrl+C. The app does not create a tracker or save papers in Foundation.
+Open http://127.0.0.1:8000. Creating a tracker and reading saved cards do not call Ollama. Uploading a PDF checks Ollama once and needs JavaScript for progress. Stop the server with Ctrl+C.
+
+The app stores one tracker under `RESEARCH_TRACKER_DATA_DIR` or `data/` by default. PDFs, SQLite data and `tracker.md` stay in that local folder. A fresh setup should use a new data folder or an empty `data/`.
 
 ## Set up the local models
 
@@ -143,4 +145,4 @@ To include all implemented U0 and U1 checks, including local-model tests, run th
 uv run pytest -m "" --hypothesis-seed=5940
 ```
 
-`uv run pytest --hypothesis-seed=5940` currently gives 524 passed and 18 deselected (the deselected tests are the live-model checks, which need Ollama). The U0 and U1 live-model checks passed earlier, in the 133-test run. Live-model results for U2 and U3 are in their verification summaries. The U4 live test is written but has not been run. U5, integrated Build and Test and full-product evaluation are still pending.
+`uv run pytest --hypothesis-seed=5940` currently gives 660 passed, 2 skipped and 18 deselected. The deselected tests are live-model checks that need Ollama. Integrated Build and Test, full-product evaluation and the manual browser check remain pending.

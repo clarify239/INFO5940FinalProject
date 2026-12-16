@@ -2,7 +2,7 @@ from collections import deque
 from copy import deepcopy
 from hashlib import sha256
 from pydantic import BaseModel
-from research_tracker.errors import ScriptExhausted
+from research_tracker.errors import OllamaUnavailable, ScriptExhausted
 from research_tracker.model_client.base import (
     Message,
     ModelReply,
@@ -16,10 +16,12 @@ class FakeModelClient:
         self,
         scripts: dict[str, list[ModelReply | Exception]] | None = None,
         dimension: int = 4,
+        ready_error: OllamaUnavailable | None = None,
     ):
         if dimension <= 0:
             raise ValueError("fake embedding dimension must be positive")
         self.dimension = dimension
+        self.ready_error = ready_error
         self._scripts = {}
         for step, items in (scripts or {}).items():
             self._scripts[step] = deque(deepcopy(items))
@@ -28,6 +30,10 @@ class FakeModelClient:
     @property
     def calls(self) -> tuple[dict, ...]:
         return tuple(deepcopy(self._calls))
+
+    def check_ready(self) -> None:
+        if self.ready_error is not None:
+            raise self.ready_error
 
     def chat(
         self,

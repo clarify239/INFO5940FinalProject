@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ tracker.question }}{% endblock %}
+{% block content %}
+<header>
+  <h1>{{ tracker.question }}</h1>
+  <p>{{ view.coverage.total_count }} of 10 papers</p>
+  <a href="/trackers/{{ tracker.tracker_id }}/export">Export tracker.md</a>
+</header>
+<p>These assessments cover only the uploaded papers, not the research field.</p>
+{% for notice in view.notices %}
+<section class="notice">
+  <p>{{ notice.original_filename }} was still processing when the app closed, so it was not saved. Upload it again to retry.</p>
+  <form method="post" action="/notices/{{ notice.notice_id }}/dismiss">
+    <button type="submit">Dismiss</button>
+  </form>
+</section>
+{% endfor %}
+<section id="upload">
+  <input id="pdf-file" type="file" accept="application/pdf">
+  <button id="upload-button" type="button">Upload</button>
+  <p id="status-line"></p>
+  <p id="detail-line"></p>
+  <p id="elapsed-line"></p>
+  <p id="message-line"></p>
+  <noscript><p>JavaScript is required to upload PDFs and show progress.</p></noscript>
+</section>
+{% if view.coverage.total_count == 0 %}
+<p>Upload a PDF to start.</p>
+{% else %}
+<section>
+  <h2>Overview</h2>
+  <p>{{ tracker.overview or "No overview yet." }}</p>
+</section>
+<section>
+  <h2>Coverage</h2>
+  <p>Total papers: {{ view.coverage.total_count }}</p>
+  <p>Redundant papers: {{ view.coverage.redundant_count }}</p>
+  <p>Publication years:
+    {% if view.coverage.earliest_year is none %}not known
+    {% else %}{{ view.coverage.earliest_year }} to {{ view.coverage.latest_year }}{% endif %}
+  </p>
+  <p>Papers with unknown year: {{ view.coverage.unknown_year_count }}</p>
+  <h3>Papers per section</h3>
+  <ul>
+    {% for section in view.sections %}
+    <li>{{ section.name }}: {{ view.coverage.section_counts.get(section.section_id, 0) }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% for section in view.sections %}
+<section id="section-{{ section.section_id }}">
+  <h2>{{ section.name }} ({{ view.coverage.section_counts.get(section.section_id, 0) }} papers)</h2>
+  <p>{{ section.summary or "No summary yet." }}</p>
+  {% for paper in view.papers %}
+    {% if paper.primary_section_id == section.section_id %}
+      {% include "_card.html" %}
+    {% endif %}
+  {% endfor %}
+</section>
+{% endfor %}
+<section>
+  <h2>Not relevant or relevance unclear</h2>
+  {% if view.not_relevant %}
+    {% for paper in view.not_relevant %}
+      {% include "_card.html" %}
+    {% endfor %}
+  {% else %}
+  <p>None.</p>
+  {% endif %}
+</section>
+{% endif %}
+<footer>
+  <p>PDF p. N means page N of the PDF file, which may differ from the page number printed in the paper.</p>
+</footer>
+<script>
+window.trackerStatus = {{ status.model_dump() | tojson }};
+window.trackerId = {{ tracker.tracker_id }};
+</script>
+<script src="/static/poll.js"></script>
+{% endblock %}

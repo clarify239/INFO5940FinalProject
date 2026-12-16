@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Create tracker{% endblock %}
+{% block content %}
+<h1>Create a research tracker</h1>
+<p>Build a text-based tracker from the PDFs you upload.</p>
+<form method="post" action="/trackers">
+  <label for="question">Research question</label>
+  <input id="question" name="question" maxlength="500" required>
+  <button type="submit">Create tracker</button>
+</form>
+{% endblock %}

@@ -1,0 +1,39 @@
+import logging
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.templating import Jinja2Templates
+
+log = logging.getLogger(__name__)
+
+
+def register_error_handlers(application: FastAPI, templates: Jinja2Templates) -> None:
+    @application.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        message = "Choose a PDF file to upload."
+        if request.url.path == "/trackers":
+            message = "Enter a research question."
+        return respond(request, 400, message)
+
+    @application.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException):
+        return respond(request, exc.status_code, str(exc.detail))
+
+    @application.exception_handler(Exception)
+    async def unexpected(request: Request, exc: Exception):
+        log.exception("unexpected web request error")
+        return respond(
+            request,
+            500,
+            "Something went wrong. Check the terminal for details.",
+        )
+
+    def respond(request: Request, status: int, message: str):
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"error": message}, status_code=status)
+        return templates.TemplateResponse(
+            request=request,
+            name="error.html",
+            context={"message": message},
+            status_code=status,
+        )
