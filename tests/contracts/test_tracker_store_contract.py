@@ -88,18 +88,17 @@ def test_duplicate_commit_rejected(store_factory, draft_factory):
     assert store.paper_count(tracker) == 1
 
 
-def test_failed_save_keeps_snapshot(store_factory, draft_factory):
+def test_failed_save_keeps_snapshot(store_factory, draft_factory, break_next_commit):
     store = store_factory()
     tracker = store.create_tracker("Question")
     store.commit(tracker, draft_factory("old"))
     before = store.list_papers(tracker)
-    store.fail_before_commit = True
+    break_next_commit(store)
     failed = draft_factory("failed")
     with pytest.raises(RuntimeError):
         store.commit(tracker, failed)
     assert store.list_papers(tracker) == before
     assert not store.paper_exists(tracker, failed.extracted.sha256)
-    store.fail_before_commit = False
     assert store.commit(tracker, failed).paper_id == 2
 
 
@@ -170,3 +169,91 @@ def test_bad_chunks_leave_no_paper(store_factory, draft_factory, defect):
         store.commit(tracker, draft)
     assert store.paper_count(tracker) == 0
     assert not store.list_sections(tracker)
+
+
+# u5 additions: jobs, notices, cleanup, tracker view and the commit-failure rule.
+
+
+def test_failed_commit_leaves_no_trace(store_factory, draft_factory, break_next_commit):
+    # u4 commit-failure design: commit removes its own partial writes.
+    store = store_factory()
+    tracker = store.create_tracker("Question")
+    failed = draft_factory("failed")
+    break_next_commit(store)
+    with pytest.raises(RuntimeError):
+        store.commit(tracker, failed)
+    assert store.list_papers(tracker) == [] and store.list_sections(tracker) == []
+    assert store.get_passage(1, "p1-c1") is None
+    assert store.get_tracker().overview == ""
+    assert store.cleanup_uncommitted() == []
+
+
+def test_jobs_become_notices_only_when_left_open(store_factory):
+    store = store_factory()
+    tracker = store.create_tracker("Question")
+    finished = store.start_job(tracker, "a" * 64, "done.pdf")
+    lost = store.start_job(tracker, "b" * 64, "lost.pdf")
+    store.finish_job(finished)
+    assert store.list_notices(tracker) == []
+    notices = store.cleanup_uncommitted()
+    assert [(n.notice_id, n.original_filename) for n in notices] == [(lost, "lost.pdf")]
+    assert store.list_notices(tracker) == notices
+    assert store.tracker_view(tracker).notices == notices
+    store.dismiss_notice(lost)
+    store.dismiss_notice(lost)
+    assert store.list_notices(tracker) == []
+    assert store.cleanup_uncommitted() == []
+
+
+def test_cleanup_keeps_committed_papers(store_factory, draft_factory):
+    store = store_factory()
+    tracker = store.create_tracker("Question")
+    paper = store.commit(tracker, draft_factory())
+    store.cleanup_uncommitted()
+    assert store.get_paper(paper.paper_id) == paper
+    assert store.get_passage(paper.paper_id, "p1-c1") is not None
+
+
+def test_tracker_view_splits_relevant_and_not_relevant(store_factory, draft_factory):
+    store = store_factory()
+    tracker = store.create_tracker("Question")
+    first = store.commit(tracker, draft_factory("first"))
+    off = store.commit(tracker, draft_factory("off", kind="not_relevant"))
+    view = store.tracker_view(tracker)
+    assert view.tracker.question == "Question"
+    assert [p.paper_id for p in view.papers] == [first.paper_id]
+    assert [p.paper_id for p in view.not_relevant] == [off.paper_id]
+    assert [s.section_id for s in view.sections] == [first.primary_section_id]
+    assert view.coverage.total_count == 2
+    assert view.coverage.section_counts == {first.primary_section_id: 1}
+
+
+def test_pdf_path_and_tracker_md_are_real_store_only(
+    store_factory, draft_factory, store_kind
+):
+    if store_kind == "fake":
+        pytest.skip("the in-memory fake writes no files")
+    store = store_factory()
+    tracker = store.create_tracker("Question")
+    draft = draft_factory()
+    paper = store.commit(tracker, draft)
+    assert store.pdf_path(paper.paper_id).read_bytes() == draft.extracted.data
+    assert store.pdf_path(999) is None
+    text = store.write_tracker_md(tracker).read_text(encoding="utf-8")
+    assert text.startswith("# Question")
+
+
+def test_failed_commit_removes_its_pdf(
+    store_factory, draft_factory, break_next_commit, store_kind
+):
+    if store_kind == "fake":
+        pytest.skip("the in-memory fake writes no files")
+    store = store_factory()
+    tracker = store.create_tracker("Question")
+    failed = draft_factory("failed")
+    break_next_commit(store)
+    with pytest.raises(RuntimeError):
+        store.commit(tracker, failed)
+    assert not store.files.pdf_path(failed.extracted.sha256).exists()
+    staged = store.db.execute("SELECT count(*) FROM staged_papers").fetchone()[0]
+    assert staged == 0

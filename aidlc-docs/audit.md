@@ -1850,3 +1850,12 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 5 complete
 
 ---
+
+## U5 Code Generation - Commit and Step 6 Complete
+
+**Timestamp**: 2026-12-16T20:13:35Z
+**User Input**: "commit step 5 then continue with step 6"
+**AI Response**: "Committed Step 5 as 2d4abad and pushed to main. Step 6: tests/conftest.py now parametrizes store_factory over the fake and the real store (store_kind fixture; real store in its own temporary folder with real Chroma) and adds break_next_commit (fake: fail_before_commit for one commit; real: one-shot failing _save_rows after the PDF and Chroma writes). Only the contract tests use store_factory. test_failed_save_keeps_snapshot uses the helper. Added contract cases for failed-commit cleanup, jobs and notices, cleanup keeping committed papers, tracker view, and two real-store-only cases (skipped for the fake). Contract suite 42 passed, 2 skipped; full suite 647 passed, 2 skipped, 18 deselected. Not committed."
+**Context**: CONSTRUCTION - U5 Code Generation, Part 2, Step 6 complete
+
+---

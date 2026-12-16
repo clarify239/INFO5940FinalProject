@@ -137,8 +137,9 @@ No application code goes inside `aidlc-docs/`. No papers, generated databases, `
 
 ## Step 6: Shared contract tests on both stores
 
-- [ ] `tests/conftest.py`: `store_factory` runs each contract test against the fake and the real store (real Chroma in a temporary folder), and `break_next_commit` (decision 1).
-- [ ] `test_tracker_store_contract.py`: switch to the helper; add jobs, notices, `cleanup_uncommitted`, `tracker_view` and the "commit fails after the PDF is written" case (U4 commit-failure design); mark real-only cases.
+- [x] `tests/conftest.py`: `store_factory` runs each contract test against the fake and the real store (real Chroma in a temporary folder), and `break_next_commit` (decision 1).
+- [x] `test_tracker_store_contract.py`: switch to the helper; add jobs, notices, `cleanup_uncommitted`, `tracker_view` and the "commit fails after the PDF is written" case (U4 commit-failure design); mark real-only cases.
+  - Result: `tests/conftest.py` adds `store_kind` (`fake`, `real`), a parametrized `store_factory` (the real store gets its own temporary data folder and real Chroma, and is closed at teardown) and `break_next_commit` (fake: sets `fail_before_commit` for one commit; real: replaces `_save_rows` once, after the PDF and Chroma writes). Only the contract tests use `store_factory`, so no other unit's tests changed. `test_failed_save_keeps_snapshot` uses the helper. New cases: failed commit leaves no trace, jobs become notices only when left open, cleanup keeps committed papers, tracker view split; real-store-only cases (skipped for the fake): PDF path and `tracker.md`, failed commit removes its PDF and staged row. Contract suite: 42 passed, 2 skipped (all 15 original cases pass on the real store too). Full suite: 647 passed, 2 skipped, 18 deselected. Format, `ruff check --select F` and `git diff --check` clean.
 
 ## Step 7: U4 runner change (follow-up 1)
 
