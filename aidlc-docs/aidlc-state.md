@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U4 Summaries, Coverage, Export, Evaluation and Integration Functional Design
+- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Functional Design
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -84,8 +84,8 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U4 Code Generation approved (2026-12-16), committed and pushed
-- **Next Stage**: U5 functional design
+- **Current Stage**: U5 Functional Design started (2026-12-16): plan and 22 questions in `construction/plans/u5_interface_persistence-functional-design-plan.md`, waiting for answers
+- **Next Stage**: U5 functional design documents, after the answers
 - **Status**: U0, U1, U2 and U3 are complete: functional design, code and generated-code approval are done for each. U2 and U3 were reviewed by Claire Cheng (cqc6) on 2026-12-15 and approved with follow-ups (see Open follow-ups). The deterministic suite gives 524 passed and 18 deselected (live-model tests, including the U4 live test, which has not been run) with `uv run pytest --hypothesis-seed=5940`, rerun three times on 2026-12-15 with the same result. The earlier 133-test run, which included the seven U0/U1 live-model checks, passed before U2 and U3 were added. U2 live-model results are in `u2_paper_cards/code/verification-summary.md`. After Step 8a, U3 live checks 1 and 3 passed with thinking off and on; check 2 was not rerun. The app still shows only the Foundation page. U4 functional design has started: all 24 questions are answered and the three design documents are in `construction/u4_summaries_integration/functional-design/`, approved 2026-12-16. No U4 code exists. U5 and integrated Build and Test are pending. Earlier stage history is in audit.md.
 
 ## Final-project continuation

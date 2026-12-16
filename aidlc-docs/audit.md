@@ -1659,3 +1659,12 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION, U4 complete. Next stage: U5 functional design.
 
 ---
+
+## Session resumption: U5 Functional Design started
+
+**Timestamp**: 2026-12-16T06:16:43Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: Read aidlc-state.md. The first unchecked stage item is Functional Design (per unit), and the first unchecked unit is U5 Interface and Persistence (Functional Design [ ]). No U5 plan file existed, so U5 Functional Design starts at Step 1. Loaded the functional-design rules, the common question-format and session-continuity rules, the Partial PBT rules, the U5 unit definition, story map and dependencies, the U5 stories (US-01, US-02, US-03, US-16, US-17, US-18, US-23), FR-1, FR-2, FR-11 to FR-15, NFR-1, NFR-3, NFR-4, component-methods sections 12 to 15, the U0 to U4 design notes that hand work to U5, and the current code (`storage/contracts.py`, `models.py`, `settings.py`, `errors.py`, `main.py`, `jobs.py`, `pdf_intake.py`, `tests/fakes/fake_store.py`, `tests/contracts/`). Created `construction/plans/u5_interface_persistence-functional-design-plan.md` with the checklist, facts, proposed defaults and the questions.
+**Context**: CONSTRUCTION, U5 Functional Design, Steps 1 to 4 (plan and questions). Waiting for answers.
+
+---
