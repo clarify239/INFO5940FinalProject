@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U3 Comparison Functional Design
+- **Current Stage**: CONSTRUCTION - U4 Summaries, Coverage, Export, Evaluation and Integration Functional Design
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -72,8 +72,8 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 - [x] U0 Foundation: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin
 - [x] U1 PDF and Retrieval: Functional Design [x] · Code Generation [x] · Owner: Nicole Lin · Reviewer: Amber Wang
-- [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: to be assigned
-- [ ] U3 Comparison: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
+- [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire (review complete)
+- [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire
 - [ ] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 - [ ] U5 Interface and Persistence: Functional Design [ ] · Code Generation [ ] · Owner: to be assigned
 
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U3 Comparison Functional Design (waiting for answers in `construction/plans/u3_comparison-functional-design-plan.md`)
-- **Next Stage**: Answer the U3 functional-design questions, then review and approve the U3 design
-- **Status**: U0, U1 and U2 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 functional design approved on 2026-12-15. U2 code-generation plan approved on 2026-12-15. U2 code generated: 225 deterministic tests and 11 live-model tests passed. The live-check decision changed the budget to bytes divided by 2 with check codes and split-and-redo. U2 generated code approved on 2026-12-15. U3 functional-design plan created with 18 questions on 2026-12-15.
+- **Current Stage**: U4 Functional Design (planning questions)
+- **Next Stage**: Answer the U4 functional-design questions, then review and approve the U4 design
+- **Status**: U0, U1, U2 and U3 complete. All 133 implemented U0/U1 tests passed, including seven live-model checks. U1 generated code approved on 2026-12-15. U2 functional design approved on 2026-12-15. U2 code-generation plan approved on 2026-12-15. U2 code generated: 225 deterministic tests and 11 live-model tests passed. The live-check decision changed the budget to bytes divided by 2 with check codes and split-and-redo. U2 generated code approved on 2026-12-15. U3 functional-design plan created with 18 questions on 2026-12-15. All 18 and both clarification questions answered. U3 functional design approved on 2026-12-15. U3 code-generation plan approved on 2026-12-15. U3 Steps 1 to 7 implemented: 105 U3 tests pass, full suite 333 passed. Live check 1 failed with thinking on (model labeled without calling tools); the user chose to require one lookup before a loop label. After Step 8a: 337 deterministic tests passed, and live checks 1 and 3 passed in both thinking modes. U3 generated code approved on 2026-12-15. U4 functional design started.
 
 ## Final-project continuation
 
@@ -98,8 +98,9 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 
 ## Open follow-ups
 
-- Confirm named owners for U3 through U5 and reviewers for U2 through U5. Amber Wang owns U2. U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.
+- Confirm named owners for U4 and U5 and reviewers for U4 and U5. Amber Wang owns U2 and U3. Claire reviews U2 and U3, and finished the U2 review on 2026-12-15. U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.
 - Select evaluation papers and independent manual labels.
+- U4 Functional Design: the evaluation must compare thinking off and on for comparison labels (SC-3) and timing. Decided on 2026-12-15 when Q2 A and Q16 A were kept for U3.
 - Complete fresh-laptop setup and later full-product evaluation.
 - Account for the embedding runner's observed 2048-token context during U1 design.
 

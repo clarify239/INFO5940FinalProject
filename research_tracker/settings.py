@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     timeout_seconds: float = Field(default=180, gt=0)
     thinking: bool = False
     comparison_cap: int = Field(default=6, ge=6, le=8)
+    seed_count: int = Field(default=3, ge=1, le=3)
     final_attempts: int = Field(default=3, ge=3, le=3)
     step_retries: int = Field(default=2, ge=2, le=2)
     min_quote_words: int = Field(default=8, ge=8, le=8)

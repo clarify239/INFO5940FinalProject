@@ -1206,3 +1206,165 @@ User input
 Answered in chat. Correct: under option A the seeds are part of the first loop message, so no call is spent only on delivering seeds. The first call still counts toward the cap, as every loop call does, but in that same call the model can already label the paper or call tools. Under option B, with up to 3 seeds in batches of 2, the first call only shows seeds and the model's real work starts at the second call. No files other than this log were changed.
 
 ---
+
+## U3 functional design: answers received
+
+Recorded at 2026-12-15T23:33:26Z
+
+User input
+
+> I answered all the U3 functional-design questions in the plan file. Document my answers as required and continue to the next step.
+
+Read all 18 answers in u3_comparison-functional-design-plan.md: Q1 A (cap 6), Q2 A (classification JSON in the reply text, lenient parser, switch to C if messy JSON is frequent), Q3 D (3 compact seeds plus a one-line methods summary), Q4 A, Q5 A, Q6 A, Q7 A, Q8 A, Q9 B (code sets the section from the redundant target), Q10 A, Q11 A, Q12 A, Q13 A, Q14 A (finding-referenced passages of the new card and seeds stay citable in the final call), Q15 A (ComparisonFailed as a StepFailed subclass, all retries in U3), Q16 A, Q17 A, Q18 A (Amber Wang owns U3, reviewer undecided). No contradictions found. Two answers need an exact rule: the source and length of the seed methods line (Q3) and the threshold for "frequent" messy JSON (Q2 with Q17). Created u3_comparison-functional-design-clarification-questions.md with two questions. Updated the plan status and aidlc-state.md (U3 owner Amber Wang). Design documents are not written yet. No code changed. No commit or push occurred.
+
+---
+
+## U3 functional design: question about clarification Question 1 size
+
+Recorded at 2026-12-15T23:38:19Z
+
+User input
+
+> For question 1 how much usage would the 300 characters be, when I calculate the percentage it takes up it doesn't seem like too much?
+
+Answered in chat. The request limit is 5632 tokens, about 11,264 bytes under the bytes divided by 2 estimate. A 300-character methods line is about 300 bytes (a little more with accented characters or escaped quotes). Three seeds take about 900 bytes, about 8% of the request. Option A's 200-character line would take about 600 bytes, so B costs about 300 bytes (2.7%) more, roughly a quarter of one search passage. The cost repeats on every call, but as the same small share, and the trimming in Q5 handles overflow. Agreed the cost is small and B is reasonable. Noted that the answer line in the clarification file currently reads "B. An extra 100 characters" and looks unfinished. No files other than this log were changed.
+
+---
+
+## U3 functional design: clarifications answered and design written
+
+Recorded at 2026-12-15T23:46:12Z
+
+User input
+
+> I answered both clarification questions, continue to the design
+
+Read the answers: CQ1 B (seed methods text cut at a word boundary to at most 300 characters, because the first sentence often leaves out the population or setting) and CQ2 A (10 runs per thinking mode; live check 2 fails if more than 2 of 10 are unreadable by the lenient parser). No ambiguity remained. Wrote domain-entities.md, business-logic-model.md and business-rules.md in aidlc-docs/construction/u3_comparison/functional-design/. Design choices added beyond the answers, to be reviewed: the 2 new-paper chunks closest to the question are shown so a card with no findings can still be cited (FR-7.4); search results cut passage text to 600 characters; the first request reserves 3,000 bytes for tool results and drops the least similar seed if needed; the section list is always in the first loop message (Q11 reasoning); up to 3 tool calls per turn; 1 to 6 citations; fields a label kind does not use are cleared rather than rejected; a reason over 300 characters is cut. Shared changes: ComparisonFailed(StepFailed) in errors.py (U4 review) and seed_count in Settings (U5 review). No requirement or story changes. Marked the plan checklist. Approval prompt presented: Request Changes or Continue to Next Stage (U3 Code Generation). No code changed. No commit or push occurred.
+
+---
+
+## U3 functional-design approval and code-generation plan
+
+Recorded at 2026-12-15T23:56:07Z
+
+User input
+
+> looks good we can proceed
+
+Recorded approval of the U3 functional design. Marked U3 Functional Design complete in aidlc-state.md and the plan. Started U3 Code Generation Part 1 and wrote aidlc-docs/construction/plans/u3_comparison-code-generation-plan.md: 10 steps covering shared changes (ComparisonFailed, seed_count), validation, prompts, tools, the comparing step, deterministic tests, one advisory property test, live model checks, checks and documents. Approval prompt presented: Request Changes or Continue to Next Stage (generate U3 code under this plan). No code changed. No commit or push occurred.
+
+---
+
+## U3 code-generation plan approval
+
+Recorded at 2026-12-16T00:00:09Z
+
+User input
+
+> approved, move to the next step
+
+Recorded approval of u3_comparison-code-generation-plan.md. Started U3 Code Generation Part 2 at Step 1.
+
+---
+
+## U3 code generation: Steps 1 to 7 and live-check stop
+
+Recorded at 2026-12-16T00:44:26Z
+
+Implemented Steps 1 to 7 of u3_comparison-code-generation-plan.md: ComparisonFailed(StepFailed) in errors.py, seed_count in Settings and .env.example, and research_tracker/agent/ (prompts.py, validation.py, tools.py, comparison.py). Wrote tests/u3_comparison/ (conftest and 7 deterministic test files, one property test, one live test file) and extended test_settings.py. Two loop tests first assumed which passage a hash-based fake search returns; they were rewritten to find a reachable passage first. The property generator first produced almost no accepted labels (2 of 2000); it was reshaped to about 7 in 100 and set to 300 examples. uv run pytest tests/u3_comparison --hypothesis-seed=5940: 105 passed. uv run pytest --hypothesis-seed=5940: 333 passed, 17 deselected. Ruff format, git diff --check and source-style checks clean.
+
+Ollama was not running and was restarted from ~/.local/ollama on 127.0.0.1:11434. Live results: check 1 (structured tool calls) passed with thinking off and failed with thinking on in 4 of 4 runs, because the model labeled instead of calling a tool; a plain "call the tool" prompt gave structured tool calls 3 of 3 with thinking on. Check 2 (classification JSON) passed: 0 of 10 messy with thinking off, 1 of 10 with thinking on (missing citations key). Check 3 (full classify) passed in both modes with one call each. Per the plan, implementation stopped. Created u3_comparison-live-check-questions.md with one question. Steps 9 (live part) and 10 remain. No commit or push occurred.
+
+---
+
+## U3 live-check decision: question about the cost of an extra tool call
+
+Recorded at 2026-12-16T01:02:02Z
+
+User input
+
+> how much do you think an extra tool call would take
+
+Answered in chat from the request durations in ~/.local/ollama/serve.log for today's live runs (the log does not label requests, so the mapping to checks is inferred from run order). With thinking off, a turn that returns only a tool call took about 3 to 4 s, and a label turn about 9 to 20 s (about 13 s on average over 10 runs). With thinking on, a tool-call turn took about 53 s to 1 min 40 s, and label turns about 16 s to 2 min 20 s. Estimated cost of option B: about 5 to 10 s per paper with thinking off (one short tool turn, one embedding, and a slightly longer label prompt), and about 1 to 1.5 min per paper with thinking on. Card writing is about 5 to 10 minutes per paper, so B adds roughly 1 to 3% with thinking off. Noted that B guarantees at least one extra call, not exactly one, since the model may keep searching up to the cap. No files other than this log were changed.
+
+---
+
+## U3 live-check decision
+
+Recorded at 2026-12-16T01:10:17Z
+
+User input
+
+> Do B because labels would be more supported and change tests to test format (A). Require one lookup before labeling, except for the first paper.  For the live checks, only rerun those that were affected
+
+Recorded the answer and a decision record in u3_comparison-live-check-questions.md. Started Step 8a: design, requirement and story updates, the no_lookup rule in run_loop, updated deterministic tests, the rewritten live check 1, and reruns of live checks 1 and 3 only.
+
+---
+
+## Reviewer assignment for U2 and U3
+
+Recorded at 2026-12-16T01:14:48Z
+
+User input
+
+> while the tests are running can you add claire as the reviewer for u2 and u3. she finished reviewing u2?
+
+Recorded Claire as the reviewer for U2 and U3 in unit-of-work.md, aidlc-state.md and the U2 and U3 plan, design and summary status lines. The message ends with a question mark; it was recorded as a statement that Claire finished the U2 review on 2026-12-15, and the user was asked to confirm. Only the first name was given. Also corrected the U3 owner in unit-of-work.md to Amber Wang (Q18). The answers recorded inside the question files were not changed.
+
+---
+
+## Reviewer assignment confirmed
+
+Recorded at 2026-12-16T01:15:38Z
+
+User input
+
+> yes she did finish reviewing u2 the question mark was an accident
+
+Confirmed: Claire finished the U2 review on 2026-12-15. The records written in the previous entry stand unchanged.
+
+---
+
+## U3 code generation complete
+
+Recorded at 2026-12-16T01:18:06Z
+
+Reran live checks 1 (rewritten to test format only) and 3: both passed with thinking off and on. Check 3 used 3 calls with 1 tool turn in each mode, so the model still labeled first and was re-asked. Check 2 was not rerun. uv run pytest tests/u3_comparison --hypothesis-seed=5940: 109 passed. uv run pytest --hypothesis-seed=5940: 337 passed, 17 deselected. Updated component-methods.md, README.md and TechnicalDocument.md. Wrote implementation-summary.md and verification-summary.md in aidlc-docs/construction/u3_comparison/code/. All plan steps checked. Approval prompt presented: Request Changes or Continue to Next Stage (U4 Functional Design). No commit or push occurred.
+
+---
+
+## U3 code review: suggestions for Q2 and Q16 from the live results
+
+Recorded at 2026-12-16T01:22:13Z
+
+User input
+
+> based on these results what do you suggest for Q2 and Q16
+
+Answered in chat. Q2: keep A. Live check 2 was 0 of 10 messy with thinking off and 1 of 10 with thinking on, under the limit of 2, with no code fences; the one failure was a missing citations key, which a re-ask handles. Switching to C would add a schema call after every loop and would not remove the rejected first label. Q16: keep A (thinking off by default) and still compare on and off in the evaluation. In these runs thinking on gave the same label as off, took about 3.5 minutes per comparison against about 50 seconds, was the only mode with a messy JSON reply, and in the first run ignored the instruction to look things up. The sample is one saved paper, so label quality is not shown either way. No decision files were changed.
+
+---
+
+## U3 code review: Q2 and Q16 kept
+
+Recorded at 2026-12-16T01:26:11Z
+
+User input
+
+> okay lets keep A for Q2 and Q16 for now but in U4 we continue evluating on/off
+
+Recorded that Q2 A and Q16 A stay for U3, in business-logic-model.md. Added a U4 Functional Design follow-up to aidlc-state.md: the evaluation compares thinking off and on for labels and timing. No code changed. This message was not taken as approval of the U3 generated code, which is still pending.
+
+---
+
+## U3 generated-code approval
+
+Recorded at 2026-12-16T01:28:34Z
+
+User input
+
+> continue
+
+Recorded approval of the U3 generated code. Marked U3 Code Generation complete in aidlc-state.md, the plan and the implementation summary. Set the current stage to U4 Functional Design. No commit or push occurred.
+
+---

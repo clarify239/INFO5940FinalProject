@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-The user approved the U2 functional design with "continue to next stage" on 2026-12-15. Amber Wang owns and drives U2. The U2 reviewer is to be assigned. This plan is the single source of truth for U2 Code Generation. The user approved it on 2026-12-15 with "approved, also allowed to install uv if needed".
+The user approved the U2 functional design with "continue to next stage" on 2026-12-15. Amber Wang owns and drives U2. Claire reviews U2 and finished the review on 2026-12-15. This plan is the single source of truth for U2 Code Generation. The user approved it on 2026-12-15 with "approved, also allowed to install uv if needed".
 
 Implement card writing, quote checking with one replacement, the shared-contract changes from the design, and the Model Client budget change. Saving cards, labels, routes, jobs and the evaluation stay in their later units.
 

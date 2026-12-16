@@ -31,11 +31,19 @@ def test_invalid_endpoint(url):
         {"model_name": "qwen3:cloud"},
         {"embedding_input_bytes": 2049},
         {"embedding_input_bytes": 1000},
+        {"seed_count": 0},
+        {"seed_count": 4},
     ],
 )
 def test_invalid_budgets_and_limits(values):
     with pytest.raises(SettingsError):
         load_settings(values, env_file=None)
+
+
+def test_seed_count_default_and_bounds():
+    assert load_settings(env_file=None).seed_count == 3
+    for value in (1, 2, 3):
+        assert load_settings({"seed_count": value}, env_file=None).seed_count == value
 
 
 def test_precedence_and_no_network(monkeypatch, tmp_path):

@@ -30,6 +30,10 @@ class StepFailed(RuntimeError):
     pass
 
 
+class ComparisonFailed(StepFailed):
+    pass
+
+
 class OutputLimitReached(ModelError):
     pass
 

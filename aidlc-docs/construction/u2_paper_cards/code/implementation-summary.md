@@ -2,7 +2,7 @@
 
 ## Scope
 
-Amber Wang owns U2. The U2 reviewer is to be assigned. The user approved the generated code on 2026-12-15. U2 implements card writing and quote checking for US-09 and US-10, plus the shared-contract and Model Client changes from the approved design and the live-check decision. Saving cards, labels, routes, jobs and evaluation stay in U3, U4 and U5.
+Amber Wang owns U2. Claire reviews U2 and finished the review on 2026-12-15. The user approved the generated code on 2026-12-15. U2 implements card writing and quote checking for US-09 and US-10, plus the shared-contract and Model Client changes from the approved design and the live-check decision. Saving cards, labels, routes, jobs and evaluation stay in U3, U4 and U5.
 
 ## Created
 

@@ -112,29 +112,34 @@ def card_note(card: Card) -> str | None
 
 ## 7. Comparison Agent
 
+`ComparisonFailed` lives in `errors.py`. `InvalidOutput`, `LabelOutput`, `LabelContext` and the lenient parser live in `agent/validation.py` (U3 design).
+
 ```python
-class ComparisonFailed(Exception): ...
+class ComparisonFailed(StepFailed): ...           # errors.py. the Processor never reruns the comparing step
 
 def classify(card: Card, new_passages: InMemoryPassages, card_embedding: list[float],
              question: str, store: TrackerStore, client: ModelClient,
              settings: Settings) -> Classification
-    """FR-6.0 single call if there are no sections; otherwise the capped loop, then the final tool-free call."""
+    """FR-6.0 single call if there are no sections; otherwise the capped loop, then the final tool-free call.
+    Raises ComparisonFailed."""
 
 def classify_first(card: Card, new_passages: InMemoryPassages, question: str,
-                   client: ModelClient) -> Classification
-    """New angle or Not relevant, citing the new paper only (FR-6.0)."""
+                   client: ModelClient, settings: Settings) -> Classification
+    """New angle or Not relevant, citing the new paper only (FR-6.0). At most 3 attempts."""
 
 def run_loop(card: Card, seeds: list[PaperRecord], tools: ToolBox, question: str,
-             client: ModelClient, settings: Settings) -> Classification | None
+             client: ModelClient, settings: Settings,
+             question_passages: list[Passage] | None = None) -> Classification | None
     """Model calls up to the cap; a failed turn is re-asked up to 2 times, each counting toward the cap.
+    A label is accepted only after at least one tool lookup (U3 live-check decision).
     Returns None if the loop ends without a valid label."""
 
-def final_call(card: Card, evidence: list[Passage], question: str,
-               client: ModelClient) -> Classification
+def final_call(card: Card, evidence: Evidence, question: str,
+               client: ModelClient, settings: Settings) -> Classification
     """Tool-free call; retried up to 2 more times with the same evidence (FR-6.4)."""
 
-def validate_classification(raw: ClassificationOutput, seen: set[PassageRef],
-                            store: TrackerStore) -> Classification
+def validate_classification(raw: LabelOutput, seen: SeenPassages,
+                            store: TrackerStore, context: LabelContext) -> Classification
     """Label kind, existing relevant targets, retrieved-only citations, both-paper rule. Raises InvalidOutput."""
 ```
 
@@ -144,17 +149,17 @@ The model sees these three tools (names, arguments and results are part of the c
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `search_passages` | `query: str`, `scope: "saved" \| "new"` (default `"saved"`), `k: int` (capped in code) | list of `{paper_id, display_name, chunk_id, pdf_page, text}` |
-| `read_card` | `paper_id: int` | `{paper_id, display_name, section, title, authors, year, findings, methods, limitations}` |
-| `list_sections` | none | list of `{section_id, name, summary, paper_count}` |
+| `search_passages` | `query: str` (1 to 300 characters), `scope: "saved" \| "new"` (default `"saved"`), `k: int` (1 to 3, default 3) | list of `{paper_id, display_name, chunk_id, pdf_page, text}`, text cut to 600 characters |
+| `read_card` | `paper_id: int` | `{paper_id, display_name, section, title, authors, year, findings, methods, limitations, no_findings_reason}` (no quotes) |
+| `list_sections` | none | list of `{section_id, name, summary, paper_count}`, summary cut to 300 characters |
 
 ```python
 class ToolBox:
     def __init__(self, store: TrackerStore, new_passages: InMemoryPassages,
-                 client: ModelClient, settings: Settings) -> None
+                 client: ModelClient, settings: Settings, tracker_id: int) -> None
     specs: list[ToolSpec]                         # JSON schemas passed to the model (Q7)
     seen_passages: set[PassageRef]                # every passage returned, for citation checks (FR-6.5)
-    def call(self, name: str, arguments: dict) -> dict
+    def call(self, name: str, arguments: str | dict) -> list | dict
         """Run one tool; unknown tool or bad arguments raise InvalidToolCall. Read-only.
         Saved-scope results come only from committed papers that have a primary section."""
 ```

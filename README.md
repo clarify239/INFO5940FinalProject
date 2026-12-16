@@ -65,7 +65,7 @@ ollama list
 
 No hosted API key is needed. The adapter supplies a placeholder value required by the Python SDK. Keep Ollama on its default loopback interface. Do not use cloud model variants. Set configuration in .env, which git ignores. Only the local OpenAI-compatible endpoint at http://localhost:11434/v1 is used.
 
-The initial context is 8192 tokens with a maximum output of 2048 and a 512-token safety margin. The adapter conservatively bounds serialized input by UTF-8 byte length and rejects oversized requests. This is not an exact tokenizer. Model context must match the Modelfile. If you change it in .env, update Modelfile and recreate the custom model. Thinking defaults off. The request timeout is initially 180 seconds. These values still require memory, latency and output-quality measurements on the demo laptop. The six-attempt comparison loop and up to three final attempts will be implemented in U3.
+The initial context is 8192 tokens with a maximum output of 2048 and a 512-token safety margin. The adapter conservatively bounds serialized input by UTF-8 byte length and rejects oversized requests. This is not an exact tokenizer. Model context must match the Modelfile. If you change it in .env, update Modelfile and recreate the custom model. Thinking defaults off. The request timeout is initially 180 seconds. These values still require memory, latency and output-quality measurements on the demo laptop. The comparison loop allows six model calls by default, then up to three final attempts.
 
 ## Run tests
 
@@ -108,6 +108,15 @@ Run the deterministic card and quote checks with the command below. The live che
 
 ```sh
 uv run pytest tests/u2_paper_cards --hypothesis-seed=5940
+```
+
+## Comparison library
+
+U3 gives each paper one label with evidence. With no sections yet, one call labels the first paper "New angle" or "Not relevant or relevance unclear". Otherwise a capped tool loop compares the new card with the most similar saved cards (`RESEARCH_TRACKER_SEED_COUNT`, 3 by default). The model must make at least one read-only lookup (search passages, read a saved card or list sections) before its label is accepted. A loop that ends without a label is followed by one tool-free call, tried at most three times. Code checks every label: each citation must be a passage the model was shown, and Adds to and Redundant labels must cite both papers. Not-relevant papers are never shown to the comparison model.
+
+```sh
+uv run pytest tests/u3_comparison --hypothesis-seed=5940
+uv run pytest -m model tests/u3_comparison/test_model_comparison.py
 ```
 
 To include all implemented U0 and U1 checks, including local-model tests, run the following with Ollama and both configured models available.

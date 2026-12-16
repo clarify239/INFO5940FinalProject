@@ -2,7 +2,7 @@
 
 ## Status
 
-U0 and U1 are approved. Amber Wang owns U2. The U2 reviewer is to be assigned. All answers below and in `u2_paper_cards-functional-design-clarification-questions.md` are filled in. The user approved the design with "continue to next stage" on 2026-12-15. No U2 code exists.
+U0 and U1 are approved. Amber Wang owns U2. Claire reviews U2 and finished the review on 2026-12-15. All answers below and in `u2_paper_cards-functional-design-clarification-questions.md` are filled in. The user approved the design with "continue to next stage" on 2026-12-15. No U2 code exists.
 
 ## Checklist
 

@@ -2,23 +2,23 @@
 
 ## Status
 
-U0, U1 and U2 are approved. The U3 owner and reviewer are to be assigned (Question 18). The questions below are waiting for answers. No U3 code exists.
+U0, U1 and U2 are approved. Amber Wang owns U3 (Question 18). Claire reviews U3 (named by the user on 2026-12-15). All 18 answers below and both answers in `u3_comparison-functional-design-clarification-questions.md` are filled in. The design documents are written in `aidlc-docs/construction/u3_comparison/functional-design/`. The user approved the design with "looks good we can proceed" on 2026-12-15. No U3 code exists.
 
 ## Checklist
 
 - [x] Read U3 unit definition, assigned stories (US-11 to US-15), FR-6, FR-7, FR-8.2, FR-11.1, C-3, the U0 contracts (`models.py`, `errors.py`, `settings.py`, `model_client/`, `storage/contracts.py`), U1's `InMemoryPassages` and `embed_text`, and the U2 follow-ups
-- [ ] Collect answers to the questions below and resolve any ambiguity
-- [ ] Define the shared relevance criteria and the comparison prompts, including the prompt-injection guard (C-3)
-- [ ] Define the first-paper call (FR-6.0) and its retries
-- [ ] Define seeding, seed batches and the request budget for the loop (FR-6.1, FR-6.6)
-- [ ] Define the tool contract: names, argument limits, result fields and result sizes (FR-6.2)
-- [ ] Define the loop: how a turn ends with a label, the cap, re-asks and their wording (FR-6.3)
-- [ ] Define the final tool-free call, its evidence and its retries (FR-6.4)
-- [ ] Define the exact validation rules for labels, targets and citations (FR-6.5, FR-7)
-- [ ] Define how section names stay broad (FR-8.2) and how related sections are chosen (FR-7.2, FR-7.3)
-- [ ] Define the failure signals and the live Ollama checks for native tool calling
-- [ ] Produce `domain-entities.md`, `business-logic-model.md` and `business-rules.md` in `aidlc-docs/construction/u3_comparison/functional-design/`
-- [ ] Record explicit U3 design approval
+- [x] Collect answers to the questions below and resolve any ambiguity
+- [x] Define the shared relevance criteria and the comparison prompts, including the prompt-injection guard (C-3)
+- [x] Define the first-paper call (FR-6.0) and its retries
+- [x] Define seeding, seed batches and the request budget for the loop (FR-6.1, FR-6.6)
+- [x] Define the tool contract: names, argument limits, result fields and result sizes (FR-6.2)
+- [x] Define the loop: how a turn ends with a label, the cap, re-asks and their wording (FR-6.3)
+- [x] Define the final tool-free call, its evidence and its retries (FR-6.4)
+- [x] Define the exact validation rules for labels, targets and citations (FR-6.5, FR-7)
+- [x] Define how section names stay broad (FR-8.2) and how related sections are chosen (FR-7.2, FR-7.3)
+- [x] Define the failure signals and the live Ollama checks for native tool calling
+- [x] Produce `domain-entities.md`, `business-logic-model.md` and `business-rules.md` in `aidlc-docs/construction/u3_comparison/functional-design/`
+- [x] Record explicit U3 design approval
 
 ## Facts found during analysis
 
@@ -153,7 +153,7 @@ B) Code ignores the model's `section_id` and sets it from the target paper's sec
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B. If a paper is redundant with another paper, its content is very similar. Therefore, they should be in the same content section. This avoids re-asking over a mismatch and can't place the paper in the wrong section.
 
 ## Question 10: Both-paper citation rule
 For "Adds to [section]", what counts as the "other paper" (FR-7.4)?
@@ -164,7 +164,7 @@ B) At least one citation from the new paper and at least one from any saved rele
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A paper added to a section should be compared with the papers already in that section, so the second citation must come from one of them. Citing a paper from a different section wouldn't support the claimed agreement or contradiction.
 
 ## Question 11: Keeping section names broad (FR-8.2)
 How should a new section name be kept broad?
@@ -177,7 +177,7 @@ C) Prompt guidance plus a check that the name is not a near-duplicate of an exis
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. The code check keeps sections broad by limiting the length of the title. Since the model sees existing section names, it can use reasoning to avoid creating a new, near-duplicate section. We don't expect many conceptual duplicates.
 
 ## Question 12: Related sections (FR-7.2, FR-7.3)
 How many secondary "related sections" may a paper have, and what is allowed?
@@ -190,7 +190,7 @@ C) No limit beyond existing distinct sections.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. 0-2 is a good range and avoids linking the paper to too many sections. This plan also ensures that the related sections are identifiable through ID, and are distinct.
 
 ## Question 13: Shared relevance criteria (FR-6.0, FR-6.7, US-11, US-14)
 The same written criteria must be used in the first-paper call and the loop. What should they say?
@@ -201,7 +201,7 @@ B) Same as A but more inclusive: a paper is relevant if it addresses the researc
 
 C) Other (please write or describe the criteria after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. A paper should count as relevant only if it directly addresses the research question, not just the same general topic, which B would allow. This criteria is strict enough to filter out only loosely related papers.
 
 ## Question 14: Evidence for the final tool-free call (FR-6.4)
 When the loop ends without a label, what does the final call see? Everything seen may be more than fits.
@@ -212,7 +212,7 @@ B) The new card and the seeds only, so citations are limited to seed and new-car
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. The final call should use the evidence the model already gathered instead of discarding it, as B would. As in Q7, passages cited by the findings shown on the new card and seeds remain citable along with the passages included.
 
 ## Question 15: First-paper call retries and failure signal (FR-6.0)
 With no sections, one tool-free call labels the paper. Who retries it if it fails, and what is raised?
@@ -223,7 +223,7 @@ B) `classify_first` raises `StepFailed` once, and U4's Processor retries the com
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Whether it's the first paper or a later one, U3 retries a failed labeling call up to 2 more times and then reports failure, and U4 never retries comparison on top of that. Keeping all retries in U3 means one rule to build and test instead of a special case in U4.
 
 ## Question 16: Thinking mode for comparison
 Card calls follow the `.env` thinking setting, off by default. What about comparison?
@@ -234,7 +234,7 @@ B) Always turn thinking on for comparison calls, because labels need more reason
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Thinking likely helps comparison more than cards, but it was slower in our live model tests and uses context the loop needs. We'll start with off and use the on/off evaluation run to decide. If labels are clearly better with thinking on can change the .env setting
 
 ## Question 17: Live checks for native tool calling
 Tool calling with Qwen3 through Ollama has not been checked. What live (`model`-marked) checks should U3 run?
@@ -247,7 +247,7 @@ C) No live checks in U3; rely on the evaluation run.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Our Q2 choice relies on (2) to measure messy JSON, and testing both thinking modes makes sure the on/off evaluation from Q16 works.
 
 ## Question 18: U3 owner and reviewer
 Who owns and reviews U3? The unit guidance says U3 is heavy, so its owner should take no second unit.
@@ -258,7 +258,7 @@ B) Another team member owns U3 (name below), with Amber Wang as reviewer.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A. Reviewer not yet decided.
 
 ---
 
