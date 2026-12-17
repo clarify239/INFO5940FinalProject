@@ -2073,3 +2073,83 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 - build-and-test-summary.md
 
 ---
+
+## Build and Test - Resume; Evaluation Run on a GPU Machine
+**Timestamp**: 2026-12-17T04:39:12Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. we did do the eval because one of our teammates borrowed a friend's computer that has a gpu"
+**AI Response**: "Resumed at the first unchecked item, Build and Test (awaiting approval, live-model checks handed off). The hand-off results are not in this checkout: no report.md, quote checklist or new timing log is in eval-data/, and git has no new commits. Created aidlc-docs/construction/plans/build-and-test-gpu-run-questions.md to collect the run's details (who ran it, model, papers, labels per paper, live-model tests, browser check) before build-and-test-summary.md is updated. Nothing is recorded as passed until the results are provided."
+**Context**: CONSTRUCTION - Build and Test, hand-off results
+
+---
+
+## Build and Test - GPU Run Results and Approval
+**Timestamp**: 2026-12-17T04:46:05Z
+**User Input**: "I answered the questions lets move on"
+**AI Response**: "Read the answers in build-and-test-gpu-run-questions.md. Q1: 'Claire Cheng, on her friend's computer with a 5070 TI GPU'. Q2: 'A. Qwen3:8b as we originally planned.' Q3: 'All six papers, thinking off.' Q4: 'C. Kelly copy was rejected.' followed by the labels per paper: Kelly 2019 New angle; Riehm 2019 Adds to; Coyne 2020 Adds to; Kelly 2019 (copy) Rejected; Scott 2019 Adds to; Vaswani 2017 Not relevant. Q5: 'C. Not run'. Q6: 'Yes, every step passed on this machine. We were able to test the product end-to-end.' Q7: 'A. Document our results and the changes.' Compared the labels with tests/fixtures/eval/labels.json. Kelly, Riehm, Coyne and Vaswani match. Scott (manual New angle, app Adds to) does not. The duplicate is excluded. That gives 4 of 5 (80%), which meets SC-3 exactly. Updated build-and-test-summary.md with a GPU-run section, the browser-check result, a model-choice note (qwen3:8b kept, the brief 4B trial not adopted), the not-run items and the approval. Marked Build and Test [x] in aidlc-state.md and added a decision record to the question file. Not available: the run's report.md, quote checklist (SC-2), timing and the agrees/contradicts relationships."
+**Context**: CONSTRUCTION - Build and Test approved; workflow complete (Operations not required)
+
+---
+
+## Build and Test - Report Files Unavailable; Thinking Off Accepted; Setup Check
+**Timestamp**: 2026-12-17T04:48:39Z
+**User Input**: "i dont think claire can access those anymore because its not on her laptop. we accepted that thinking-off was fast enough and gave us enough accuracy. Also we did the laptop setup check on the gpu computer"
+**AI Response**: "Recorded in build-and-test-summary.md and aidlc-state.md. (1) The GPU run's report.md, quote checklist and timing log are permanently unavailable, so SC-2 and step times have no recorded result. (2) The team accepted thinking off as fast and accurate enough, which closes the U4 thinking off/on comparison follow-up. The speed judgment is recorded as the team's, with no timing data. (3) The fresh setup check was done on the GPU computer. Noted that the 'exercised on each teammate's laptop' direction has no per-laptop record beyond Amber Wang's laptop and the GPU computer."
+**Context**: CONSTRUCTION - Build and Test (approved), record update
+
+---
+
+## Build and Test - Teammate Laptops Blocked by Hardware
+**Timestamp**: 2026-12-17T04:50:20Z
+**User Input**: "everyone else was blocked by hardware"
+**AI Response**: "Recorded in aidlc-state.md and build-and-test-summary.md that every teammate's laptop was blocked by hardware for live-model use. The GPU computer is the only machine where the full product ran, so the direction to run the product on each teammate's laptop could not be met."
+**Context**: CONSTRUCTION - Build and Test (approved), record update
+
+---
+
+## Documentation Completeness Check
+**Timestamp**: 2026-12-17T04:52:40Z
+**User Input**: "okay is everything documented as required? everything logged and up-tp-date? anything outstanding?"
+**AI Response**: "Checked the audit log, the state file, the Build and Test summary and the question file against the workflow rules. Corrected the timestamp of the 'GPU Run Results and Approval' entry from 04:52:00Z, which was wrong and out of order, to 04:46:05Z, when the question file's decision record was written in the same step. Reported to the user what is still open: no live-model test or SC-2 result, unresolved review items, the README status line, and that nothing is committed."
+**Context**: Post-Build and Test record check
+
+---
+
+## Review Records - U5 Review, Label Review, Redundant-Paper Interpretation
+**Timestamp**: 2026-12-17T04:55:57Z
+**User Input**: "can you record the review for U5 we tested, Cliare reviewed the evaluation labels, confirm adding a redundant paper doesn't rewrite summary"
+**AI Response**: "Recorded in aidlc-state.md. (1) The U5 open reviews (the owner's commit-failure design review and Tianran Song's design review) are closed on the basis of testing, as a team decision: the U5 tests pass, including test_commit.py, and so does the end-to-end GPU run. No separate written review is on record, and the record says so. (2) Claire Cheng (cqc6) reviewed the evaluation labels. (3) Confirmed that a redundant paper causes no summary or overview rewrite. Checked first: tracker_updater.py returns the section summary and overview unchanged for redundant, and test_redundant_and_not_relevant_skip_both_rewrites passes (1 passed)."
+**Context**: Post-Build and Test record updates
+
+---
+
+## README Update
+**Timestamp**: 2026-12-17T04:57:29Z
+**User Input**: "update the readme, we finished all u0-u5 and tested it on the gpu laptop"
+**AI Response**: "Updated README.md. 'Current implementation' now says U0 to U5 are complete and reviewed and that Build and Test is done. Added a 'Test results' section: 720 deterministic tests passed; the GPU-laptop evaluation by Claire Cheng (qwen3:8b, thinking off, six papers) with the label table, 4 of 5 (80%) meeting SC-3; the browser and setup checks passed; thinking off kept; hardware guidance; and what was not done (live-model tests, quote checklist, Windows CI). Removed stale notes: 'values still require measurements on the demo laptop', the 78-test count, temporary model storage, the U1 embedding to-do, and the 660-test 'pending' line. Checked the 720 count: 722 collected, 18 deselected. Marked the README follow-ups (Claire Cheng's U2 item 3 and Amber Wang's U4 item 9) done in aidlc-state.md."
+**Context**: Post-Build and Test documentation
+
+---
+
+## Windows CI Failures Found and Fixed
+**Timestamp**: 2026-12-17T05:04:10Z
+**User Input**: "(pasted the windows-tests job output from GitHub Actions run 49958409887: '2 failed, 718 passed, 2 skipped, 18 deselected'; FAILED tests/u5_interface_persistence/test_files.py::test_two_writers_never_collide - AssertionError: assert not [PermissionError(13, 'Access is denied')]; FAILED tests/u5_interface_persistence/test_routes.py::test_export_falls_back_to_the_last_saved_file - AssertionError: assert '# earlier export\r\n' == '# earlier export\n')"
+**AI Response**: "Earlier found through the public GitHub API that the Windows job (continue-on-error) passed at 6e3d265 and failed from b31ef82 to 85ed2a2, while the Linux job passed. Diagnosed the pasted output. (1) The test bug: write_text writes CRLF on Windows; the test now uses write_bytes. (2) A real Windows bug: concurrent or in-use os.replace of tracker.md raises PermissionError. In research_tracker/storage/files.py, tracker.md writes now take turns behind a lock, and replace_with_retry retries a PermissionError up to 5 times. Added 2 tests (retry succeeds; gives up and leaves no temporary file). Linux: 722 passed, 2 skipped, 18 deselected. Impact on requirements and stories: none. Windows is not verified until pushed. Updated README.md and build-and-test-summary.md. Not committed."
+**Context**: Post-Build and Test fix (Windows CI)
+
+---
+
+## Review Follow-ups Closed; Windows Accepted as Unverified
+**Timestamp**: 2026-12-17T05:05:26Z
+**User Input**: "okay if windows wont work its fine lets move onto the next issue what baout u4 and cliaress quesion"
+**AI Response**: "Asked two multiple-choice questions. Answers: U4 items 3 to 10, 'Close all, no code (Recommended)'; Claire's U2 split-and-redo question, 'Unknown, closed (Recommended)'. Recorded in aidlc-state.md and in u4_summaries_integration/code/review-notes.md (Resolution section). Items 3 to 8 are accepted as known limitations, item 9 is done, and item 10 is resolved because tracker.md is only sent as a download. The U2 question is closed as unknown. Also recorded that the Windows CI result is accepted as unverified."
+**Context**: Post-Build and Test follow-up closure
+
+---
+
+## Commit Requested
+**Timestamp**: 2026-12-17T05:07:22Z
+**User Input**: "okay we can commit if everything is done"
+**AI Response**: "Confirmed nothing else is open that needs a decision. Reran the deterministic suite, then committed on a new branch, build-and-test-results, in two commits: the Windows tracker.md fix with its tests, then the Build and Test records and README. Not pushed."
+**Context**: Post-Build and Test, commit
+
+---

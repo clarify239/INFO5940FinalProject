@@ -37,7 +37,43 @@ Our team will meet once every 2–4 days on Zoom to review progress, resolve des
 
 ## Current implementation
 
-U0 through U4 are complete. U5 provides the real SQLite and file store, the server-rendered tracker pages, PDF and export routes, job polling and start-up recovery.
+All six units are complete and reviewed:
+- U0: foundation
+- U1: PDF and retrieval
+- U2: paper cards
+- U3: comparison
+- U4: summaries, export and evaluation
+- U5: interface and persistence
+
+U5 adds the SQLite and file store, the tracker pages, the PDF and export routes, job progress and recovery at start-up. Integrated Build and Test is done. See [Test results](#test-results) below. The full record is in `aidlc-docs/construction/build-and-test/build-and-test-summary.md`.
+
+## Test results
+
+**Deterministic tests:** `uv run pytest --hypothesis-seed=5940` gives 722 passed, 2 skipped and 18 deselected. The 18 deselected tests need a live model. The count was 720 at Build and Test; 2 tests were added with the Windows fix below.
+
+**Evaluation with real papers:** Claire Cheng ran it on a borrowed laptop with an NVIDIA RTX 5070 Ti GPU. The run used Qwen3 8B with thinking off and the six papers labelled by the team. Labels were reviewed by Claire Cheng.
+
+| Paper | Team label | App label | Match |
+|---|---|---|---|
+| Kelly 2019 | New angle | New angle | Yes |
+| Riehm 2019 | Adds to | Adds to | Yes |
+| Coyne 2020 | Adds to | Adds to | Yes |
+| Scott 2019 | New angle | Adds to | No |
+| Kelly 2019 (exact copy) | Redundant | Rejected at upload as a duplicate | Not scored |
+| Vaswani 2017 | Not relevant | Not relevant | Yes |
+
+- **Labels:** 4 of 5 papers matched (80%). This meets the target of at least 80%, with no margin.
+- **Duplicate:** the copy is byte-identical to Kelly 2019, so the upload check rejects it before any labelling. A near-duplicate paper would be needed to test the Redundant label on real papers.
+- **Browser check:** every step passed on the same laptop. The steps were upload, progress, refreshing during processing, citations, the PDF link, export, dismissing notices, and evidence grouped by paper. The fresh setup check was also done there.
+
+**Thinking mode:** thinking stays off. The team judged it fast and accurate enough, so thinking on was not run for comparison.
+
+**Hardware:** every teammate's laptop is CPU-only and too slow for live model work. On one of them a single paper took about 20 minutes, and card calls went past the 180-second timeout. Use a machine with a GPU. For the demo, process a tracker beforehand. On a slow machine, raise `RESEARCH_TRACKER_TIMEOUT_SECONDS`, for example to 900.
+
+**Not done:**
+- The 18 live-model tests were not run.
+- The quote checklist (verified quotes against their PDF pages) has no recorded result. The evaluation's report, checklist and timing files stayed on the borrowed laptop.
+- Windows CI failed 2 tests from commit `b31ef82` onwards: a test that compared line endings, and a real Windows problem where two writes of `tracker.md` at once, or a write during an export download, gave "Access is denied". Both are fixed: the writes now take turns, and a busy file is retried briefly. The Linux tests pass. Windows CI must be checked again after the fix is pushed.
 
 ## Install and run the app
 
@@ -67,7 +103,7 @@ ollama list
 
 No hosted API key is needed. The adapter supplies a placeholder value required by the Python SDK. Keep Ollama on its default loopback interface. Do not use cloud model variants. Set configuration in .env, which git ignores. Only the local OpenAI-compatible endpoint at http://localhost:11434/v1 is used.
 
-The initial context is 8192 tokens with a maximum output of 2048 and a 512-token safety margin. The adapter conservatively bounds serialized input by UTF-8 byte length and rejects oversized requests. This is not an exact tokenizer. Model context must match the Modelfile. If you change it in .env, update Modelfile and recreate the custom model. Thinking defaults off. The request timeout is initially 180 seconds. These values still require memory, latency and output-quality measurements on the demo laptop. The comparison loop allows six model calls by default, then up to three final attempts.
+The initial context is 8192 tokens with a maximum output of 2048 and a 512-token safety margin. The adapter conservatively bounds serialized input by UTF-8 byte length and rejects oversized requests. This is not an exact tokenizer. Model context must match the Modelfile. If you change it in .env, update Modelfile and recreate the custom model. Thinking is off by default, which is the setting the team chose after testing. The request timeout is 180 seconds by default. That is enough on a GPU but too short on a CPU-only laptop (see [Test results](#test-results)). The comparison loop allows six model calls by default, then up to three final attempts.
 
 ## Run tests
 
@@ -86,9 +122,9 @@ After local weights are installed and Ollama is running, explicitly select capab
 uv run pytest -m model tests/u0_foundation/test_model_smoke.py
 ```
 
-The four smoke tests cover chat, embeddings, schema output and tool exchange. All four passed against local Ollama 0.40.22 using the configured models. The complete implemented Foundation suite passed 78 tests. These probes do not measure classification accuracy or replace the later independent quote checklist.
+The four smoke tests cover chat, embeddings, schema output and tool exchange. All four passed against local Ollama 0.40.22 using the configured models. They do not measure classification accuracy.
 
-The verified local model weights currently live in temporary storage for this session. Each teammate should follow the normal installation commands above for durable laptop setup. The loaded embedding runner reported a 2048-token context, separate from the chat model's 8192-token context. U1 must verify embedding chunk limits before long-paper processing is accepted.
+The embedding runner has a 2048-token context, separate from the chat model's 8192-token context. U1's chunk limits allow for this.
 
 ## PDF and retrieval library
 
@@ -139,10 +175,10 @@ uv run python -m research_tracker.evaluate score-checklist [PATH]
 
 The report states the settings used, which papers saved or failed, label agreement against the 80% target, whether the section counts and year range match the saved papers, whether the saved quotes match `tracker.md`, and a timing table. The run also writes `eval-data/quote-checklist.md` with one link per verified quote. Tick each quote after opening its PDF page, then run `score-checklist`.
 
-To include all implemented U0 and U1 checks, including local-model tests, run the following with Ollama and both configured models available.
+To run every test, including the live-model tests, start Ollama with both configured models available and run the following.
 
 ```sh
 uv run pytest -m "" --hypothesis-seed=5940
 ```
 
-`uv run pytest --hypothesis-seed=5940` currently gives 660 passed, 2 skipped and 18 deselected. The deselected tests are live-model checks that need Ollama. Integrated Build and Test, full-product evaluation and the manual browser check remain pending.
+See [Test results](#test-results) for the current counts and the evaluation outcome.

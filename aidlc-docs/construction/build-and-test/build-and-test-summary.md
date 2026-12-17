@@ -1,8 +1,8 @@
 # Build and Test summary
 
-Date: 2026-12-16 to 2026-12-17 (UTC). Machine: Amber Wang's laptop, Windows with WSL 2 (Ubuntu), 12 CPU threads, no GPU available to WSL, 15.6 GB RAM (WSL raised from the default 7.5 GB to 11 GB during testing). Ollama 0.40.22 with `research-tracker-qwen3` (qwen3:8b, `num_ctx` 8192) and `nomic-embed-text`, running on CPU only.
+Date: 2026-12-16 to 2026-12-17 (UTC). Two machines were used. (1) Amber Wang's laptop, Windows with WSL 2 (Ubuntu), 12 CPU threads, no GPU available to WSL, 15.6 GB RAM (WSL raised from the default 7.5 GB to 11 GB during testing). Ollama 0.40.22 with `research-tracker-qwen3` (qwen3:8b, `num_ctx` 8192) and `nomic-embed-text`, running on CPU only. (2) A computer with an NVIDIA RTX 5070 Ti GPU that Claire Cheng (cqc6) borrowed from a friend, running `research-tracker-qwen3` on qwen3:8b, the model in the committed `Modelfile`.
 
-**Overall result:** the build and every deterministic test pass. The live-model checks (the real-paper evaluation, the 18 live-model tests and the browser upload check) are **blocked on this laptop by hardware**. They must be run on a faster teammate machine before the product can be called fully tested. Thinking-on is not run (SC-3), by the team's decision, because of the same hardware limits.
+**Overall result:** the build and every deterministic test pass. On the laptop, the live-model checks were blocked by hardware. On the GPU machine, Claire Cheng ran the real-paper evaluation on all six papers with thinking off. **4 of 5 labelled papers matched the manual labels (80%), which meets the SC-3 target exactly.** The sixth paper, the duplicate, was correctly rejected before labelling. The manual browser check passed every step there, end to end. The 18 live-model tests were not run. Thinking-on is not run, by the team's decision.
 
 ## Build status
 
@@ -28,11 +28,33 @@ Date: 2026-12-16 to 2026-12-17 (UTC). Machine: Amber Wang's laptop, Windows with
 |---|---|
 | 1. Route to store with the fake model (`test_end_to_end.py`) | Pass (in the 720) |
 | 2. Store contract on the fake and real store (`tests/contracts`) | Pass: 42 passed, 2 skipped. Covers U3 follow-up 2 at the store level |
-| 3. Live-model tests (`pytest -m model`, 18 tests) | **Not run**: blocked by hardware. Not started, because they compete with the evaluation for the one CPU-bound model |
-| 4. Real-paper evaluation | **Blocked by hardware** (details below) |
-| 5. Manual browser check (U5 Step 12) | **Partly done, upload blocked by hardware** (details below) |
+| 3. Live-model tests (`pytest -m model`, 18 tests) | **Not run** on either machine |
+| 4. Real-paper evaluation | Laptop: blocked by hardware. GPU machine: **done, 4 of 5 labels correct (80%)** (details below) |
+| 5. Manual browser check (U5 Step 12) | Laptop: upload blocked by hardware. GPU machine: **every step passed** (details below) |
 
-### Real-paper evaluation (Scenario 4)
+### Real-paper evaluation on the GPU machine (Scenario 4, result of record)
+
+Run by Claire Cheng (cqc6) on 2026-12-17, on a borrowed computer with an RTX 5070 Ti. Settings: `research-tracker-qwen3` (qwen3:8b), thinking off, all six papers in `eval-papers/`, and the committed `tests/fixtures/eval/labels.json`. The results below come from the team's account of the run. The run's `report.md`, quote checklist and timing log were not copied into this checkout.
+
+| Paper | Manual label | App's label | Match |
+|---|---|---|---|
+| 1_kelly.pdf (Kelly 2019) | New angle | New angle | Yes |
+| 2_riehm.pdf (Riehm 2019) | Adds to (agrees) | Adds to | Yes |
+| 3_coyne.pdf (Coyne 2020) | Adds to (contradicts) | Adds to | Yes |
+| 4_scott.pdf (Scott 2019) | New angle | Adds to | **No** |
+| 5_kelly_copy.pdf | Redundant (with 1_kelly) | Rejected at upload as a duplicate | Excluded (known set issue: the file is byte-identical to 1_kelly.pdf) |
+| 6_vaswani.pdf (Vaswani 2017) | Not relevant | Not relevant | Yes |
+
+- **SC-3 (primary labels)**: 4 of 5 labelled papers match, which is 80%. That meets the "at least 80%" target, with no margin: one more miss would fail it. SC-3 compares primary labels only. The agrees/contradicts relationship for Riehm and Coyne was not reported.
+- **Not-relevant path**: works on a real paper (Vaswani).
+- **Redundant path**: still not reached on real papers, because the duplicate is rejected first. That rejection is correct behavior.
+- **Not reported from this run**: step times, quote-checklist scoring (SC-2), and the coverage and `tracker.md` consistency checks (SC-5 at evaluation level). The run's `report.md`, quote checklist and timing log stayed on the borrowed computer and can no longer be accessed, so these results are permanently unavailable. SC-5 is still covered by unit tests.
+- **Fresh setup check**: done on the GPU computer before the run (setup from a clean checkout, following the README).
+- **Teammate laptops**: every teammate's laptop was blocked by hardware for live-model use, according to the team. The GPU computer is the only machine where the full product ran. The direction to run the product on each teammate's laptop could not be met. The deterministic tests do not need the model.
+
+The laptop attempts below are kept as history. They show the hardware limit, not a code fault.
+
+### Real-paper evaluation on the laptop (Scenario 4, blocked)
 
 - Papers: five or six papers from `eval-papers/`, labelled by Amber Wang in `tests/fixtures/eval/labels.json`. `6_vaswani.pdf` (15 pages, the only "Not relevant" paper) was left out of the last attempt at Amber Wang's request, through a label copy passed with `--labels`. The committed label file still lists six papers.
 - No attempt produced a report.
@@ -62,6 +84,10 @@ Measured step times (attempt 2, seconds; a failed step still logs its time):
 
 ### Manual browser check (Scenario 5)
 
+**GPU machine (result of record):** every step passed, according to the team. The steps were upload, progress, refresh during processing, citations, the PDF link, export, notice dismissal and US-18 grouping. The product was tested end to end, which covers the SC-1 demo flow.
+
+**Laptop (history):**
+
 | Step | Result |
 |---|---|
 | Create a tracker | Pass (question saved, page shows "0 of 10 papers", scope note, upload area) |
@@ -84,22 +110,38 @@ A live upload cannot fit the demo on this laptop. Show a tracker processed befor
 - **Contract tests**: Pass (above).
 - **Security tests**: the Security Baseline extension is off. The TechnicalDocument §5 rules are covered by route tests: loopback host, upload header, same-origin, escaping, and no stack traces sent. Pass.
 - **End-to-end (fake model)**: Pass.
-- **Windows CI**: configured (`continue-on-error: true`). It runs after a push; not observed in this session.
+- **Windows CI**: configured (`continue-on-error: true`), so a Windows failure does not turn the run red. Checked on 2026-12-17: the job passed at `6e3d265` and **failed 2 tests from `b31ef82` to `85ed2a2`**:
+  - `test_routes.py::test_export_falls_back_to_the_last_saved_file` was a test bug. `write_text` writes `\r\n` on Windows. The test now writes bytes.
+  - `test_files.py::test_two_writers_never_collide` was a real Windows bug. `os.replace` gives "Access is denied" when another thread is replacing `tracker.md`, or when the file is open, for example during an export download. The fix in `research_tracker/storage/files.py` makes `tracker.md` writes take turns behind one lock and retries a busy replace up to 5 times. Two tests were added for the retry. It has no effect on requirements or stories: the saved content and the error handling are the same.
+  - After the fix, Linux gives 722 passed, 2 skipped and 18 deselected. The Windows result is not yet known: it must be checked after the fix is pushed.
 
-## Not run, by decision
+## Not run
 
-- **Thinking-on run and the SC-3 thinking off/on comparison**: not run, by Amber Wang's decision (2026-12-17), because of the hardware limits above.
+- **Thinking-on run and the SC-3 thinking off/on comparison**: not run. Amber Wang decided this on 2026-12-17 because of the hardware limits above. After the GPU run, the team accepted thinking off as the product's mode: it was fast enough and gave enough accuracy, with 80% label agreement. That speed judgment is the team's; no step times were kept. This closes the U4 follow-up that asked for an off/on comparison.
+- **The 18 live-model tests** (`pytest -m model`): not run on either machine. The team accepted this at approval.
+- **Quote checklist (SC-2) and the evaluation-level coverage checks**: no results were recorded from the GPU run, and the run's files can no longer be accessed. SC-2 has no recorded result.
+
+## Model choice
+
+During the laptop attempts, qwen3:4b was tried briefly in place of qwen3:8b. The result of record uses **qwen3:8b**, as planned. The committed `Modelfile` and README still use qwen3:8b, so no requirements change is needed (FR-15.2, FR-15.4, US-01).
 
 ## Overall status
 
 - **Build**: Success.
 - **Deterministic tests**: Pass (720 passed).
-- **Live-model evaluation, live-model tests, browser upload check**: Blocked by hardware on this laptop.
+- **Real-paper evaluation (GPU machine)**: 4 of 5 labels correct (80%), which meets SC-3.
+- **Manual browser check (GPU machine)**: every step passed.
+- **Live-model tests**: not run.
+- **On a CPU-only laptop**: live uploads are too slow for the demo. Process the demo tracker beforehand on a GPU machine.
 - **Ready for Operations**: not applicable. Operations is not required for this project. The work stops after Build and Test.
 
-## Next steps (hand-off)
+## Approval
 
-On a teammate machine with a GPU, or a faster CPU and at least 16 GB of memory free for WSL or Linux:
+Build and Test approved on 2026-12-17 by Amber Wang (answer A to Question 7 in `plans/build-and-test-gpu-run-questions.md`). The checks that were not run stay listed as not run. This ends the workflow, because Operations is not required.
+
+## Rerunning the live checks (reference)
+
+On a machine with a GPU, or a faster CPU and at least 16 GB of memory free for WSL or Linux:
 
 ```sh
 uv sync --locked
@@ -111,4 +153,4 @@ uv run pytest -m model --hypothesis-seed=5940                   # not while an e
 uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000   # browser check, Scenario 5
 ```
 
-To skip Vaswani, pass `--labels` with a copy of the label file that leaves it out. Record the results in this file and in `audit.md`. The teammate who runs them is not named yet.
+To skip Vaswani, pass `--labels` with a copy of the label file that leaves it out.

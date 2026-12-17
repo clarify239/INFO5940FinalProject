@@ -36,6 +36,13 @@ Fix items 1 and 2 before the evaluation run in Build and Test.
 9. **Docs:** `README.md` (line 40) still says U4 "is generated and waiting for approval".
 10. **For U5:** `tracker.md` contains paper and model text as plain Markdown. If U5 shows it as HTML, it must escape or sanitize that text.
 
+## Resolution (2026-12-17)
+
+Amber Wang closed the remaining items with no code change, after Build and Test:
+- **Items 3 to 8:** accepted as known limitations. Changing prompts or the pipeline after the real-paper evaluation would mean the 80% label result no longer describes the submitted code.
+- **Item 9:** done. The README was updated on 2026-12-17.
+- **Item 10:** resolved. The app sends `tracker.md` only as a file download (`Content-Disposition: attachment` in `web/routes.py`) and never shows it as HTML.
+
 ## Source
 
 Review carried out by Claude for Amber Wang in the session of 2026-12-16. Amber Wang chose the verdict. Logged in `aidlc-docs/audit.md`.
