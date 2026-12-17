@@ -153,7 +153,7 @@ Command: `uv run python -m research_tracker.evaluate run [--labels PATH] (defaul
 
 `stored_quote_check` (FR-17.7): for every quote on every saved card, re-read the card from the store and the footnote from `tracker.md`; compare flag, page and text; re-run `check_quote` on `store.get_pages(paper_id)`; list any `QuoteMismatch`.
 
-Running twice with `--thinking off` and `--thinking on` gives two reports to compare by hand (Q21 A). Each run clears `eval-data/`, so results never mix. The team keeps the first report with `--report`.
+Running twice with `--thinking off` and `--thinking on` gives two reports to compare by hand (Q21 A). Each run clears `eval-data/`, so results never mix. [final code, 2026-12-17] Before clearing, the previous report, checklist and timing log are archived as `*.previous*` files in `eval-data/`, so the first report is kept without `--report`. The team did not run the thinking-on comparison. Thinking off was accepted on 2026-12-17.
 
 ## 8. End-to-end fake-model test
 

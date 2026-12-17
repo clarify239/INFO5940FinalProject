@@ -43,7 +43,7 @@ def test_only_verified_quotes_are_listed_with_a_link_to_the_page(filled, tmp_pat
     assert "[PDF page 2](http://127.0.0.1:8000/papers/1/pdf#page=2)" in text
     assert "<!-- quote 1:0 -->" in text and "<!-- quote 2:0 -->" not in text
     assert 'Quote: "Students who reviewed their notes weekly' in text
-    assert "DATA_DIR=eval-data" in text
+    assert "RESEARCH_TRACKER_DATA_DIR=eval-data" in text
 
 
 def test_a_custom_loopback_address_is_used(filled, tmp_path):

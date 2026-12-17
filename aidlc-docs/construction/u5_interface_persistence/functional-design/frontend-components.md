@@ -91,7 +91,7 @@ No script is involved. The link always appears next to the passage text, so the 
 | File input (`accept="application/pdf"`) and "Upload" button | Disabled while a paper is processing |
 | Status line | Filename and the current step |
 | Detail line | `JobStatus.detail`, for example "card batch 2 of 4" |
-| Elapsed line | "Elapsed: 3 min 12 s · usually 6 to 11 minutes" |
+| Elapsed line | "Elapsed: 3 min 12 s". The "usually 6 to 11 minutes" estimate was removed on 2026-12-17, because the time depends too much on the machine (design-backpropagation-questions.md Q2) |
 | Message line | Errors and results |
 
 ### State shown by the script

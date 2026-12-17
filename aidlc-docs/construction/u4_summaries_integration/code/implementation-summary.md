@@ -41,3 +41,7 @@ All application code is under `research_tracker/` and `tests/`. Nothing is in `a
 
 - `test_checks.py` covers `count_check` and `stored_quote_check`. `test_end_to_end.py` runs the real Processor and Job Runner with the fake model and `RecordingStore`.
 - The live test imports the `pdf_factory` fixture from `tests/u1_pdf_retrieval/conftest.py` instead of copying it.
+
+## Design back-propagation (2026-12-17)
+
+- Design corrections 2026-12-17: `business-rules.md` sections 1, 7, 8, 9 and 10 and `business-logic-model.md` now match the final code (evaluation archiving, isolation check, `finish_job` exceptions, adds-to section not listed, checklist header variable). See `design-backpropagation-inventory.md` B-2 to B-8 and B-11.

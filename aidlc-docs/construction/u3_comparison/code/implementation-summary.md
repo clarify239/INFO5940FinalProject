@@ -54,3 +54,7 @@ U3 implements the comparing step for US-11 to US-15: the first-paper call, seeds
 - In the final live runs the model still tried to label first, was re-asked, then made one lookup and labeled. The lookup rule therefore costs about two extra calls per paper in practice, not one: the rejected label and the lookup.
 - Label quality is not measured here. It is measured by the evaluation (SC-3, US-25) with thinking off and on.
 - `FakeTrackerStore.similar_cards` and `search_passages` read tracker 1 only. The real store is U5's.
+
+## Design back-propagation (2026-12-17)
+
+- Design correction 2026-12-17: `business-logic-model.md` step 2 now matches the code (question passages in the loop only when the card has no findings). See `design-backpropagation-inventory.md` B-1.

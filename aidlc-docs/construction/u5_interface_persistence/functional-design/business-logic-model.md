@@ -114,6 +114,8 @@ Start-up, in the fixed order:
 4. `write_tracker_md()` if a tracker exists. A failure is logged and the app still starts.
 5. Build the Model Client, the Paper Processor and the `ThreadedJobRunner`, then `start()` it.
 
+[final code, 2026-12-17] The code builds the Model Client before step 2. Building it makes no network call, so the order has no effect (deviation 8). The web routes are registered inside the lifespan, not in `create_app`. Starting the same app object twice would stack a second router, which uvicorn never does (deviation 4, accepted). `main.py` keeps an unused `setup_routes` (deviation 9, accepted).
+
 Shutdown (Q21 A): the lifespan's exit calls `runner.stop(timeout=5)`. The worker thread is a daemon, so if it is inside a model call the app still exits. Nothing is committed before step 4 of `commit`, and the staging table covers a kill during `commit`.
 
 **U4 change (follow-up 1 A, for Claire Cheng to review).** `ThreadedJobRunner._run` skips `finish_job` only when the Processor raised `ProcessingFailed` whose message equals `processor.STOPPED`. Every other outcome, including a committed paper, still calls `finish_job`. The open job record left by a stop becomes the interruption notice at the next start-up (FR-11.6), the same as for a paper still queued at `stop()`.
@@ -139,7 +141,7 @@ A plain `def` route, so FastAPI runs it in a worker thread and extraction never 
 10. 202 with JobStatus JSON
 ```
 
-The busy check comes before reading the body, so a second upload never spends time extracting (Q9). The Ollama check runs after `check_upload`, so a bad file is reported first.
+The busy check comes before `check_upload`, so a second upload never spends time extracting (Q9). [final code, 2026-12-17] FastAPI parses the multipart body before the handler runs, so the file's bytes are received and spooled before the busy check (deviation 5, accepted). The missing-file check (400) runs after the busy check (deviation 6). The 413 message is the fixed text "Upload a PDF no larger than 25 MiB." (deviation 7). The Ollama check runs after `check_upload`, so a bad file is reported first.
 
 ## 8. Other routes
 

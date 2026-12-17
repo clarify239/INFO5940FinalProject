@@ -6,10 +6,12 @@
 |---|---|---|---|---|
 | U0 | Foundation | `u0_foundation` | Nicole Lin | Whole team (freeze review) |
 | U1 | PDF and Retrieval | `u1_pdf_retrieval` | Nicole Lin | Amber Wang |
-| U2 | Paper Cards | `u2_paper_cards` | Amber Wang | Claire |
-| U3 | Comparison | `u3_comparison` | Amber Wang | Claire |
-| U4 | Summaries, Coverage, Export, Evaluation and Integration | `u4_summaries_integration` | To be assigned | To be assigned |
-| U5 | Interface and Persistence | `u5_interface_persistence` | To be assigned | To be assigned |
+| U2 | Paper Cards | `u2_paper_cards` | Amber Wang | Claire Cheng (cqc6) |
+| U3 | Comparison | `u3_comparison` | Amber Wang | Claire Cheng (cqc6) |
+| U4 | Summaries, Coverage, Export, Evaluation and Integration | `u4_summaries_integration` | Claire Cheng (cqc6) | Amber Wang |
+| U5 | Interface and Persistence | `u5_interface_persistence` | Monisha Bommu (mrb359); built with Tianran Song (ts667) | Tianran Song (ts667) for design; Amber Wang for code |
+
+**Final status (2026-12-17):** all six units are complete, reviewed and approved, and integrated Build and Test is approved. Evaluation labels were written by Amber Wang and reviewed by Claire Cheng. See `aidlc-state.md` for review details.
 
 **Assignment guidance** (story plan Q6):
 - Five long-lived units for four people means one person owns two.
@@ -139,7 +141,7 @@
   - the label file format, agreed with the test set workstream
 - **Provides**: `plan_update`, `compute_coverage`, `render_markdown`, `PaperProcessor.process`, `ProcessingFailed`, `JobRunner` (`submit`, `status`, `Busy`), and the evaluation command.
 - **Uses**: U0, U1 (`check_upload`, Indexer), U2 (`write_card`, `check_quote`), U3 (`classify`), and the `TrackerStore` interface (including `commit`, `cleanup_uncommitted`, job records and notices).
-- **Cross-unit review**: U5's owner reviews the commit-failure part of U4's Functional Design.
+- **Cross-unit review**: U5's owner reviews the commit-failure part of U4's Functional Design. *Closed 2026-12-17 on the basis of testing.*
 - **Functional Design must decide**:
   - the summary and overview prompts and batch sizes
   - whether the overview is rewritten for not-relevant papers

@@ -22,7 +22,7 @@
     var seconds = elapsedStart ? Math.floor((Date.now() - elapsedStart) / 1000) : 0;
     var minutes = Math.floor(seconds / 60);
     seconds = seconds % 60;
-    elapsedLine.textContent = "Elapsed: " + minutes + " min " + seconds + " s · usually 6 to 11 minutes";
+    elapsedLine.textContent = "Elapsed: " + minutes + " min " + seconds + " s";
   }
 
   function showStatus(next) {

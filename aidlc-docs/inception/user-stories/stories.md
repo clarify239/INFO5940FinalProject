@@ -1,6 +1,7 @@
 # User Stories: Research Tracker (MVP)
 
 **Sources**: `requirements.md` (FR, NFR, SC and A IDs), `personas.md` (P1, P2), `story-generation-plan.md` (format decisions)
+**Updated 2026-12-17** to match the requirements as changed after Construction (`requirements.md` Section 11). Changed criteria name their source in brackets.
 
 ## How to Read These Stories
 
@@ -20,12 +21,12 @@ Every story's acceptance criteria implicitly include these. They are listed once
 
 | ID | Constraint | Source |
 |---|---|---|
-| C-1 | The app listens only on `127.0.0.1`. Ollama stays on its localhost default. Chroma telemetry is off | NFR-1.1 |
+| C-1 | The app listens only on `127.0.0.1` and refuses requests addressed to any other host. Ollama stays on its localhost default. Chroma telemetry is off | NFR-1.1, NFR-1.8 |
 | C-2 | No request leaves the laptop. The only model and embedding calls go to local Ollama | NFR-1.2 |
 | C-3 | Paper text is always given to the model as material to read, never as instructions. Model tools are read-only lookups of uploaded content and cannot touch files, run commands or use the internet | NFR-1.3, FR-6.2 |
 | C-4 | Jinja2 autoescaping stays on. Paper text and model output are shown as plain text, never run as HTML | NFR-1.4 |
 | C-5 | All SQL uses `?` placeholders | NFR-1.5 |
-| C-6 | Error messages say what went wrong and what to do next, in plain language | NFR-6.1 |
+| C-6 | Error messages say what went wrong and what to do next, in plain language, and never contain a stack trace or paper text | NFR-6.1, NFR-1.8, FR-11.7 |
 | C-7 | Counts, quote checks and the Markdown export are done by code, never by the model | FR-9.5, FR-5.1, FR-13.1 |
 
 ---
@@ -35,16 +36,16 @@ Every story's acceptance criteria implicitly include these. They are listed once
 ### US-01: Install and start the app
 
 **Persona**: P1 · **Demo path** · **Depends on**: none
-**Covers**: FR-15.2, FR-15.4, NFR-5.3
+**Covers**: FR-15.2, FR-15.4, FR-2.7, NFR-5.3
 
 As a student researcher, I want to install and start the app by following the README, so that I can use it on my own laptop without accounts or hosting.
 
 **Acceptance criteria**
-- [ ] The README lists the setup commands in order: clone, `ollama pull qwen3:8b`, `ollama pull nomic-embed-text`, `ollama create` from the Modelfile in the repository, `uv sync`, `uv run uvicorn research_tracker.main:app`
+- [ ] The README lists the setup commands in order: clone, `ollama pull qwen3:8b`, `ollama pull nomic-embed-text`, `ollama create` from the Modelfile in the repository, `uv sync --locked`, `cp .env.example .env`, `uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000` [U5 design §11]
 - [ ] The repository includes the Modelfile, which builds the default model from `qwen3:8b` with the required context size
 - [ ] After setup, opening `http://127.0.0.1:8000` shows the app
 - [ ] The README says the app supports English, text-based PDFs only, up to 10 papers and 20 pages each (A-1)
-- **Given** Ollama is not running or the model has not been created, **when** the student uploads a paper, **then** the page shows an error that names the missing piece (for example "Cannot reach Ollama at localhost:11434. Start Ollama and try again"), and nothing is saved
+- **Given** Ollama is not running or the model has not been created, **when** the student uploads a paper, **then** the page shows an error that names the missing piece (for example "Cannot reach Ollama at http://localhost:11434. Start Ollama and try again." or "The model research-tracker-qwen3 is not installed. Run: ollama create research-tracker-qwen3 -f Modelfile"), and nothing is saved. The check runs after the file checks, so a bad file is reported first [U5 design Q8]
 
 ### US-02: Switch to a smaller model on a slower laptop
 
@@ -54,7 +55,7 @@ As a student researcher, I want to install and start the app by following the RE
 As a student researcher with a slower laptop, I want to switch to a smaller local model by changing settings, so that the app still runs well enough without code changes.
 
 **Acceptance criteria**
-- [ ] `.env` holds the model name, the context length, thinking mode on or off, and the data folder (default `data/`)
+- [ ] `.env` holds the model name, the context length, thinking mode on or off (off by default, the team's chosen setting), the data folder (default `data/`) and the request timeout, using the `RESEARCH_TRACKER_` prefix [U0 design, Build and Test decision 2026-12-17]
 - [ ] Changing the model name in `.env` and restarting the app makes all model calls use the new model
 - [ ] The README explains how to create a fallback model (for example from `qwen3:4b`) with its own Modelfile
 - [ ] The README says the context length in `.env` must match the context size in the Modelfile
@@ -68,14 +69,14 @@ As a student researcher with a slower laptop, I want to switch to a smaller loca
 ### US-03: Create a tracker from my research question
 
 **Persona**: P1 · **Demo path** · **Depends on**: US-01
-**Covers**: FR-1.1, FR-1.2, FR-1.4
+**Covers**: FR-1.1, FR-1.2, FR-1.4, FR-1.5
 
 As a student researcher, I want to create a tracker by entering my research question, so that every paper I add is judged against that question.
 
 **Acceptance criteria**
 - [ ] With no tracker saved, opening the app shows a "create tracker" page asking for a research question
 - [ ] Submitting a question saves a tracker with that question, an empty overview and no sections, then opens the tracker page
-- [ ] An empty question is rejected with a message asking for one
+- [ ] An empty question is rejected with "Enter a research question.", and a question over 500 characters with "Keep the question under 500 characters." Control characters are replaced and surrounding spaces trimmed before saving [U5 design Q10, Q18]
 - [ ] Once a tracker exists, the "create tracker" page is no longer offered (one tracker only)
 - [ ] Tracker data and API paths include a tracker ID (for example `/api/trackers/{tracker_id}/papers`)
 
@@ -86,18 +87,19 @@ As a student researcher, I want to create a tracker by entering my research ques
 ### US-04: Upload a paper and watch it being processed
 
 **Persona**: P1 · **Demo path** · **Depends on**: US-03
-**Covers**: FR-2.1, FR-2.4, FR-3.1, FR-3.2, FR-3.3, FR-3.4, FR-10.1, FR-10.2, FR-16.1, NFR-6.2
+**Covers**: FR-2.1, FR-2.4, FR-2.6, FR-2.8, FR-3.1, FR-3.2, FR-3.3, FR-3.4, FR-10.1, FR-10.2, FR-16.1, NFR-6.2
 
 As a student researcher, I want to upload one PDF and see which step it is on, so that I know the app is working while the model takes several minutes.
 
 **Acceptance criteria**
 - **Given** a tracker with fewer than 10 papers and no paper processing, **when** the student uploads a valid PDF, **then** all upload checks and text extraction finish during the request, the request returns without waiting for the model, and the page starts showing progress
-- **Given** a paper is processing, **when** the student watches the page, **then** it shows the current step in order: indexing text, writing card, comparing, updating tracker
-- **Given** processing finishes, **when** the page updates, **then** it shows the new card and label without a manual reload
+- **Given** a paper is processing, **when** the student watches the page, **then** it shows the current step in order: indexing text, writing card, comparing, updating tracker, plus finer progress such as "card batch 3 of 9" and the elapsed time [U4 design §12, U5 design]
+- **Given** processing finishes, **when** the page updates, **then** it moves to the new card and label without a manual reload
 - [ ] Only one PDF can be chosen per upload
 - [ ] Text is extracted page by page with `pypdf`, keeping 1-based PDF page numbers
 - [ ] Each chunk records exactly one PDF page and its source offsets, and each embedding in Chroma is linked to its paper and pages
-- [ ] The stored PDF file is named by its SHA-256 hash. The original filename is saved for display only
+- [ ] The stored PDF file is named by its SHA-256 hash. The original filename is saved for display only, after cleaning (last path part, no control characters, at most 200 characters) [U5 design Q10]
+- [ ] Uploading needs JavaScript, and the page says so when it is off. Reading, citations, PDF links and export work without it [U5 design Q18]
 - [ ] The time of each step (extraction in the request, then the four background steps) is written to a local log
 
 ### US-05: Get a clear reason when my upload is rejected
@@ -110,10 +112,10 @@ As a student researcher, I want to be told right away why a file was not accepte
 **Acceptance criteria**
 - [ ] Each case below is rejected immediately on the upload form, before any background work, with nothing saved:
   - [ ] a file that does not start with `%PDF-` ("Upload a PDF file")
-  - [ ] a file over 25 MB
+  - [ ] a file over 25 MiB
   - [ ] an encrypted PDF
   - [ ] a PDF over 20 pages
-  - [ ] a PDF with too little extractable text, for example "This PDF has too little extractable text; scanned PDFs are not supported."
+  - [ ] a PDF with too little extractable text (fewer than 100 non-whitespace characters), with "This PDF has too little extractable text. Scanned PDFs are not supported." [U1 design]
   - [ ] an upload when the tracker already holds 10 papers
 - [ ] Each message says what is wrong and what limit applies
 - [ ] After a rejection, the tracker is exactly as it was and the student can upload another file straight away
@@ -147,16 +149,16 @@ As a student researcher, I want to be told to wait if I try to upload while anot
 ### US-08: Try again when processing fails
 
 **Persona**: P1 · **Depends on**: US-04
-**Covers**: FR-11.1, FR-11.2, FR-11.3, FR-11.4, FR-11.6, NFR-3.1
+**Covers**: FR-11.1, FR-11.2, FR-11.3, FR-11.4, FR-11.6, FR-11.7, NFR-3.1
 
 As a student researcher, I want a failed or interrupted paper to leave my tracker untouched and tell me to try again, so that I never end up with a half-saved paper I cannot remove.
 
 **Acceptance criteria**
 - **Given** a background step other than comparison fails (badly formatted model output, a model or embedding error, or an Ollama timeout), **when** it fails, **then** the step is retried up to 2 more times before giving up
-- **Given** processing fails after its applicable retries or the save fails before the SQLite commit, **when** processing stops, **then** any partial paper data is removed, existing tracker content and Markdown stay intact, and the page shows an error saying the paper can be uploaded again
+- **Given** processing fails after its applicable retries or the save fails before the SQLite commit, **when** processing stops, **then** any partial paper data is removed, existing tracker content and Markdown stay intact, and the page shows a fixed message for the failed step that says to upload the paper again, with no model output or paper text [U4 design §4]
 - **Given** the comparison step fails, **when** a retry is available, **then** it follows the turn and final call rules in US-12 without restarting the comparison loop
 - **Given** processing failed before committing a PDF, **when** the student uploads the same PDF again, **then** it is not rejected as a duplicate
-- **Given** the app was closed before a paper was committed, **when** the app starts again, **then** all partial data for that paper is removed, and the tracker page shows "[original filename] was still processing when the app closed, so it was not saved. Upload it again to retry."
+- **Given** the app was closed (or was closing) before a paper was committed, **when** the app starts again, **then** all partial data for that paper is removed, and the tracker page shows "[original filename] was still processing when the app closed, so it was not saved. Upload it again to retry."
 - **Given** that notice is showing, **when** the student dismisses it, **then** the notice disappears and the temporary processing record is deleted, so nothing about the paper remains
 - [ ] A quote that fails verification does not count as a processing failure (see US-10)
 
@@ -204,7 +206,7 @@ As a student researcher, I want my first on-topic paper to start the first secti
 - **Given** the tracker has no sections (empty, or holding only not-relevant papers), **when** a new paper's card is generated, **then** the comparison loop is skipped and one model call with no tools labels the paper either "New angle" or "Not relevant or relevance unclear"
 - **Given** the label is "New angle", **when** the tracker is updated, **then** a first section is created with the model's proposed broad name, and the paper is placed in it
 - **Given** either label, **when** it is shown, **then** it has a one-sentence reason citing at least one passage from the new paper only
-- **Given** output that is not one of those two labels or lacks a reason or citation, **when** it is checked, **then** it is treated as a failed step (see US-08)
+- **Given** output that is not one of those two labels or lacks a reason or citation, **when** it is checked, **then** the call is tried again with the same input, at most 3 times in all, and then treated as a failed step (see US-08) [U3 design]
 - [ ] The same written relevance criteria are used here and in the comparison loop (US-12)
 
 ### US-12: See how a new paper relates to what I've already read
@@ -215,8 +217,8 @@ As a student researcher, I want my first on-topic paper to start the first secti
 As a student researcher, I want each new paper labeled against the papers already in my tracker, with a reason, so that I can see at a glance whether it opens a new angle or adds to something I have.
 
 **Acceptance criteria**
-- **Given** at least one section exists, **when** a new paper's card is generated, **then** a tool-calling loop starts, seeded with the most similar saved cards of papers that have a primary section, and existing cards are given to the model in small batches, never all at once
-- **Given** the loop is running, **when** the model calls tools, **then** only the read-only tools (search passages, read a saved card, list sections) are available, they return only papers that have a primary section and their passages, and the loop counts each model call once regardless of how many tools that call invokes
+- **Given** at least one section exists, **when** a new paper's card is generated, **then** a tool-calling loop starts, seeded with up to 3 of the most similar saved cards of papers that have a primary section, and existing cards are given to the model in small batches, never all at once
+- **Given** the loop is running, **when** the model calls tools, **then** only the read-only tools (search passages, read a saved card, list sections) are available, they return only papers that have a primary section and their passages, the loop counts each model call once regardless of how many tools that call invokes, at most 3 tool calls run per turn, and the cap is 6 calls by default [U3 design]
 - **Given** the tracker also holds not-relevant papers, **when** the loop runs, **then** no seed, tool result or prompt contains a not-relevant paper's card or passages
 - **Given** a loop turn fails or returns invalid output, **when** the model call cap allows, **then** that turn is re-asked up to two more times and each re-ask counts toward the cap
 - **Given** the loop is running, **when** the model gives a label before any tool lookup has run, **then** the label is not accepted and the turn is re-asked like any invalid turn
@@ -264,7 +266,7 @@ As a student researcher, I want papers that don't fit my question listed separat
 As a student researcher, I want a paper that touches several subtopics to show links to the other sections it relates to, so that I can see connections without the paper being counted twice.
 
 **Acceptance criteria**
-- [ ] Each relevant paper has exactly one primary section and zero or more secondary "related sections"
+- [ ] Each relevant paper has exactly one primary section and zero to two secondary "related sections" [U3 design Q12]
 - [ ] Related sections are links only, chosen from sections that already exist when the paper is uploaded
 - [ ] A paper's related sections never change after it is saved, even when later sections are created
 - [ ] Related sections are not used in any count
@@ -321,7 +323,9 @@ As a student researcher, I want to see the passages a label is based on, so that
 As a student researcher, I want the tracker's overview and section summaries to update as I add papers, so that I always have a current picture of what my collection says.
 
 **Acceptance criteria**
-- **Given** a paper is classified, **when** the tracker updates, **then** its card is added, its section is created or updated, and the overview is rewritten
+- **Given** a paper is labeled "New angle" or "Adds to", **when** the tracker updates, **then** its card is added, its section is created or updated, and the section summary and then the overview are rewritten
+- **Given** a paper is labeled "Redundant" or "Not relevant", **when** the tracker updates, **then** its card is added and the counts change, but no model call is made and every summary and the overview stay as they were [U4 design Q2 and Q3, confirmed 2026-12-17]
+- [ ] A section summary is at most 600 characters and the overview at most 900, as plain text without lists or headings [U4 design Q7]
 - **Given** a paper is added to an existing section, **when** the section summary is rewritten, **then** the section's name stays exactly the same, and every earlier card in the section is unchanged
 - [ ] The tracker page shows the question, the overview, each section with its summary and count, each paper's card, label, reason and related sections, and the not-relevant group
 - [ ] The page states that all assessments cover only the uploaded papers, not the research field
@@ -359,7 +363,7 @@ As a student researcher, I want to see the earliest and latest publication years
 ### US-22: Export a readable summary
 
 **Persona**: P1 · **Depends on**: US-19
-**Covers**: FR-13.1, FR-13.2, FR-13.3, FR-13.4
+**Covers**: FR-13.1, FR-13.2, FR-13.3, FR-13.4, NFR-3.4
 
 As a student researcher, I want to download my tracker as a Markdown file, so that I can use it in my own notes and writing.
 
@@ -367,14 +371,15 @@ As a student researcher, I want to download my tracker as a Markdown file, so th
 - [ ] The app regenerates `tracker.md` from saved data after commit without a model call
 - [ ] It contains the question, the overview, the sections with summaries and counts, each card with its label and reason, the not-relevant group, the coverage counts and the year range
 - [ ] Citations are numbered footnotes ([1], [2], …). Each gives the display name, the PDF page and the quoted passage, and marks unverified quotes as "Not verified"
-- [ ] An "Export" action downloads the current `tracker.md`
+- [ ] An "Export" action regenerates and downloads `tracker.md`. If regenerating fails, the last saved file is downloaded; with none, the page says "The summary could not be exported. Try again." [U5 design Q17, §8]
+- [ ] `tracker.md` is also regenerated at every start-up, is never left half-written, and is only offered as a download, never shown as a web page [U5 design R5.2, U4 review item 10]
 - [ ] A failure before commit leaves the existing `tracker.md` intact
 - [ ] If Markdown regeneration fails after commit, the paper stays saved and the file is regenerated at the next start-up or successful upload
 
 ### US-23: Reopen my tracker and keep going
 
 **Persona**: P1 · **Demo path** · **Depends on**: US-04
-**Covers**: FR-1.3, FR-14.1, FR-14.2, FR-14.3, FR-4.4, NFR-3.2, SC-1, SC-4
+**Covers**: FR-1.3, FR-14.1, FR-14.2, FR-14.3, FR-14.4, FR-4.4, NFR-3.2, SC-1, SC-4
 
 As a student researcher, I want to close the app and come back another day to find everything as I left it, so that I can build my tracker over weeks without uploading papers again.
 
@@ -383,6 +388,7 @@ As a student researcher, I want to close the app and come back another day to fi
 - **Given** a reopened tracker, **when** the student opens a citation or a PDF link, **then** the passage and PDF are still available without re-uploading
 - **Given** a reopened tracker, **when** the student adds another paper, **then** every earlier card and its citations are unchanged, and earlier sections keep their names; only section summaries and the overview may be rewritten
 - [ ] Structured data is kept in SQLite, passages and embeddings in Chroma, and PDFs and `tracker.md` in the data folder
+- [ ] A data folder written in another database format stops start-up with "Data folder uses an older format; delete data/ to start over." [U5 design Q7]
 
 ---
 
@@ -396,11 +402,11 @@ As a student researcher, I want to close the app and come back another day to fi
 As a team evaluator, I want one command that runs the labeled test papers through the app in its own folder, so that I can measure the app without mixing test papers into a real tracker.
 
 **Acceptance criteria**
-- [ ] One command (for example `uv run python -m research_tracker.evaluate`) runs every test paper through the same processing pipeline as the web app, one at a time
-- [ ] The run uses `eval-data/`, which is cleared at the start of each run; the `data/` folder is never read or changed
-- [ ] The team's manual labels are read from a file in a format defined in design
+- [ ] One command (`uv run python -m research_tracker.evaluate run`) runs every test paper through the same processing pipeline as the web app, one at a time. The papers come from the git-ignored `eval-papers/` folder or `--papers`, and are never committed [U4 design]
+- [ ] The run uses `eval-data/`, which is cleared at the start of each run after the previous report, checklist and timing log are archived as `*.previous*` files; the `data/` folder is never read or changed [U4 review item 1]
+- [ ] The team's manual labels are read from a JSON file (default `tests/fixtures/eval/labels.json`, or `--labels`) [U4 design Q18]
 - [ ] Setting the data folder in `.env` to `eval-data/` lets the evaluator open the run's results in the web page
-- [ ] A paper that fails processing is reported as failed, and the run continues with the next paper
+- [ ] A paper that fails processing, including with an unexpected error, is reported as failed, and the run continues with the next paper [U4 review item 2]
 
 ### US-25: See label agreement and count accuracy
 
@@ -411,7 +417,7 @@ As a team evaluator, I want a report comparing the app's labels and counts with 
 
 **Acceptance criteria**
 - [ ] The report shows, for each paper, the app's primary label and the team's label, and whether they match
-- [ ] It shows the overall agreement rate and whether it meets the 80% target (SC-3)
+- [ ] It shows the overall agreement rate and whether it meets the 80% target (SC-3). Only the primary kind is scored; relationship and redundant-target differences are listed, and a failed paper counts as a non-match [U4 design Q19]
 - [ ] It checks that the section counts, redundant count, total count and year range shown by the app match values recomputed from the saved data, and lists any mismatch (SC-5)
 
 ### US-26: Confirm verified quotes by eye
@@ -454,15 +460,16 @@ As a team evaluator, I want a timing summary for each processing step, so that w
 ### US-29: Compare settings fairly
 
 **Persona**: P2 · **Depends on**: US-24
-**Covers**: FR-15.1 (thinking mode), FR-3.3, NFR-2.2, A-2, A-3
+**Covers**: FR-15.1 (thinking mode), FR-3.3, FR-17.8, NFR-2.2, A-2, A-3
 
 As a team evaluator, I want to change a setting such as thinking mode or chunk size and re-run the evaluation, so that we can choose the setup that works best from data.
 
 **Acceptance criteria**
 - [ ] Thinking mode, model name and context length can be changed in `.env` without code changes; tuning values set in design (chunk size, batch size, comparison model call cap, minimum quote length, "too little text" threshold) are kept in one settings place
 - [ ] The report states the settings used for the run
-- [ ] Because `eval-data/` is cleared at the start of each run, results from different settings never mix
-- [ ] Turning thinking mode on or off changes how the model is called, as confirmed in design (A-3)
+- [ ] Because `eval-data/` is cleared at the start of each run, results from different settings never mix, and the previous run's report is kept as an archived `*.previous*` file [U4 review item 1]
+- [ ] `--thinking on|off` overrides the `.env` setting for one run [U4 design Q21]
+- [ ] Turning thinking mode on or off changes how the model is called (`reasoning_effort` `none` or `medium`, A-3). After Build and Test the team chose thinking off and did not run the on/off comparison [Build and Test decision 2026-12-17]
 
 ---
 
@@ -528,6 +535,10 @@ Each row points to a story, a shared constraint (C-n), or **Team practice** (che
 | ID | Covered by | ID | Covered by |
 |---|---|---|---|
 | FR-1.1 | US-03 | FR-8.1 | US-19 |
+| FR-1.5 | US-03 | FR-11.7 | US-08, C-6 |
+| FR-2.6 | US-04 | FR-14.4 | US-23 |
+| FR-2.7 | US-01 | FR-17.8 | US-29 |
+| FR-2.8 | US-04 | | |
 | FR-1.2 | US-03 | FR-8.2 | US-11, US-19 |
 | FR-1.3 | US-23 | FR-8.3 | US-19 |
 | FR-1.4 | US-03 | FR-8.4 | US-14 |
@@ -583,11 +594,13 @@ Each row points to a story, a shared constraint (C-n), or **Team practice** (che
 | NFR-1.5 | C-5 |
 | NFR-1.6 | Team practice (`.gitignore` contents) |
 | NFR-1.7 | US-05 |
+| NFR-1.8 | C-1, C-6 |
 | NFR-2.1 | US-28 |
 | NFR-2.2 | US-09, US-29 |
 | NFR-3.1 | US-08 |
 | NFR-3.2 | US-23 |
 | NFR-3.3 | Team practice (no pickle or shelve) |
+| NFR-3.4 | US-22 |
 | NFR-4.1 | Team practice (pytest; tests pass before merge) |
 | NFR-4.2 | Team practice (fake model, `TestClient`) |
 | NFR-4.3 | Team practice (model tests behind a marker) |

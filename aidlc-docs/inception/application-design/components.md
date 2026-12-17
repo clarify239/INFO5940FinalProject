@@ -118,7 +118,9 @@ These types cross component boundaries. They are Pydantic models (Q6), so separa
   - turn transport failures into one `ModelError` type
   - the real client uses the `openai` library pointed at local Ollama
   - **the fake client** returns scripted answers per step name, taken from a list in order (Q5 addition). It raises an error when a step's list runs out, and returns fixed embeddings
-- **Interface**: `ModelClient` protocol with `chat(...)` and `embed(...)`. Every component receives a `ModelClient`; none imports `openai`.
+  - **`check_ready()`**: one `GET /v1/models` with a 3-second timeout, to confirm that Ollama answers and both configured models are installed before an upload is processed. This keeps every network call inside the Model Client [U5 design Q8]
+  - request budgeting at 2 UTF-8 bytes per token; a reply cut at its length limit raises `OutputLimitReached` [U2 live-check decision]
+- **Interface**: `ModelClient` protocol with `chat(...)`, `embed(...)` and `check_ready()`. Every component receives a `ModelClient`; none imports `openai`.
 - **Stories**: all model-dependent stories; NFR-4.2
 
 ## 5. Card Writer (`cards.py`)
@@ -215,10 +217,11 @@ These types cross component boundaries. They are Pydantic models (Q6), so separa
       - raw text is stored only as data, never passed for Chroma to embed (`query_texts=` is never used)
       - a test checks that both collections use the refusing function and that adding or querying without vectors raises the error
       - the exact behavior is confirmed against the installed Chroma version in Functional Design
-  - **`files.py`**: PDFs named by SHA-256, `tracker.md`, and the timing log, all under the data folder
+  - **`files.py`**: PDFs named by SHA-256, `tracker.md`, and the timing log, all under the data folder. `tracker.md` is replaced in one step through a temporary file; writes take turns behind a lock, and a busy file is retried, for Windows [U5 design R5.2, Windows fix 2026-12-17]
+  - **`rules.py`**: the commit validation rules, shared by the real store and the test store [U5 design]
   - **`store.py`** (`TrackerStore`):
     - read methods that return committed data only
-    - `commit(draft)`: PDF file and Chroma entries first, then one SQLite transaction that saves every row and marks the paper committed
+    - `commit(draft)`: PDF file and Chroma entries first, then one SQLite transaction that saves every row and marks the paper committed. A failed commit removes its own writes before re-raising [U4 design §5, U5 design R1.2]
     - start-up cleanup of anything not committed
     - the processing-job record and notices (FR-11.6), which are saved outside the paper's commit
 - **Interface**: `TrackerStore` (see component-methods.md).
@@ -230,7 +233,8 @@ These types cross component boundaries. They are Pydantic models (Q6), so separa
 - **Responsibilities**:
   - run the steps in order: indexing, writing the card, comparing, updating the tracker, then committing and writing `tracker.md`
   - apply step retries (FR-11.1)
-  - report progress through a callback
+  - report progress through callbacks: the step, and finer detail such as "card batch N of M" [U4 design]
+  - stop between steps when the app is closing (`should_stop`) [U4 design]
   - time each step (FR-16)
   - before commit, discard the draft on failure and remove partial paper data. After commit, an export failure leaves the paper saved
 - **Interface**: `process(...) -> PaperRecord` or `ProcessingFailed`. Details in services.md.
@@ -243,7 +247,8 @@ These types cross component boundaries. They are Pydantic models (Q6), so separa
   - start one worker thread with the app
   - `submit` saves the processing-job record and starts the work, or raises `Busy`
   - expose the current `JobStatus` for polling (Q3)
-  - at start-up, run the cleanup and turn interrupted jobs into notices
+  - keep the open job record of a paper stopped by shutdown, so it becomes a notice [U5 design F1]
+  - [final code] the start-up cleanup and the interrupted-job notices are run by the app's lifespan in `main.py`, before the Job Runner starts
 - **Interface**: `JobRunner` (see component-methods.md).
 - **Stories**: US-04, US-07, US-08
 
@@ -254,13 +259,20 @@ These types cross component boundaries. They are Pydantic models (Q6), so separa
   - FastAPI routes: create the tracker, the tracker page, upload, status, PDF by paper ID, export, dismiss notice
   - Jinja2 templates with autoescape on (C-4), and `<details>` for citations (Q8)
   - `poll.js` for progress (Q3)
-  - map errors to plain messages (C-6)
+  - map errors to plain messages (C-6): JSON under `/api/`, a short HTML page elsewhere; 404 "Not found." for unknown routes and bad IDs [U5 design §8]
+  - request checks: host header, upload header, same-origin POSTs (NFR-1.8) [U5 design §8]
+  - clean the upload filename and the research question (FR-1.5, FR-2.6) [U5 design §3]
+  - call the Model Client's `check_ready()` after the upload checks (FR-2.7)
+  - group label evidence by paper on the card (US-18) [U5 design]
+  - export reads `tracker.md` into memory, regenerating it first and falling back to the last saved file (FR-13.4)
   - **start-up** in `main.py`, in this order:
     1. load Settings
     2. check the schema
     3. run cleanup
     4. regenerate `tracker.md`
     5. start the Job Runner
+
+    [final code] The Model Client is built before step 2 (no network call), and the routes are registered during start-up (U5 deviations 4 and 8)
   - Uvicorn binds to `127.0.0.1` (C-1)
 - **Interface**: HTTP routes (see component-methods.md).
 - **Stories**: US-01, US-03, US-05 to US-08, US-16 to US-23
@@ -269,7 +281,9 @@ These types cross component boundaries. They are Pydantic models (Q6), so separa
 
 - **Purpose**: measure the app against SC-2, SC-3 and SC-5, and report timing (FR-17).
 - **Responsibilities**:
-  - clear `eval-data/` and build the same Processor with settings pointing there (Q9: A)
+  - archive the previous report, checklist and timing log as `*.previous*`, then clear `eval-data/` and build the same Processor with settings pointing there (Q9: A) [U4 review item 1]
+  - read the papers from `eval-papers/` (git-ignored) or `--papers`, and allow `--thinking on|off` for one run [U4 design Q21]
+  - keep going after any failed paper, recording it in the report [U4 review item 2]
   - read the label file and process the papers in upload order, skipping the Job Runner
   - write the report and the quote checklist
   - score a completed checklist

@@ -11,7 +11,7 @@ Read across: the row unit **uses** something owned by the column unit. "I" means
 | **U2** | C | | — | | | |
 | **U3** | C | C (`InMemoryPassages`, `embed_text`) | | — | | I (`TrackerStore`) |
 | **U4** | C | C (`check_upload`, Indexer) | C (`write_card`, `check_quote`) | C (`classify`) | — | I (`TrackerStore`) |
-| **U5** | C | C (`PassageIndex` inside `TrackerStore`; `check_upload` in the upload route) | | | C (`compute_coverage`, `render_markdown`, `JobRunner`) | — |
+| **U5** | C (incl. `ModelClient.check_ready`, maintained by U2) | C (`PassageIndex` inside `TrackerStore`; `check_upload` in the upload route) | | | C (`compute_coverage`, `render_markdown`, `JobRunner`) | — |
 
 ### Are there loops?
 
@@ -37,7 +37,7 @@ These are the interfaces units depend on. A change to a contract needs approval 
 |---|---|---|---|---|
 | Shared data types (`models.py`) | U0 | Shared (all affected units review) | All | components.md |
 | `Settings`, `load_settings` | U0 | U5 | All | component-methods.md §1 |
-| `ModelClient`, `ModelReply`, `ModelError`, `FakeModelClient` | U0 | U2 | U1, U2, U3, U4 | §4 |
+| `ModelClient`, `ModelReply`, `ModelError`, `FakeModelClient` | U0 | U2 | U1, U2, U3, U4, U5 (`check_ready`, added 2026-12-16 and reviewed by Amber Wang) | §4 |
 | `TrackerStore` interface, `FakeTrackerStore`, contract tests | U0 | U5 | U1, U3, U4, U5 (Web) | §12 |
 | `PassageIndex` interface (Chroma) | U0 | U1 | U5 (`TrackerStore` only) | §12 (Chroma part) |
 | `check_upload`, `PdfRejected` | U1 | U1 | U4 (Evaluation), U5 (upload route) | §2 |
@@ -49,11 +49,12 @@ These are the interfaces units depend on. A change to a contract needs approval 
 | `plan_update` | U4 | U4 | U4 | §9 |
 | `compute_coverage` | U4 | U4 | U5, U4 (Evaluation) | §10 |
 | `render_markdown` | U4 | U4 | U5 (`write_tracker_md`), U4 (Evaluation) | §11 |
-| `PaperProcessor.process`, `ProgressCallback`, `ProcessingFailed` | U0 skeleton | U4 | U4 (Job Runner, Evaluation) | §13 |
+| `PaperProcessor.process`, `ProgressCallback`, `ProcessingFailed`, `STOPPED` | U0 skeleton | U4 | U4 (Job Runner, Evaluation) | §13 |
 | `JobRunner` (`submit`, `status`, `Busy`) | U0 skeleton | U4 | U5 (Web) | §14 |
 | SQLite schema | U5, designed first | U5 | U5 only (other units go through `TrackerStore`) | Functional Design U5 |
 | HTTP routes | U5 | U5 | Browser, `poll.js` | §15 |
-| Label file format | U4 with the test set workstream | U4 | Test set workstream, Evaluation | Functional Design U4 |
+| Label file format | U4 with the test set workstream | U4 | Test set workstream, Evaluation | Functional Design U4 (JSON; `tests/fixtures/eval/labels.json`) |
+| Commit rules (`storage/rules.py`) | U5 | U5 | `TrackerStore` and `FakeTrackerStore` | Functional Design U5 |
 
 ## Build Order and Parallel Work
 

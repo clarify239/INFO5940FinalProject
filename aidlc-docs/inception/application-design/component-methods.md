@@ -64,6 +64,8 @@ class ModelClient(Protocol):
              schema: type[BaseModel] | None = None) -> ModelReply
         """One model call. `step` names the pipeline step (used by the fake and by timing logs)."""
     def embed(self, texts: list[str]) -> list[list[float]]
+    def check_ready(self) -> None
+        """GET /v1/models with a 3-second timeout; raises if Ollama does not answer or either configured model is missing. [U5 design Q8]"""
 
 class OllamaClient(ModelClient):
     def __init__(self, settings: Settings) -> None
@@ -224,12 +226,19 @@ class TrackerStore:
 
     # Processing-job record and notices (saved outside the paper's commit, FR-11.6)
     def start_job(self, tracker_id: int, sha256: str, original_filename: str) -> int
-    def finish_job(self, job_id: int) -> None                    # on success or failure
+    def finish_job(self, job_id: int) -> None                    # on success or failure; not on the STOPPED failure [U5 design F1]
     def list_notices(self, tracker_id: int) -> list[Notice]
     def dismiss_notice(self, notice_id: int) -> None             # deletes the record entirely
 
     # Timing log
     def append_timing(self, record: TimingRecord) -> None
+```
+
+```python
+# storage/rules.py, shared by TrackerStore and the test store [U5 design]
+def clean_filename(raw: str) -> str      # last path part, control characters to spaces, trimmed, at most 200 characters, else "upload.pdf"
+def clean_question(raw: str) -> str      # control characters to spaces, trimmed; the route rejects empty or over 500 characters
+# storage/db.py: SCHEMA_VERSION = 1; any other PRAGMA user_version raises SchemaMismatch at start-up
 ```
 
 ## 13. Paper Processor (service)
@@ -238,6 +247,8 @@ class TrackerStore:
 class ProcessingFailed(Exception):
     step: str
     message: str                       # plain-language, shown on the page, ends with "Upload it again to retry."
+
+STOPPED: str                              # fixed message for a paper stopped by shutdown [U4 design §4]
 
 ProgressCallback = Callable[[str], None]   # receives "indexing" | "writing_card" | "comparing" | "updating_tracker"
 
@@ -270,12 +281,16 @@ class ThreadedJobRunner:                  # implements the JobRunner protocol in
 | Method and path | Purpose | Success | Errors |
 |---|---|---|---|
 | `GET /` | Create-tracker page if none exists, otherwise the tracker page | 200 HTML | — |
-| `POST /trackers` | Create the tracker from the form's question | 303 to `/` | 400 empty question; 409 tracker exists |
-| `POST /api/trackers/{tracker_id}/papers` | Upload one PDF; checks run in the request | 202 with `JobStatus` | 400, 413, 422 `PdfRejected`; 409 duplicate; 409 busy; 404 tracker |
+| `POST /trackers` | Create the tracker from the form's question | 303 to `/` | 400 empty question or over 500 characters; 409 tracker exists; 403 failed same-origin check |
+| `POST /api/trackers/{tracker_id}/papers` | Upload one PDF; checks run in the request | 202 with `JobStatus` | 400, 413, 422 `PdfRejected`; 409 duplicate; 409 busy; 404 tracker; 403 missing `X-Requested-With`; 503 Ollama or a model not ready [U5 design §7, §8] |
 | `GET /api/trackers/{tracker_id}/status` | Current `JobStatus` for polling | 200 JSON | 404 tracker |
 | `GET /papers/{paper_id}/pdf` | Serve the stored PDF by ID (link adds `#page=N`) | 200 PDF | 404 unknown ID |
-| `GET /trackers/{tracker_id}/export` | Download `tracker.md` | 200 Markdown attachment | 404 tracker |
+| `GET /trackers/{tracker_id}/export` | Regenerate, then download `tracker.md`; falls back to the last saved file [U5 design Q17] | 200 Markdown attachment | 404 tracker; 503 nothing could be exported |
 | `POST /notices/{notice_id}/dismiss` | Dismiss an interrupted-paper notice | 303 to `/`, even if already dismissed or unknown (U5 business-logic-model.md §8) | 403 failed same-origin check |
+
+Unknown routes and bad path IDs answer 404 "Not found." Errors are JSON `{"error": message}` under `/api/` and a short HTML page elsewhere. A `Host` other than 127.0.0.1 or localhost gets 400 [U5 design §8].
+
+`web/views.py` `group_evidence(paper, names)` groups a label's citations by paper, this paper first (US-18) [U5 design].
 
 The technical document illustrates the same HTTP 202 response. Clients poll the status endpoint and read the finished card on the tracker page.
 
@@ -294,7 +309,9 @@ def main(argv: list[str]) -> int
 
 def run(labels_path: Path, papers_dir: Path, settings: Settings, client: ModelClient,
         store: TrackerStore | None = None, base_url: str = "http://127.0.0.1:8000") -> EvalReport
-    """Clear eval-data/, create the tracker, process papers in label-file order via PaperProcessor, then build the report."""
+    """Archive the previous report, checklist and timing log as *.previous*, clear eval-data/, create the tracker,
+    process papers in label-file order via PaperProcessor (a failed or erroring paper is recorded and the run continues),
+    then build the report. [U4 review items 1 and 2]"""
 
 def label_agreement(labels: list[ExpectedLabel], papers: list[PaperRecord]) -> LabelResult      # SC-3
 def count_check(store: TrackerStore, tracker_id: int, tracker_md: Path | None = None) -> CountResult                            # SC-5

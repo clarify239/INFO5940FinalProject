@@ -9,7 +9,7 @@
 | Redundant | no | no | summary and overview unchanged |
 | Not relevant | no | no | nothing changes except the counts, which code computes |
 
-**Interpretation to confirm.** Q2 A as written said a redundant paper rewrites the summary only if its findings add a detail the summary lacks. Deciding that would itself need a model call, and the answer given ("a redundant paper adds nothing new, so skipping the call saves time") points to skipping. This design therefore never rewrites for a redundant paper. It also leaves the overview unchanged for a redundant paper, on the same reasoning, though Q3 only mentions not-relevant papers. Redundant papers still raise the section count and the redundant count, so they show in the numbers. If the team wants either rewrite for redundant papers, it is a change to one row of the table above.
+**Interpretation, confirmed by Amber Wang on 2026-12-17.** Q2 A as written said a redundant paper rewrites the summary only if its findings add a detail the summary lacks. Deciding that would itself need a model call, and the answer given ("a redundant paper adds nothing new, so skipping the call saves time") points to skipping. This design therefore never rewrites for a redundant paper. It also leaves the overview unchanged for a redundant paper, on the same reasoning, though Q3 only mentions not-relevant papers. Redundant papers still raise the section count and the redundant count, so they show in the numbers. If the team wants either rewrite for redundant papers, it is a change to one row of the table above.
 
 Worst case for the updating step: 2 calls per attempt, 3 attempts, but the kept summary means at most 4 calls in total (summary once, overview up to 3 times, or a summary that failed up to 3 times followed by an overview that is not reached).
 
@@ -66,12 +66,12 @@ Details of the cause go to the log (`logging`), never to the page.
 
 ## 7. Evaluation rules
 
-- **Label file** (Q18 A): JSON. `question` is non-blank. `papers` has 1 to 10 entries. Filenames are unique, end in `.pdf`, and each exists in the papers folder (default `eval-papers/`; a missing file stops the run before `eval-data/` is cleared, with a message naming the file and folder). `kind` is one of the four label kinds. `relationship` is allowed only for `adds_to`. `with_filename` is allowed only for `adds_to` and `redundant`, and must name an entry earlier in the list. A `redundant` entry must have `with_filename`. Unknown keys are rejected. A problem is reported as one plain message naming the entry. The labels are written by the team member(s) named before the evaluation run in Build and Test, and reviewed by a second member (open follow-up).
-- **Match** (Q19 A): `kind` equals the app's kind. Relationship, section and redundant target differences are listed but not scored. A failed or rejected paper is a non-match. The report states the rate and "meets the 80% target" or "does not meet the 80% target".
-- **Failures** (Q20 A): one failed paper does not stop the run. The failure message appears in the report.
-- **Isolation**: the run uses `eval-data/` only. The code refuses to delete a folder whose name is not `eval-data` or that is the configured normal data folder, and never reads `data/`.
+- **Label file** (Q18 A): JSON. `question` is non-blank. `papers` has 1 to 10 entries. Filenames are unique, end in `.pdf`, and each exists in the papers folder (default `eval-papers/`; a missing file stops the run before `eval-data/` is cleared, with a message naming the file and folder). `kind` is one of the four label kinds. `relationship` is allowed only for `adds_to`. `with_filename` is allowed only for `adds_to` and `redundant`, and must name an entry earlier in the list. A `redundant` entry must have `with_filename`. Unknown keys are rejected. A problem is reported as one plain message naming the entry. The labels were written by Amber Wang and reviewed by Claire Cheng (cqc6), recorded 2026-12-17.
+- **Match** (Q19 A): `kind` equals the app's kind. Relationship, section and redundant target differences are listed but not scored. [final code, 2026-12-17] The report does not list a different section for an `adds_to` entry (`with_filename` is not compared for `adds_to`). This was accepted as a known limitation on 2026-12-17 (U4 review item 3). A failed or rejected paper is a non-match. The report states the rate and "meets the 80% target" or "does not meet the 80% target".
+- **Failures** (Q20 A): one failed paper does not stop the run. The failure message appears in the report. This includes unexpected errors, which are logged and reported (U4 review item 2).
+- **Isolation**: the run uses `eval-data/` only and never reads `data/`. [final code, 2026-12-17] The code refuses to delete a folder whose name is not `eval-data`. It does not separately compare the folder with the configured normal data folder. The command line always passes `eval-data`, so this is safe in use (U4 review item 4, accepted 2026-12-17). Before clearing, the previous `report.md`, `quote-checklist.md` and `timing.jsonl` are archived in the new folder as `report.previous.md`, `report.previous-2.md` and so on, and earlier archives are kept (U4 review item 1).
 - **Thinking** (Q21 A): `--thinking on|off` overrides the `.env` setting for that run only. The report states it in the settings block. Without the option the `.env` value is used.
-- **Checklist** (Q22 A): `eval-data/quote-checklist.md`. A header line says to start the app with `DATA_DIR=eval-data` so the links work. Each verified quote (status `verified`, including replaced ones) has an entry:
+- **Checklist** (Q22 A): `eval-data/quote-checklist.md`. A header line says to start the app with the data folder set to `eval-data` so the links work. [final code, 2026-12-17] The header names the working setting, `RESEARCH_TRACKER_DATA_DIR=eval-data`. It said `DATA_DIR=eval-data` until it was fixed on 2026-12-17 (`design-backpropagation-questions.md` Q1). Each verified quote (status `verified`, including replaced ones) has an entry:
 
   ```text
   ### 3. Display name (paper 2), PDF p. 4
@@ -91,7 +91,7 @@ Details of the cause go to the log (`logging`), never to the page.
 
 - One paper at a time. `submit` checks and sets `busy` under one lock, so two simultaneous uploads cannot both start (US-07).
 - `start_job` is called before processing, outside the paper's commit (FR-11.6). If `start_job` raises, `busy` is released and the error propagates to the upload route.
-- `finish_job` always runs after the paper ends, on success or failure. An error from `finish_job` is logged.
+- `finish_job` runs after the paper ends, on success or failure. An error from `finish_job` is logged. [final code, 2026-12-17] There are two exceptions. A paper stopped by shutdown (`ProcessingFailed` with the `STOPPED` message, U5 F1 A) keeps its open job record. A paper still queued when `stop()` is called is never started and gets no `finish_job` (U4 review item 5, accepted). In both cases start-up cleanup turns the open record into the interruption notice (FR-11.6).
 - The worker uses the store through the same `TrackerStore` object. The real store (U5) opens one SQLite connection per thread, as `unit-of-work.md` requires.
 - `status()` returns a copy, so a poll cannot see a half-updated object.
 - `JobStatus` after `done` holds `paper_id`; after `failed` it holds `error` (the fixed message). Both clear on the next `submit`.
@@ -103,14 +103,14 @@ Details of the cause go to the log (`logging`), never to the page.
 | `write_card` optional `on_detail` | Amber Wang (U2) | Review before code generation (Q15) |
 | `ProcessingFailed.step/message`, `JobStatus.detail`, `TimingRecord.paper_label` | shared `models.py`, `errors.py` | Review by U5 owner (to be determined) and the U4 reviewer |
 | `render_markdown(view, passages)`, `cited_passages` | U4 | U5 calls them from `write_tracker_md`; U5 owner reviews |
-| `commit` removes its own partial writes | U5 | U5 owner reviews the commit-failure design; contract test case added |
+| `commit` removes its own partial writes | U5 | Closed 2026-12-17 on the basis of testing (`test_commit.py` and the end-to-end GPU run). No separate written review |
 | `append_timing` writes `format_record(...)` lines to `data_dir/timing.jsonl`; upload route records `extracting` | U5 | U5 owner reviews |
 | U3 reviews U4's prompts for the same guard wording | U3 (Amber Wang) | During code review |
 | Owner Claire Cheng (cqc6); reviewer Amber Wang (named 2026-12-16), U5 owner to be determined | team | Recorded as open follow-ups |
 
 ## 10. Requirement and story impact check
 
-No requirement or story changes. FR-8, FR-9, FR-10, FR-11, FR-13, FR-16, FR-17 and US-04, US-07, US-08, US-19 to US-22, US-24 to US-29 are covered as written. Two design choices go beyond the text and are recorded here: redundant papers skip the overview rewrite (section 1), and the Processor cannot clean a failed commit by itself (section 5). Neither contradicts a requirement. The accepted local MVP scope is unchanged.
+Written at design time: no requirement or story changes. **Updated 2026-12-17:** the redundant and not-relevant rows of section 1 change FR-8.1 and US-19, and the evaluation rules settle FR-17. These are carried up under `design-backpropagation-inventory.md` (R-1, R-2, R-20 to R-24). FR-8, FR-9, FR-10, FR-11, FR-13, FR-16, FR-17 and US-04, US-07, US-08, US-19 to US-22, US-24 to US-29 are covered as written. Two design choices go beyond the text and are recorded here: redundant papers skip the overview rewrite (section 1), and the Processor cannot clean a failed commit by itself (section 5). Neither contradicts a requirement. The accepted local MVP scope is unchanged.
 
 ## 11. Extension compliance
 

@@ -96,6 +96,18 @@ Stop after Build and Test. Operations is not required. Preserve the accepted loc
 
 The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased U0 commit is daa9993, following 41fe227. This session prepares changes in the writable checkout for transfer to the original.
 
+## Design back-propagation (2026-12-17)
+
+- Plan `construction/plans/design-backpropagation-plan.md` (approved, all answers A). Inventory: `construction/design-backpropagation-inventory.md`.
+- Phases A to C and the D1 and D2 checks are done:
+  - unit design files corrected to the final code (U3, U4, U5)
+  - the application-design files updated, and `application-design.md` regenerated
+  - `requirements.md` edited in place, with a Section 11 change log
+  - `stories.md` acceptance criteria and coverage updated
+  - traceability check passed (no undefined IDs, every requirement covered)
+- Awaiting the user's approval, then a commit on `build-and-test-results`.
+- The two code-text questions in `construction/plans/design-backpropagation-questions.md` were answered A on 2026-12-17 and fixed: the checklist header now names `RESEARCH_TRACKER_DATA_DIR`, and the progress line shows only the elapsed time. 722 passed, 2 skipped, 18 deselected.
+
 ## Open follow-ups
 
 - U5 owner Monisha Bommu and reviewer Tianran Song (ts667), both named 2026-12-16. Amber Wang owns U2 and U3. Claire Cheng (cqc6) reviews U2 and U3, and finished both reviews on 2026-12-15 (approved with follow-ups; see `review-notes.md` in each unit's `code/` folder). U0 and U1 are owned by Nicole Lin. Amber Wang reviewed U1. U0 had whole-team freeze review.

@@ -11,7 +11,7 @@ All comparison calls follow the `.env` thinking setting, which defaults to off (
 `classify` runs these steps:
 
 1. Read the tracker with `store.get_tracker()`, its sections with `list_sections` and its relevant papers with `relevant_paper_ids`.
-2. Embed the research question with `embed_text` and pick the 2 chunks of the new paper closest to it ("question passages"). These make sure a label can always cite the new paper, even when its card has no findings.
+2. Embed the research question with `embed_text` and pick the 2 chunks of the new paper closest to it ("question passages"). These make sure a label can always cite the new paper, even when its card has no findings. The first-paper call always picks them. The loop picks them only when the new card has no findings, as the loop and final-call sections below say. [final code, 2026-12-17] Corrected from "always picked" (Claire Cheng's U3 review item 1).
 3. **No sections** (an empty tracker, or one holding only not-relevant papers): run the first-paper call (below) and return its label. The loop is skipped (FR-6.0).
 4. **At least one section**: pick seeds, run the loop, and if the loop ends without a label, run the final call.
 5. Return the `Classification`, or raise `ComparisonFailed`.

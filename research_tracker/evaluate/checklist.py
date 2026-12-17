@@ -37,7 +37,7 @@ def write_checklist(
     lines = [
         "# Quote checklist",
         "",
-        "Start the app with `DATA_DIR=eval-data` so the links open these papers. "
+        "Start the app with `RESEARCH_TRACKER_DATA_DIR=eval-data` so the links open these papers. "
         "Open each link, look at the cited PDF page, and tick found if the quote "
         "is on that page, or not found if it is not. Leave an entry blank only if "
         "you did not check it.",

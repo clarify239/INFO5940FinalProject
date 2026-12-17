@@ -44,3 +44,7 @@ Checked against business-logic-model.md §6 to §8, business-rules.md §8 and fr
 - `jobs.py` STOPPED change: Claire Cheng's (cqc6) review recorded on Amber Wang's instruction.
 - Not recorded: Tianran Song's review of the U5 functional design; Claire Cheng's review of the evaluation archiving and per-paper-error changes; a reviewer for the evaluation labels.
 - Open deviations 4, 5 and 9 above were accepted with the approval.
+
+## Design back-propagation (2026-12-17)
+
+- Design corrections 2026-12-17: `business-logic-model.md` sections 6 and 7 now record deviations 4 to 9. See `design-backpropagation-inventory.md` B-9.

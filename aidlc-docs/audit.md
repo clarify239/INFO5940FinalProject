@@ -2153,3 +2153,43 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: Post-Build and Test, commit
 
 ---
+
+## Design-to-Requirements Back-Propagation Requested
+**Timestamp**: 2026-12-17T05:12:16Z
+**User Input**: "When you have finished polishing the code, review each unit’s final design files and propagate any changes back up the chain to requirements and user stories. Make a plan for how to do this step by step before executing."
+**AI Response**: "Started taking stock of the design, requirements and story files to write a step-by-step back-propagation plan for approval before any edits."
+**Context**: Post-Build and Test, documentation consistency
+
+---
+
+## Back-Propagation Plan Created; Approval Requested
+**Timestamp**: 2026-12-17T05:13:20Z
+**User Input**: "(none; approval prompt)"
+**AI Response**: "Wrote aidlc-docs/construction/plans/design-backpropagation-plan.md: Phase A, a change inventory per unit and the cross-unit decisions, checked against the final code; Phase B, unit design corrections; Phase C, carry changes up through application design, requirements and stories, with scope items sent to questions; Phase D, traceability check, validation, records and commit. Asked 4 questions in the plan: chain depth, code versus design, change-history style, and recording post-test decisions. Waiting for answers and approval before any edits."
+**Context**: Post-Build and Test, documentation consistency (planning)
+
+---
+
+## Back-Propagation Plan Answered and Approved
+**Timestamp**: 2026-12-17T05:16:36Z
+**User Input**: "okay answered"
+**AI Response**: "Read the answers in design-backpropagation-plan.md. Q1: 'A. Every document should match what we built. If we skip the application-design files, they'd still describe the old design and contradict the requirements.' Q2: 'A. The code is what we tested and evaluated, so it's the true version. The design file should be corrected to match it, with a tag so the change is visible.' Q3: 'A. This keeps the style we already use. The short log at the end lets a reader see everything that changed after design without searching the whole file.' Q4: 'A. These are decisions we made based on test results, so the requirements should say what the app does now. The measured numbers stay in the Build and Test summary.' Started Phase A."
+**Context**: Post-Build and Test, documentation consistency (execution)
+
+---
+
+## Back-Propagation Executed; Approval Requested
+**Timestamp**: 2026-12-17T05:26:01Z
+**User Input**: "(none; approval prompt)"
+**AI Response**: "Executed design-backpropagation-plan.md. A: wrote construction/design-backpropagation-inventory.md (11 design-versus-code rows, 31 requirement and story rows, 6 application-design rows, 2 questions). B: corrected U3 business-logic-model step 2; U4 business-rules sections 1, 7, 8, 9 and 10 and the business-logic-model archiving text; U5 business-logic-model sections 6 and 7 (deviations 4 to 9); each tagged [final code, 2026-12-17] and noted in the unit implementation summaries. C1: updated services.md, components.md, component-methods.md, component-dependency.md (matrix, Mermaid and text alternative), unit-of-work.md (owners, final status), unit-of-work-dependency.md and unit-of-work-story-map.md; regenerated application-design.md from the four source files. C2: edited requirements.md in place with source tags; added FR-1.5, FR-2.6 to FR-2.8, FR-11.7, FR-14.4, FR-17.8, NFR-1.8 and NFR-3.4; changed FR-8.1; settled A-2 and A-3; recorded the Build and Test decisions in NFR-2.1, Section 8 and SC-3; added Section 11 'Changes after Design'. MVP scope unchanged. C3: updated 18 stories and the coverage table. C4: wrote design-backpropagation-questions.md for two code-text issues found (the checklist says DATA_DIR instead of RESEARCH_TRACKER_DATA_DIR; the progress line says 'usually 6 to 11 minutes'). D1: traceability check passed. D2: Mermaid checked by hand. Code unchanged. Asked the user to approve before committing."
+**Context**: Post-Build and Test, documentation consistency (completion)
+
+---
+
+## Back-Propagation Questions Answered; Two Text Fixes
+**Timestamp**: 2026-12-17T05:29:37Z
+**User Input**: "answered the questiosn"
+**AI Response**: "Read design-backpropagation-questions.md. Q1: 'A. The checklist tells people to use a setting that does nothing, so following it opens the wrong tracker. It should be fixed'. Q2: 'A. The time depends too much on the laptop to give a range that's right for everyone, and the GPU timings weren't kept.' Changed evaluate/checklist.py line 40 to RESEARCH_TRACKER_DATA_DIR=eval-data, and made test_checklist.py check the full name (the old assertion matched either text). Removed '· usually 6 to 11 minutes' from poll.js. Updated U5 frontend-components.md, U4 business-rules section 7, services.md, application-design.md, the inventory and aidlc-state.md. Deterministic suite: 722 passed, 2 skipped, 18 deselected. Asked for approval to commit."
+**Context**: Post-Build and Test, documentation consistency (questions)
+
+---

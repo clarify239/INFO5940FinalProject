@@ -1,12 +1,12 @@
 # Unit-to-Story Map: Research Tracker
 
-Every story has exactly one **primary** unit, which is accountable for its acceptance criteria and owns its main tests. **Supporting** units build parts the story needs, and their owners review the story's tests.
+**Checked 2026-12-17** against the final code and the updated stories: primary units unchanged, and one supporting unit added (US-01). Every story has exactly one **primary** unit, which is accountable for its acceptance criteria and owns its main tests. **Supporting** units build parts the story needs, and their owners review the story's tests.
 
 ## Story Map
 
 | Story | Title | Primary unit | Supporting units | Demo path |
 |---|---|---|---|---|
-| US-01 | Install and start the app | U5 | U0 (project setup, Modelfile, README first version) | Yes |
+| US-01 | Install and start the app | U5 | U0 (project setup, Modelfile, README first version), U2 (Model Client `check_ready`, added 2026-12-16) | Yes |
 | US-02 | Switch to a smaller model | U5 (Settings) | U2 (Model Client uses the setting) | |
 | US-03 | Create a tracker | U5 | | Yes |
 | US-04 | Upload a paper and watch it being processed | U4 (Processor, Job Runner, progress, timing) | U1 (extraction, indexing), U5 (upload route, status route, polling) | Yes |
