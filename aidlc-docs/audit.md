@@ -2193,3 +2193,19 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: Post-Build and Test, documentation consistency (questions)
 
 ---
+
+## README Requirements Check
+**Timestamp**: 2026-12-17T05:31:42Z
+**User Input**: "was our readme updated with: [pasted list] Every team member's full name and NetID / The coding agent or agents you used, and the AI-DLC version (v1.0.1) / An updated overview of the four areas from the milestone: the problem and the rationale for using LLMs, how LLMs are integrated in the product you built, the final scope, and how your team worked together / How to run the product: what to install, how to set up the LLM (for example, which Ollama model to download), any settings or keys a user needs to provide (without including real keys), and the commands to start the product and run the tests"
+**AI Response**: "Checked README.md against the four items. Names and NetIDs: present. Coding agents and AI-DLC v1.0.1: present. Four milestone areas: not updated; sections 1 to 4 are still the milestone proposal in future tense ('Planned LLM Integration', 'will support', 'Collaboration Plan'). How to run: mostly present, but the app start comes before model setup, and the settings are not listed in one place. Reported to the user and offered to rewrite; asked for the collaboration facts that are not in the records."
+**Context**: Post-Build and Test, README check
+
+---
+
+## README Rewrite
+**Timestamp**: 2026-12-17T05:35:32Z
+**User Input**: "yes rewrite it, we met on Zoom/called once a week and more frequently week leading up to 12/16 (once everyday)"
+**AI Response**: "Rewrote README.md sections 1 to 4 in past and present tense to match what was built: problem and rationale; how LLMs are integrated (card pipeline, tool loop, tracker updates, code-side checks); final scope (delivered, limits, out of scope, outcome); and how the team worked (AI-DLC v1.0.1, owner and reviewer table, evaluation roles, meetings weekly on Zoom or by phone and daily in the final week). Did not claim Slack or GitHub issues, which the user did not confirm. Added '5. How to Run the Product': install, LLM setup before app start, a settings table, start and test commands. Folded 'Current implementation' into section 3, kept 'Test results', and moved the library sections under 'Technical details'. Team names, NetIDs, agents and AI-DLC version unchanged."
+**Context**: Post-Build and Test, README
+
+---
