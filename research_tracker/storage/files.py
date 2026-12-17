@@ -4,6 +4,8 @@ from pathlib import Path
 import os
 import re
 import secrets
+import threading
+import time
 from research_tracker.timing import TIMING_LOG_NAME
 
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -11,6 +13,9 @@ TRACKER_MD = "tracker.md"
 PDF_FOLDER = "pdfs"
 CHROMA_FOLDER = "chroma"
 DATABASE_FILE = "tracker.sqlite3"
+# windows refuses to replace a file that another thread is replacing or reading.
+REPLACE_ATTEMPTS = 5
+REPLACE_WAIT_SECONDS = 0.05
 
 
 def check_digest(sha256: str) -> str:
@@ -28,10 +33,22 @@ def write_replacing(target: Path, data: bytes) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, target)
+        replace_with_retry(temporary, target)
     except BaseException:
         temporary.unlink(missing_ok=True)
         raise
+
+
+def replace_with_retry(source: Path, target: Path) -> None:
+    """os.replace, retried briefly when windows says the target is in use."""
+    for attempt in range(REPLACE_ATTEMPTS):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS - 1:
+                raise
+            time.sleep(REPLACE_WAIT_SECONDS * (attempt + 1))
 
 
 class Files:
@@ -42,6 +59,7 @@ class Files:
         self.database_path = self.data_dir / DATABASE_FILE
         self.tracker_md = self.data_dir / TRACKER_MD
         self.timing_log = self.data_dir / TIMING_LOG_NAME
+        self._tracker_md_lock = threading.Lock()
 
     def create_folders(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -71,7 +89,8 @@ class Files:
         return removed
 
     def write_tracker_md(self, text: str) -> Path:
-        write_replacing(self.tracker_md, text.encode("utf-8"))
+        with self._tracker_md_lock:
+            write_replacing(self.tracker_md, text.encode("utf-8"))
         return self.tracker_md
 
     def read_tracker_md(self) -> bytes | None:

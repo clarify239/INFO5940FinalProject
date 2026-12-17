@@ -374,7 +374,7 @@ def test_export_is_a_tracker_md_attachment(web):
 
 def test_export_falls_back_to_the_last_saved_file(web, monkeypatch):
     app, client = web
-    (tmp_path_of(app) / "tracker.md").write_text("# earlier export\n", encoding="utf-8")
+    (tmp_path_of(app) / "tracker.md").write_bytes(b"# earlier export\n")
 
     def broken(_):
         raise OSError("disk full")

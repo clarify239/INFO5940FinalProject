@@ -124,3 +124,31 @@ def test_timing_lines_are_appended(files):
     ]
     with pytest.raises(ValueError):
         files.append_timing_line("two\nlines")
+
+
+def test_replace_retries_while_windows_reports_the_file_in_use(files, monkeypatch):
+    real_replace = files_module.os.replace
+    calls = []
+
+    def busy_once(source, target):
+        calls.append(target)
+        if len(calls) == 1:
+            raise PermissionError(13, "Access is denied")
+        real_replace(source, target)
+
+    monkeypatch.setattr(files_module.os, "replace", busy_once)
+    monkeypatch.setattr(files_module, "REPLACE_WAIT_SECONDS", 0)
+    files.write_tracker_md("# A\n")
+    assert len(calls) == 2
+    assert files.read_tracker_md() == b"# A\n"
+
+
+def test_replace_gives_up_and_leaves_no_temporary_file(files, monkeypatch):
+    def always_busy(source, target):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(files_module.os, "replace", always_busy)
+    monkeypatch.setattr(files_module, "REPLACE_WAIT_SECONDS", 0)
+    with pytest.raises(PermissionError):
+        files.write_tracker_md("# A\n")
+    assert files.remove_temporary_files() == []
