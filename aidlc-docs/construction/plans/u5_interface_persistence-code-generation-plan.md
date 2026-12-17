@@ -191,6 +191,7 @@ The route, page, lifecycle and readiness tests added on 2026-12-16 use only exis
 - [x] Ran `uv run pytest --hypothesis-seed=5940` three times: 664 passed, 2 skipped, 18 deselected each time.
 - [x] Formatted changed Python files with `uvx ruff format`; changed-file `ruff check --select F` and `git diff --check` passed. Full-workspace F-check reports 10 pre-existing issues in unchanged files.
 - [x] Manual browser check recorded as not run; create a tracker, upload a PDF, watch progress, open a citation and PDF link, export, dismiss a notice, and refresh during processing remain for Build and Test.
+  - Build and Test update (2026-12-17): run on Amber Wang's laptop with live Ollama. Creating a tracker passed. Two uploads failed during card writing and saved nothing (44.6 s and 505.4 s; a failed step still logs its time). The remaining items (refresh during processing, citation and PDF link, export, notice dismissal, evidence grouping in the browser) are blocked by hardware and handed off in `construction/build-and-test/build-and-test-summary.md`.
   - Result: `.github/workflows/tests.yml` gains a `windows-tests` job on `windows-latest` with `continue-on-error: true`; it has not run yet. README setup, the JavaScript note, local data and current-implementation sections are updated. `component-methods.md` §12 shows `TrackerStore(settings, *, passage_index=None)`, §15 shows `create_app(..., ollama_check=None)`; the dismiss row was corrected on 2026-12-16 to "303 even if already dismissed or unknown", matching business-logic-model.md §8 (it still said "404 unknown ID"). Suite at the end of the first pass: 664 passed, 2 skipped, 18 deselected on three runs. **After the 2026-12-16 test additions and the error-handler fix: 715 passed, 2 skipped, 18 deselected on each of three runs; after the US-18 grouping fix: 720 passed, 2 skipped, 18 deselected on each of three runs** (`uv run pytest --hypothesis-seed=5940`). `uvx ruff format`, `uvx ruff check --select F` on the changed files and `git diff --check` are clean. Not run: the manual browser check, live Ollama tests, Windows CI, real-paper evaluation.
 
 ## Step 13: Summaries and review
@@ -238,5 +239,8 @@ The route, page, lifecycle and readiness tests added on 2026-12-16 use only exis
 Other PBT rules stay advisory. Security and Resiliency extensions stay disabled. C-1 to C-7 still apply.
 
 ## Next gate
+
+**Generated code approved 2026-12-16 by Amber Wang**, who reviewed U5. Monisha Bommu built Steps 1 to 10 and Tianran Song Steps 11 to 13. Amber Wang reviewed and approved `check_ready()` (Step 8). Claire Cheng's review of the `jobs.py` STOPPED change (Step 7) is recorded on Amber Wang's instruction. The manual browser check in Step 12 was started but not finished, and moves to Build and Test.
+
 
 Request Changes to revise this plan, or Continue to Next Stage to approve this exact file inventory and step order. Approval permits U5 code generation. It does not approve the generated code.

@@ -1940,3 +1940,136 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **Context**: CONSTRUCTION - U5 Code Generation, US-18 fixed; awaiting generated-code approval
 
 ---
+
+## U5 Code Generation - Manual Browser Check Requested
+**Timestamp**: 2026-12-17T00:10:06Z
+**User Input**: "now i would like to do step 12 the browser check"
+**AI Response**: "Started preparing the Step 12 manual browser check: checking Ollama, models and the run command."
+**Context**: CONSTRUCTION - U5 Code Generation Step 12, manual browser check
+
+---
+
+## U5 Code Generation - Browser Check Setup
+**Timestamp**: 2026-12-17T00:12:26Z
+**User Input**: "i remember i installed ollama before?" (answer to: how to run the browser check without a reachable Ollama)
+**AI Response**: "Found Ollama 0.40.22 at ~/.local/ollama/bin/ollama (not on PATH, models in ~/.local/ollama/models). Started it with OLLAMA_MODELS set; research-tracker-qwen3 (num_ctx 8192, FROM qwen3:8b), qwen3:8b and nomic-embed-text are installed and OllamaClient.check_ready() passes. Started the app with 'uv run uvicorn research_tracker.main:app --host 127.0.0.1 --port 8000' on a fresh, git-ignored data/ folder; GET / answers 200. Gave the user the manual checklist using papers from eval-papers/."
+**Context**: CONSTRUCTION - U5 Code Generation Step 12, manual browser check with live Ollama
+
+---
+
+## U5 Code Generation - Browser Check Restart After WSL Restart
+**Timestamp**: 2026-12-17T00:19:35Z
+**User Input**: "wsl refershed can you restart the app"
+**AI Response**: "Restarted Ollama (OLLAMA_MODELS=~/.local/ollama/models; check_ready() passes) and the app on 127.0.0.1:8000 (GET / 200), on the same data/ folder. Found from data/: the tracker was created; one upload (1-s2.0-S2589537018300609-main.pdf, 2026-12-17T00:12Z) logged extracting 0.4 s, indexing 21.6 s and writing_card 44.6 s, then its job closed at 00:14:56Z with no paper, staged row or open job saved, which points to a failure in the comparing step rather than the WSL restart (the app ran until 00:18Z). The app log with the cause was lost with the scratchpad; asked the user what the page showed and to upload again with logging on."
+**Context**: CONSTRUCTION - U5 Code Generation Step 12, manual browser check
+
+---
+
+## U5 Code Generation - Approval and Build and Test Request
+**Timestamp**: 2026-12-17T00:42:21Z
+**User Input**: "Approve U5.. Record check_ready() reviewed and approved by Amber Wang, and U5 reviewed by Amber Wang (Monisha Bommu built Steps 1–10, Tianran Song Steps 11–13) Claire Cheng's review of the jobs.py change. Commit labels.json, noting Amber Wang wrote the labels. Go to Build and Test and run the evaluation with eval-papers/."
+**AI Response**: "Started: record approvals, commit labels.json, begin Build and Test and the evaluation run."
+**Context**: CONSTRUCTION - U5 Code Generation approval; transition to Build and Test
+
+---
+
+## U5 Code Generation - Approval Recorded
+**Timestamp**: 2026-12-17T00:45:05Z
+**User Input**: "(see the approval request logged above)"
+**AI Response**: "Recorded U5 generated-code approval by Amber Wang; Monisha Bommu built Steps 1 to 10, Tianran Song Steps 11 to 13; Amber Wang reviewed U5 and reviewed and approved check_ready(); Claire Cheng's review of the jobs.py STOPPED change recorded on Amber Wang's instruction (no separate review notes from Claire in the repo). Marked U5 and the per-unit Functional Design and Code Generation stages complete in aidlc-state.md; Build and Test in progress. Recorded the manual browser check as started but unfinished (first upload ended after card writing without saving; cause not captured) and moved it to Build and Test. labels.json: the user's commit 33d1e88 already contained it; fixed two filename typos so the file loads (5_kelly_copy -> 5_kelly_copy.pdf, 6_vaswami.pdf -> 6_vaswani.pdf), labels unchanged, committed as 77ff6b8 noting Amber Wang wrote the labels. Flagged that 5_kelly_copy.pdf is byte-identical to 1_kelly.pdf and will be rejected as a duplicate. Started Ollama and the thinking-off evaluation run in the background (log: ~/.local/state/research-tracker/eval-thinking-off.log)."
+**Context**: CONSTRUCTION - U5 Code Generation approved; Build and Test started
+
+---
+
+## Build and Test - WSL Memory Change
+**Timestamp**: 2026-12-17T00:47:41Z
+**User Input**: "yes but also is it possible to reconfigure wsl to allow more ram available" then chose "Raise to 11 GB, restart (Recommended)"
+**AI Response**: "Wrote build-instructions.md (with a WSL memory troubleshooting entry), unit-test-instructions.md, integration-test-instructions.md and performance-test-instructions.md. Found Windows has 15.6 GB RAM and no .wslconfig, so WSL had the default 7.5 GB and was swapping 1.4 GB with the 6.7 GB CPU-only model loaded; the thinking-off evaluation had spent 15+ minutes on paper 1's card. Wrote C:\Users\wanga\.wslconfig with memory=11GB and swap=8GB. The user will run 'wsl --shutdown', which stops the evaluation; it will be restarted from the beginning (eval-data/ is cleared each run)."
+**Context**: CONSTRUCTION - Build and Test, evaluation environment
+
+---
+
+## Build and Test - Evaluation Restart After WSL Memory Change
+**Timestamp**: 2026-12-17T00:52:54Z
+**User Input**: "wsl restrated"
+**AI Response**: "Confirmed WSL now has 10 GiB RAM and 8 GiB swap (none used). Started Ollama; check_ready() passes. Restarted the thinking-off evaluation from the beginning (log: ~/.local/state/research-tracker/eval-thinking-off.log)."
+**Context**: CONSTRUCTION - Build and Test, evaluation run
+
+---
+
+## Build and Test - Thinking-On Run Held
+**Timestamp**: 2026-12-17T00:58:56Z
+**User Input**: "do not just start the thinking-on run i want to see the labels and data on the runs, if they are good, I don't want to proceed with thinking-on because of hardware constraints"
+**AI Response**: "Acknowledged. The thinking-on run will not be started automatically. When the thinking-off run finishes, its labels and data will be presented for the user's decision; if they are good, thinking-on is skipped because of hardware constraints (CPU-only, ~5 tokens/s), and the SC-3 thinking-off/on comparison will be recorded as not run with that reason."
+**Context**: CONSTRUCTION - Build and Test, evaluation scope decision pending
+
+---
+
+## Build and Test - Evaluation Progress Check
+**Timestamp**: 2026-12-17T01:44:22Z
+**User Input**: "how far along is the eval run"
+**AI Response**: "51 minutes in, on paper 4 of 6. Paper 1 (1_kelly.pdf) saved as new_angle in section 'Social media use and adolescent mental health' (matches the label); writing_card took 1117.6 s. Papers 2 (2_riehm.pdf) and 3 (3_coyne.pdf) failed in writing_card: each of three attempts hit the 180-second request timeout (APITimeoutError; Ollama logged 500 after 3m0s), on CPU-only hardware at about 5 tokens/s. Successful card calls took 1 to 2m40s. Paper 4 is in writing_card. The timeout is RESEARCH_TRACKER_TIMEOUT_SECONDS (default 180, no upper bound). Presented options; no action taken."
+**Context**: CONSTRUCTION - Build and Test, evaluation run
+
+---
+
+## Build and Test - Evaluation Restarted Without a Practical Timeout
+**Timestamp**: 2026-12-17T01:46:18Z
+**User Input**: "stop it and restart with no timeout limit"
+**AI Response**: "Stopped the thinking-off run (it had saved paper 1 and failed papers 2 and 3 on the 180-second timeout; log kept as ~/.local/state/research-tracker/eval-thinking-off.timeout180.log). timeout_seconds must be greater than 0, so it cannot be switched off; restarted the run with RESEARCH_TRACKER_TIMEOUT_SECONDS=86400 (24 hours) set for this command only. .env and code unchanged. The thinking-on run will still not start without the user's decision."
+**Context**: CONSTRUCTION - Build and Test, evaluation run
+
+---
+
+## Build and Test - Vaswani Paper Dropped From the Evaluation
+**Timestamp**: 2026-12-17T01:49:04Z
+**User Input**: "can we drop the vaswani paper"
+**AI Response**: "Stopped the run (it had only extracted paper 1) and restarted it with a label copy that leaves out 6_vaswani.pdf: ~/.local/state/research-tracker/labels-no-vaswani.json, passed with --labels; still RESEARCH_TRACKER_TIMEOUT_SECONDS=86400 and --thinking off. The committed tests/fixtures/eval/labels.json is unchanged. Consequence: the evaluation no longer has a paper labelled not_relevant, so the not-relevant path is not checked on real papers in this run."
+**Context**: CONSTRUCTION - Build and Test, evaluation scope
+
+---
+
+## Build and Test - Evaluation Lost to a Computer Crash
+**Timestamp**: 2026-12-17T02:09:14Z
+**User Input**: "my computer crashed is it still running"
+**AI Response**: "No. The evaluation and Ollama stopped with the crash; WSL came back at 2026-12-17T02:07Z. The run (started 01:48Z, without 6_vaswani, timeout 86400, thinking off) had only finished extracting (0.5 s) and indexing (129.6 s) for 1_kelly.pdf; the last write was at 01:51Z, so it was writing paper 1's card when the machine went down. No report exists. The cause could not be confirmed from here (the Windows event log was not readable). Asked the user whether to restart, and with what memory setting."
+**Context**: CONSTRUCTION - Build and Test, evaluation run
+
+---
+
+## Build and Test - Hardware Limit Raised by the User
+**Timestamp**: 2026-12-17T02:11:58Z
+**User Input**: "wait but this is my third time running it and it keeps crashing realistically i think its a hardware issue"
+**AI Response**: "Agreed that the evidence points to the laptop: CPU-only inference at about 5 tokens/s, card calls over 3 minutes, the 6.7 GB model taking most of WSL's memory, and three interrupted sessions (two WSL restarts and one crash) during model runs. Proposed recording the real-paper evaluation, live-model tests and browser upload check as blocked on this hardware, and handing them to a teammate's faster machine; asked the user to confirm."
+**Context**: CONSTRUCTION - Build and Test, evaluation scope
+
+---
+
+## Build and Test - Summary Requested; Thinking-On Dropped
+**Timestamp**: 2026-12-17T02:14:32Z
+**User Input**: "okay do the build and test summary and records also we realistially cant do thinking-on because of the hardware"
+**AI Response**: "Started writing build-and-test-summary.md and the records. The thinking-on run (SC-3 thinking off/on comparison) is not run because of hardware limits, by the user's decision."
+**Context**: CONSTRUCTION - Build and Test, summary
+
+---
+
+## Correction - Browser Upload Failure Step
+**Timestamp**: 2026-12-17T02:18:45Z
+**User Input**: "(none; correction found while preparing the Build and Test summary)"
+**AI Response**: "Correction to the 2026-12-17 'Browser Check Restart After WSL Restart' entry, which said the first browser upload's failure pointed to the comparing step. research_tracker/timing.py records a step's time in a finally block, so a failed step still logs a timing line. Both browser uploads (data/timing.jsonl) therefore ended in writing_card: the first after 44.6 s (cause not captured), the second after 505.4 s (while WSL was swapping at 7.5 GB). Neither saved a paper."
+**Context**: CONSTRUCTION - Build and Test, record correction
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-12-17T02:18:45Z
+**Build Status**: Success (uv sync --locked; models installed; check_ready() passes; app starts)
+**Test Status**: Deterministic tests pass (720 passed, 2 skipped, 18 deselected). Real-paper evaluation, the 18 live-model tests and the browser upload check are blocked by hardware on Amber Wang's CPU-only WSL laptop and handed off. Thinking-on (SC-3) not run by decision.
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- build-and-test-summary.md
+
+---

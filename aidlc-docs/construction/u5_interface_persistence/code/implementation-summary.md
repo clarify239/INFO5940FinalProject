@@ -36,3 +36,11 @@ Checked against business-logic-model.md §6 to §8, business-rules.md §8 and fr
 - Everyone should review `python-multipart`, `httpx`, the fake-store change and the route deviations.
 - Tianran Song should review the U5 design and generated code.
 - The U4 evaluation artifact-preservation and per-paper failure-handling follow-ups are implemented and covered by tests; Claire Cheng should review those changes as part of the U4 follow-up.
+
+## Review outcome (2026-12-16)
+
+- U5 generated code reviewed and approved by Amber Wang. Monisha Bommu (mrb359) built Steps 1 to 10; Tianran Song (ts667) built Steps 11 to 13.
+- `check_ready()` in the shared Model Client: reviewed and approved by Amber Wang.
+- `jobs.py` STOPPED change: Claire Cheng's (cqc6) review recorded on Amber Wang's instruction.
+- Not recorded: Tianran Song's review of the U5 functional design; Claire Cheng's review of the evaluation archiving and per-paper-error changes; a reviewer for the evaluation labels.
+- Open deviations 4, 5 and 9 above were accepted with the approval.

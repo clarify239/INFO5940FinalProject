@@ -5,7 +5,7 @@
 - **Project Name**: Research Tracker
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T01:16:21Z
-- **Current Stage**: CONSTRUCTION - U5 Interface and Persistence Code Generation complete, awaiting generated-code approval
+- **Current Stage**: CONSTRUCTION - Build and Test executed, awaiting approval (live-model checks blocked by hardware)
 - **AI-DLC Version**: v1.0.1
 - **MVP Deadline**: 2026-12-16
 
@@ -61,12 +61,12 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 
 ### CONSTRUCTION PHASE
 
-- [ ] Functional Design - EXECUTE (per unit)
+- [x] Functional Design - EXECUTE (per unit; U0 to U5 complete)
 - [-] NFR Requirements - SKIP
 - [-] NFR Design - SKIP
 - [-] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE (per unit)
-- [ ] Build and Test - EXECUTE
+- [x] Code Generation - EXECUTE (per unit; U0 to U5 complete, U5 approved 2026-12-16)
+- [ ] Build and Test - EXECUTE (executed 2026-12-17, awaiting approval; deterministic tests pass; real-paper evaluation, live-model tests and browser upload blocked by hardware and handed off; thinking-on not run by decision)
 
 ### Per-Unit Progress (one line per unit; each owner edits only their line)
 
@@ -75,7 +75,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 - [x] U2 Paper Cards: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U3 Comparison: Functional Design [x] · Code Generation [x] · Owner: Amber Wang · Reviewer: Claire Cheng (cqc6) (review complete 2026-12-15, approved with follow-ups)
 - [x] U4 Summaries, Coverage, Export, Evaluation and Integration: Functional Design [x] (approved 2026-12-16 by Claire Cheng as U4 owner on behalf of the team) · Code Generation [x] (plan approved 2026-12-16 with the eval-papers change; generated code approved 2026-12-16) · Owner: Claire Cheng (cqc6) · Reviewer: Amber Wang (review complete 2026-12-16, approved with follow-ups)
-- [ ] U5 Interface and Persistence: Functional Design [x] (approved 2026-12-16 by owner Monisha Bommu; Tianran Song's review still to be recorded) · Code Generation [ ] (plan approved 2026-12-16; implementation generated, awaiting generated-code approval) · Owner: Monisha Bommu (mrb359), named 2026-12-16 · Reviewer: Tianran Song (ts667), named 2026-12-16
+- [x] U5 Interface and Persistence: Functional Design [x] (approved 2026-12-16 by owner Monisha Bommu; Tianran Song's design review not recorded) · Code Generation [x] (plan approved 2026-12-16; generated code approved 2026-12-16 by Amber Wang) · Owner: Monisha Bommu (mrb359), named 2026-12-16 · Built by Monisha Bommu (Steps 1 to 10) and Tianran Song (ts667) (Steps 11 to 13) · Reviewer: Amber Wang (U5 code review complete 2026-12-16; also reviewed and approved `check_ready()` in the shared Model Client) · Claire Cheng (cqc6) reviewed the `jobs.py` STOPPED change (recorded 2026-12-16 on Amber Wang's instruction)
 
 ### OPERATIONS PHASE
 
@@ -84,9 +84,9 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 ## Current Status
 
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U5 code generation complete, awaiting generated-code approval
-- **Next Stage**: U5 review, then integrated Build and Test
-- **Status**: U0 through U4 are complete. U5 implements SQLite, files, web routes, pages, polling and lifecycle work. On 2026-12-16, at the owner's request, the route, page, lifecycle and readiness tests were brought up to the plan's scope (51 new tests). The new tests found two error-table defects (unknown routes and bad path IDs), and both are fixed. US-18 label evidence is now grouped by paper. The deterministic suite gives 720 passed, 2 skipped and 18 deselected with `uv run pytest --hypothesis-seed=5940`, repeated three times. The scripted route-to-store end-to-end test passes. The implementation summary lists 10 route and web deviations: 4 are fixed, and none of the open ones affects a story. Live Ollama tests, Windows CI execution, real-paper evaluation and the manual browser check remain pending.
+- **Current Stage**: Build and Test executed, awaiting approval
+- **Next Stage**: Build and Test approval, then the hand-off runs on a faster teammate machine; Operations is not required
+- **Status**: U0 through U4 are complete. U5 implements SQLite, files, web routes, pages, polling and lifecycle work. On 2026-12-16, at the owner's request, the route, page, lifecycle and readiness tests were brought up to the plan's scope (51 new tests). The new tests found two error-table defects (unknown routes and bad path IDs), and both are fixed. US-18 label evidence is now grouped by paper. The deterministic suite gives 720 passed, 2 skipped and 18 deselected with `uv run pytest --hypothesis-seed=5940`, repeated three times. The scripted route-to-store end-to-end test passes. The implementation summary lists 10 route and web deviations: 4 are fixed, and none of the open ones affects a story. U5 generated code was approved on 2026-12-16 by Amber Wang. Build and Test started on 2026-12-16: the real-paper evaluation runs on the six `eval-papers/` PDFs with Amber Wang's labels. The manual browser check (U5 Step 12) was started but not finished: Ollama was found at `~/.local/ollama/bin/ollama` (not on PATH), the tracker was created in the browser, and the first upload ended after card writing without saving a paper; its cause was not captured because the app log was lost in a WSL restart. The browser check moves into Build and Test. Live Ollama pytest checks and Windows CI execution remain pending. **Build and Test (2026-12-17):** build and 720 deterministic tests pass. On Amber Wang's CPU-only WSL laptop the real-paper evaluation could not finish in four attempts (paper 1 saved with the correct label; papers 2 and 3 hit the 180 s request timeout; one attempt was lost to a computer crash), the browser uploads failed in card writing, and the live-model tests were not run. These are recorded as blocked by hardware, with a hand-off in `construction/build-and-test/build-and-test-summary.md`. The thinking-on run (SC-3 comparison) is not run, by Amber Wang's decision, for the same reason. `6_vaswani.pdf` was dropped from the last attempt at her request.
 
 ## Final-project continuation
 
@@ -104,16 +104,17 @@ The U0 transfer is present in /Users/nicolelin/INFO5940FinalProject. Its rebased
 - Claire's U2 review follow-ups (2026-12-15, recorded only): (1) Build and Test reports whether split-and-redo ran on real papers; (2) a paper with no relevant findings still returns 1 to 2 quotes and will likely show "Not verified", so expect it in the demo; (3) the README "Current implementation" section and the status line above are out of date (U1 "under review", 133 tests). Claire will report separately a U1 failure, `test_preflight_is_read_only` (Chroma "Nothing found on disk"), seen on Windows.
 - Claire's U3 review follow-ups (2026-12-15, recorded only): (1) correct `business-logic-model.md` step 2, which says question passages are always picked while the loop section and code use them only when the new card has no findings; (2) Build and Test must run `classify` against U5's real store, since U3 is tested only with `FakeTrackerStore`; (3) demo timing is a constraint for U4 and U5 design: one upload takes about 6 to 11 minutes with thinking off, and the demo is 5 to 7 minutes.
 - U1 follow-up (2026-12-15): `test_preflight_is_read_only` in `tests/u1_pdf_retrieval/test_passages.py` failed once on Claire's Windows laptop, on the first full-suite run after setup, on the checkout before U3 (225 tests, `--hypothesis-seed=5940`), with `chromadb.errors.InternalError: Error creating hnsw segment reader: Nothing found on disk`. It came from `_check_dimensions` in `research_tracker/storage/passages.py` (`collection.get(limit=1, include=["embeddings"])` right after a paper was added). It was not reproduced: 10 runs of `test_passages.py` (11 passed each) and 3 full-suite runs (337 passed, 17 deselected each) on the same Windows 11 machine all passed. No code or design change was made. Likely cause, not confirmed: timing (the vector not yet on disk when read back), possibly antivirus scanning on the first run. Watch it during Build and Test and on the demo laptop, because U5 will call `add_paper` on real uploads.
-- Amber Wang's U4 review follow-ups (2026-12-16; see `u4_summaries_integration/code/review-notes.md`). Items 1 and 2 are implemented in the current worktree and covered by tests: prior reports, hand-ticked checklists and timing logs are archived between runs, and unexpected per-paper errors are logged/reported without stopping the evaluation. Claire Cheng's review is still needed. Remaining recorded items: (3) `adds_to` `with_filename` is not compared; (4) `clear_eval_folder` checks only the folder name; (5) a paper queued at `stop()` never gets `finish_job` (U5 owner to note); (6) to (8) nits in prompt wording, footnote names and quote-line parsing; (9) README line 40 is out of date; (10) U5 must escape `tracker.md` text if it shows it as HTML.
+- Amber Wang's U4 review follow-ups (2026-12-16; see `u4_summaries_integration/code/review-notes.md`). Items 1 and 2 are implemented in the current worktree and covered by tests: prior reports, hand-ticked checklists and timing logs are archived between runs, and unexpected per-paper errors are logged/reported without stopping the evaluation. Claire Cheng's review of the `jobs.py` STOPPED change is recorded (2026-12-16, on Amber Wang's instruction); her review of the archiving and per-paper-error changes is not recorded separately. Remaining recorded items: (3) `adds_to` `with_filename` is not compared; (4) `clear_eval_folder` checks only the folder name; (5) a paper queued at `stop()` never gets `finish_job` (U5 owner to note); (6) to (8) nits in prompt wording, footnote names and quote-line parsing; (9) README line 40 is out of date; (10) U5 must escape `tracker.md` text if it shows it as HTML.
 - Complete fresh-laptop setup and later full-product evaluation.
 - Account for the embedding runner's observed 2048-token context during U1 design.
 
-Earlier stage history and test attempts remain in audit.md. U4, U5 and integrated Build and Test remain pending. Operations is not required.
+Earlier stage history and test attempts remain in audit.md. U0 to U5 are complete; integrated Build and Test is in progress. Operations is not required.
 
 ## U4 design follow-ups (2026-12-16)
 
 - Owners: Claire Cheng (cqc6) owns U4. Amber Wang is the U4 reviewer (named 2026-12-16; review complete 2026-12-16, approved with follow-ups). Monisha Bommu (mrb359) owns U5 (named 2026-12-16); Tianran Song (ts667) reviews U5 (named 2026-12-16). The U5 owner must review the commit-failure design (`commit` removes its own partial writes; the Processor does not call `cleanup_uncommitted` mid-run).
+- `check_ready()` in the shared Model Client: reviewed and approved by Amber Wang (U2 maintainer), 2026-12-16.
 - U2 change for Amber Wang to review: optional `on_detail` callback on `write_card` ("card batch N of M"). Shared changes for U5 and others to review: `ProcessingFailed.step/message`, `JobStatus.detail`, `TimingRecord.paper_label`, optional `on_detail` and `should_stop` on `process`, `render_markdown(view, passages)` with `cited_passages`.
 - Interpretation to confirm at design approval: redundant papers cause no summary or overview rewrite (Q2 A and Q3 A reasoning).
-- Label file: the team must name who writes the labels and who reviews them before the evaluation run in Build and Test. Evaluation papers are still to be selected, and they live only in the git-ignored `eval-papers/` folder (never in the repo). The label file `tests/fixtures/eval/labels.json` is committed and holds filenames only.
+- Label file: Amber Wang wrote the labels (`tests/fixtures/eval/labels.json`, committed; two filename typos fixed 2026-12-16 so the file loads, labels unchanged). No label reviewer is named yet. Six evaluation papers are selected and live only in the git-ignored `eval-papers/` folder. `5_kelly_copy.pdf` is byte-identical to `1_kelly.pdf`, so the upload check rejects it as a duplicate before any model work; its "redundant" label cannot be reached as the set stands.
 - U4 design approved 2026-12-16 with the four beyond-answer calls accepted. Still open: U5 owner's review of the commit-failure design once named; Amber Wang reviewed U4, including the `write_card` `on_detail` change and the prompt guard wording, on 2026-12-16 and approved with follow-ups (see Open follow-ups).
