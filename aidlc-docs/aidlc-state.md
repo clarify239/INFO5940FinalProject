@@ -86,7 +86,7 @@ Note: Security Baseline is off, but the security rules in `TechnicalDocument.md`
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: U5 code generation complete, awaiting generated-code approval
 - **Next Stage**: U5 review, then integrated Build and Test
-- **Status**: U0 through U4 are complete. U5 implements SQLite, files, web routes, pages, polling and lifecycle work. The final deterministic suite gives 664 passed, 2 skipped and 18 deselected with `uv run pytest --hypothesis-seed=5940`, repeated three times. The scripted route-to-store end-to-end test passes. Live Ollama tests, Windows CI execution, real-paper evaluation and the manual browser check remain pending.
+- **Status**: U0 through U4 are complete. U5 implements SQLite, files, web routes, pages, polling and lifecycle work. On 2026-12-16, at the owner's request, the route, page, lifecycle and readiness tests were brought up to the plan's scope (51 new tests). The new tests found two error-table defects (unknown routes and bad path IDs), and both are fixed. US-18 label evidence is now grouped by paper. The deterministic suite gives 720 passed, 2 skipped and 18 deselected with `uv run pytest --hypothesis-seed=5940`, repeated three times. The scripted route-to-store end-to-end test passes. The implementation summary lists 10 route and web deviations: 4 are fixed, and none of the open ones affects a story. Live Ollama tests, Windows CI execution, real-paper evaluation and the manual browser check remain pending.
 
 ## Final-project continuation
 

@@ -275,7 +275,7 @@ class ThreadedJobRunner:                  # implements the JobRunner protocol in
 | `GET /api/trackers/{tracker_id}/status` | Current `JobStatus` for polling | 200 JSON | 404 tracker |
 | `GET /papers/{paper_id}/pdf` | Serve the stored PDF by ID (link adds `#page=N`) | 200 PDF | 404 unknown ID |
 | `GET /trackers/{tracker_id}/export` | Download `tracker.md` | 200 Markdown attachment | 404 tracker |
-| `POST /notices/{notice_id}/dismiss` | Dismiss an interrupted-paper notice | 303 to `/`, even if already dismissed | 404 unknown ID |
+| `POST /notices/{notice_id}/dismiss` | Dismiss an interrupted-paper notice | 303 to `/`, even if already dismissed or unknown (U5 business-logic-model.md §8) | 403 failed same-origin check |
 
 The technical document illustrates the same HTTP 202 response. Clients poll the status endpoint and read the finished card on the tracker page.
 

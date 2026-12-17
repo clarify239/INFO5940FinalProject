@@ -8,9 +8,14 @@
   {% if paper.classification.citations %}
   <div class="label-evidence">
     <strong>Label evidence</strong>
-    {% for ref in paper.classification.citations %}
-      {% set passage = passages.get((ref.paper_id, ref.chunk_id)) %}
-      {% include "_citation.html" %}
+    {% for evidence_paper_id, evidence_name, refs in evidence_groups(paper) %}
+    <div class="evidence-group" data-paper-id="{{ evidence_paper_id }}">
+      <h4>{{ evidence_name }}{% if evidence_paper_id == paper.paper_id %} (this paper){% endif %}</h4>
+      {% for ref in refs %}
+        {% set passage = passages.get((ref.paper_id, ref.chunk_id)) %}
+        {% include "_citation.html" %}
+      {% endfor %}
+    </div>
     {% endfor %}
   </div>
   {% endif %}

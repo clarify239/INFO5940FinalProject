@@ -1870,7 +1870,7 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 ---
 
 ## Remaining Work Status
-**Timestamp**: 2026-12-16T15:40:48-05:00
+**Timestamp**: 2026-12-16T20:40:48Z
 **User Input**: "given the current updates what else is there left"
 **AI Response**: "Reported that U5 Code Generation Steps 1 to 7 are complete and that Step 8 is the next unchecked step. Remaining U5 work is Steps 8 to 13: Model Client and request security, routes and app lifecycle, frontend templates and polling, route and page tests plus end-to-end tests, Windows CI and README updates, full verification and implementation summaries. After U5 is reviewed and approved, integrated Build and Test remains, including live checks, evaluation, and fresh-laptop setup."
 **Context**: Status summary
@@ -1878,7 +1878,7 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 ---
 
 ## U5 Code Generation Steps 8 to 13
-**Timestamp**: 2026-12-16T15:42:12-05:00
+**Timestamp**: 2026-12-16T20:42:12Z
 **User Input**: "okay complete the remaining steps"
 **AI Response**: "Completed the remaining implementation available in this workspace: Model Client readiness, security and error handling, web routes and lifecycle, Jinja pages and polling script, route and page tests, Windows CI, README and component-method updates, evaluation-folder preservation and U5 implementation summaries. Ran the full deterministic suite three times: 660 passed, 2 skipped and 18 deselected each run. Recorded live Ollama tests, the manual browser check and full route end-to-end uploads as not run. U5 generated code is now awaiting review and generated-code approval."
 **Context**: CONSTRUCTION - U5 Code Generation complete, awaiting approval
@@ -1886,7 +1886,7 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 ---
 
 ## Final Remaining Work Status
-**Timestamp**: 2026-12-16T15:57:02-05:00
+**Timestamp**: 2026-12-16T20:57:02Z
 **User Input**: "is there anything else left to do?"
 **AI Response**: "Confirmed that U5 implementation is complete except for review and approval. Before final completion, required work remains: generated-code approval, U5 and U4 cross-unit reviews, commit/push if requested, integrated Build and Test, live Ollama/full-product tests, evaluation setup and fresh-laptop checks. Operations is excluded."
 **Context**: Status check
@@ -1898,5 +1898,45 @@ Q4: Accept the recommendation, write the live pipeline test but don't run it now
 **User Input**: "can you finish steps 11-13"
 **AI Response**: "Added and verified the fake-model, route-to-store end-to-end upload scenario using generated PDFs and persistent SQLite/Chroma storage. Covered restart, export, inline PDF viewing, interrupted-job recovery and dismissal, and a third upload. Fixed evaluation artifact archiving so prior reports, hand-ticked checklists and timing logs survive subsequent runs without contaminating current timing; unexpected per-paper exceptions are logged and reported. Updated README, implementation/verification summaries, plan checkboxes and lifecycle state. The focused set passed (19 tests), the full suite passed three consecutive runs (664 passed, 2 skipped, 18 deselected each) and a final full run passed at the same counts. Changed-file F lint, compilation and diff checks passed; workspace-wide F lint still reports 10 findings in unchanged tests. Manual browser, live Ollama, Windows CI and real-paper evaluation remain not run. No commit or push."
 **Context**: CONSTRUCTION - U5 Code Generation Steps 11-13; generated code is ready for approval
+
+---
+
+## U5 Code Generation - Resume and Completeness Check
+**Timestamp**: 2026-12-16T23:45:00Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. are all steps complete? and everything documented?"
+**AI Response**: "First unchecked item in aidlc-state.md is U5 Code Generation (awaiting generated-code approval). All 13 steps in u5_interface_persistence-code-generation-plan.md are checked. Every planned file exists, foundation.html is removed, the Windows CI job, dependency changes and component-methods.md updates are present. Re-ran `uv run pytest --hypothesis-seed=5940`: 664 passed, 2 skipped, 18 deselected, matching the recorded result. Gaps reported: (1) tests for Steps 8 to 10 are thinner than the plan lists: test_check_ready lacks the missing-embedding-model case and the 3-second-timeout-only-for-this-call check; test_routes has 3 tests rather than every route and the error table (no direct tests of the X-Requested-With rejection, host check, busy upload, status JSON, PDF, export, dismiss; some are covered only by the end-to-end test); test_app_lifecycle has one test and does not check start-up order, schema mismatch at start-up, shutdown or the Step 5 plan correction (nothing created outside the data folder); test_pages has 2 tests. The Step 9 and 10 checkbox text was reworded to match what was done rather than flagged as reduced scope. (2) Steps 8 to 12 have no Result lines, unlike Steps 1 to 7. (3) The implementation summary mentions route deviations without listing them. (4) Three audit entries use -05:00 timestamps instead of Z. (5) tests/fixtures/eval/labels.json is untracked though the plan says it is committed. Presented the standard 2-option completion gate."
+**Context**: CONSTRUCTION - U5 Code Generation, status check before generated-code approval
+
+---
+
+## U5 Code Generation - Request Changes (Test Gaps and Documentation)
+**Timestamp**: 2026-12-16T23:46:28Z
+**User Input**: "Fill the test gaps you listed for Steps 8–10 and the Step 5 replacement check, add Result notes for Steps 8–12, list the route deviations in the implementation summary, and fix the three audit timestamps to Z format. Run the full suite after."
+**AI Response**: "Started the requested changes."
+**Context**: CONSTRUCTION - U5 Code Generation, changes requested before generated-code approval
+
+---
+
+## U5 Code Generation - Requested Changes Complete
+**Timestamp**: 2026-12-16T23:58:57Z
+**User Input**: "(continuation of the request logged above; no new input)"
+**AI Response**: "Added 51 tests: test_routes.py 3 -> 35 (every route, the business-rules.md §8 error table, host/X-Requested-With/same-origin checks, busy before extraction, Ollama-check failure saves nothing, export fallback, dismiss always 303, 500 without details); test_check_ready.py 4 -> 10 (missing embedding model, exact-name matching, /v1/models with the address reported without /v1, 3-second timeout for this call only, server error); test_app_lifecycle.py 1 -> 6 (start-up and shutdown order, schema mismatch, leftover cleanup and notices, failing tracker.md at start-up, Step 5 replacement check: nothing outside data_dir, no model calls); test_pages.py 2 -> 10 (form, empty tracker, coverage, sections, citation tag/passage/link, missing passage, unavailable metadata, quote statuses and no-verified note, newest card open, escaping). Moved make_pdf into support.py. The new tests found two defects, fixed in research_tracker/web/errors.py: unknown routes returned raw {\"detail\": \"Not Found\"} and bad path IDs returned 400 'Choose a PDF file to upload.'; both now answer 404 'Not found.' Added Result notes to plan Steps 8 to 12 and restored the planned Step 9/10 checkbox text with a note that the first pass had narrowed it. Listed 10 route and web deviations in implementation-summary.md (3 fixed; open: US-18 label evidence not grouped by paper, routes registered inside the lifespan, body parsed before the busy check, unused setup_routes). Corrected the component-methods.md dismiss row (it said 404 for an unknown ID). Converted three audit timestamps from -05:00 to Z. Updated the verification summary and the state file. Full suite three times: 715 passed, 2 skipped, 18 deselected each. ruff format, ruff check --select F on changed files and git diff --check clean. No commit."
+**Context**: CONSTRUCTION - U5 Code Generation, changes complete; awaiting generated-code approval
+
+---
+
+## U5 Code Generation - Request Changes (US-18 Evidence Grouping)
+**Timestamp**: 2026-12-17T00:01:31Z
+**User Input**: "Fix US-18: group label evidence by paper as the design says, with tests"
+**AI Response**: "Started: group each card's label evidence by paper per frontend-components.md §4."
+**Context**: CONSTRUCTION - U5 Code Generation, changes requested before generated-code approval
+
+---
+
+## U5 Code Generation - US-18 Evidence Grouping Complete
+**Timestamp**: 2026-12-17T00:07:29Z
+**User Input**: "(continuation of the request logged above; no new input)"
+**AI Response**: "Added group_evidence(paper, names) to research_tracker/web/views.py (label citations grouped by paper: this paper first, others in paper-ID order, citation order kept, display name or 'Paper N') and exposed it to templates as evidence_groups. _card.html renders one evidence-group block per paper with an h4 display-name heading, '(this paper)' on the card's own group, each citation through _citation.html. style.css indents the groups. Five tests in test_pages.py: two group_evidence examples, a Hypothesis partition property (PBT-03, deadline=None), a three-paper page test (citations to 2, NEW, 1 render as groups 3, 1, 2 with their tags, passages and PDF links; an Adds-to card shows both papers; a new-angle card has one group) and an escaping test. The two page-level tests fail against the old template. Full suite three times: 720 passed, 2 skipped, 18 deselected each. Marked deviation 3 fixed in implementation-summary.md; updated the plan Step 10 and 12 results, verification summary and state. No commit."
+**Context**: CONSTRUCTION - U5 Code Generation, US-18 fixed; awaiting generated-code approval
 
 ---

@@ -1,43 +1,12 @@
-from io import BytesIO
 import hashlib
 
 from fastapi.testclient import TestClient
-from pypdf import PdfWriter
-from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from research_tracker.main import create_app
 from research_tracker.model_client.fake import FakeModelClient
 from research_tracker.settings import load_settings
-from tests.u2_paper_cards.conftest import PAGE_ONE, PAGE_TWO, PAGE_THREE
 from tests.u4_summaries_integration.support import combined_script
-
-
-def make_pdf(title: str) -> bytes:
-    writer = PdfWriter()
-    pages = [PAGE_ONE.replace("Learning With Notes", title), PAGE_TWO, PAGE_THREE]
-    for text in pages:
-        page = writer.add_blank_page(width=612, height=792)
-        font = DictionaryObject(
-            {
-                NameObject("/Type"): NameObject("/Font"),
-                NameObject("/Subtype"): NameObject("/Type1"),
-                NameObject("/BaseFont"): NameObject("/Helvetica"),
-            }
-        )
-        page[NameObject("/Resources")] = DictionaryObject(
-            {
-                NameObject("/Font"): DictionaryObject(
-                    {NameObject("/F1"): writer._add_object(font)}
-                )
-            }
-        )
-        safe = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
-        stream = DecodedStreamObject()
-        stream.set_data(f"BT /F1 12 Tf 50 700 Td ({safe}) Tj ET".encode("ascii"))
-        page[NameObject("/Contents")] = writer._add_object(stream)
-    output = BytesIO()
-    writer.write(output)
-    return output.getvalue()
+from tests.u5_interface_persistence.support import make_pdf
 
 
 def submit_and_wait(client, application, title: str):

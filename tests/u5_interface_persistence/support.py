@@ -2,7 +2,11 @@
 
 import hashlib
 import json
+from io import BytesIO
 from pathlib import Path
+
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from research_tracker.models import (
     Card,
     Chunk,
@@ -17,6 +21,7 @@ from research_tracker.models import (
 )
 from research_tracker.settings import load_settings
 from tests.fakes.fake_store import _cosine
+from tests.u2_paper_cards.conftest import PAGE_ONE, PAGE_THREE, PAGE_TWO
 
 PAGES = json.loads(
     (Path(__file__).parents[1] / "fixtures" / "pages.json").read_text(encoding="utf-8")
@@ -153,3 +158,32 @@ class MemoryIndex:
                     text=chunk.text,
                 )
         return None
+
+
+def make_pdf(title: str) -> bytes:
+    """a three-page text PDF that passes check_upload, titled for the fake model."""
+    writer = PdfWriter()
+    pages = [PAGE_ONE.replace("Learning With Notes", title), PAGE_TWO, PAGE_THREE]
+    for text in pages:
+        page = writer.add_blank_page(width=612, height=792)
+        font = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            }
+        )
+        page[NameObject("/Resources")] = DictionaryObject(
+            {
+                NameObject("/Font"): DictionaryObject(
+                    {NameObject("/F1"): writer._add_object(font)}
+                )
+            }
+        )
+        safe = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        stream = DecodedStreamObject()
+        stream.set_data(f"BT /F1 12 Tf 50 700 Td ({safe}) Tj ET".encode("ascii"))
+        page[NameObject("/Contents")] = writer._add_object(stream)
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()

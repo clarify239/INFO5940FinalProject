@@ -1,0 +1,11 @@
+{
+  "question": "How does social media use affect adolescent mental health?",
+  "papers": [
+    {"filename": "1_kelly.pdf", "kind": "new_angle"},
+    {"filename": "2_riehm.pdf", "kind": "adds_to", "relationship": "agrees"},
+    {"filename": "3_coyne.pdf", "kind": "adds_to", "relationship": "contradicts"},
+    {"filename": "4_scott.pdf", "kind": "new_angle"},
+    {"filename": "5_kelly_copy", "kind": "redundant", "with_filename": "1_kelly.pdf"},
+    {"filename": "6_vaswami.pdf", "kind": "not_relevant"}
+  ]
+}
